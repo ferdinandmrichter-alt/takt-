@@ -240,6 +240,40 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 @keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.sheet,.flip .in,.ring .rfg,.qbar i{animation:none!important;transition:none!important}}
 @media(max-width:420px){.mark b{max-width:82px;font-size:12px}.tl{padding-left:50px}.now{left:44px}}
+
+/* Begrüßung beim Öffnen */
+.intro{position:fixed;inset:0;z-index:90;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));transition:opacity .45s ease,transform .45s ease;user-select:none;-webkit-user-select:none}
+.intro.weg{opacity:0;transform:scale(1.03);pointer-events:none}
+.intro .ibars{display:flex;gap:5px;max-width:620px;width:100%;margin:0 auto}
+.intro .ibars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.intro .ibars i b{display:block;height:100%;width:0;background:#fff}
+.intro .ibars i.voll b{width:100%}
+.intro .itop{display:flex;justify-content:space-between;align-items:center;max-width:620px;width:100%;margin:12px auto 0;font-size:14px;color:rgba(255,255,255,.6)}
+.intro button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;font:600 15px "Instrument Sans",system-ui,sans-serif;min-height:40px;cursor:pointer}
+.intro button.ghost{border:0;color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.intro .istage{flex:1;display:flex;align-items:center;justify-content:center;max-width:620px;width:100%;margin:0 auto;position:relative}
+.intro .iscene{width:100%}
+.intro .ik{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:600}
+.intro h2{font-size:clamp(38px,10vw,68px);line-height:1;margin:12px 0 22px;color:#fff}
+.intro .inum{font:800 clamp(72px,22vw,140px)/.9 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.05em;display:block}
+.intro .irow{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.14);font-size:18px}
+.intro .irow .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.intro .irow .grow{flex:1}.intro .irow small{display:block;color:rgba(255,255,255,.55);font-size:14px}
+.intro .irow .bign{font:800 26px "Schibsted Grotesk",system-ui,sans-serif;text-align:right;line-height:1}
+.intro .irow .bign small{font:500 12px "Instrument Sans",system-ui,sans-serif}
+.intro .istrip{display:flex;gap:6px;height:64px;align-items:flex-end;margin-top:8px}
+.intro .istrip span{flex:1;border-radius:8px 8px 3px 3px;min-height:10px}
+.intro .ifoot{display:flex;justify-content:center;max-width:620px;width:100%;margin:0 auto}
+.intro .ilink{color:#fff}
+@media(prefers-reduced-motion:no-preference){
+.intro{animation:introIn .5s ease both}
+.intro .ia{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*110ms + 80ms)}
+.intro .inum.ia{animation:pop .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:.15s}
+.intro .istrip span{animation:barup .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 250ms);transform-origin:bottom}
+.intro .iscene.raus{animation:sceneOut .3s ease both}
+}
+@keyframes introIn{from{opacity:0}}
+@keyframes sceneOut{to{opacity:0;transform:translateY(-14px)}}
 </style>
 <script src="config.js?v=5"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -642,6 +676,54 @@ function timeline(list,opts={}){
  return `<div class="tl" style="height:${(b-a)*k+12}px">${hs}${les}${now}</div>`;
 }
 
+
+/* ---------- Begrüßung: animierte Zusammenfassung beim Öffnen ---------- */
+const INTRO_SEK=3600;
+function introScenes(){
+ const h=new Date().getHours(),gruss=h<11?"Guten Morgen.":h<17?"Hallo.":"Guten Abend.";
+ const heute=new Date(),schulHeute=h<13&&heute.getDay()>0&&heute.getDay()<6&&stundenAm(heute).length;
+ const tag=schulHeute?today0():naechsterSchultag(),st=stundenAm(tag);
+ const wort=schulHeute?"Heute":daysUntil(ymd(tag))===1?"Morgen":TAGLANG[tag.getDay()];
+ const pr=kommend(14),ha=offen(),kf=S.karten.filter(faellig).length,ls=lernStats();
+ const sc=[];
+ sc.push(`<span class="ik ia">${esc(new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}))}</span><h2 class="ia" style="--i:1">${gruss}</h2><p class="ia" style="--i:2;font-size:19px;color:rgba(255,255,255,.7);margin:0">Hier ist kurz, was ansteht.</p>`);
+ if(st.length){const a=st[0].beginn,b=st[st.length-1].ende;
+  sc.push(`<span class="ik ia">${wort}</span><span class="inum ia">${st.length}</span><h2 class="ia" style="--i:1;margin-top:6px">${st.length===1?"Stunde":"Stunden"}</h2><p class="ia" style="--i:2;color:rgba(255,255,255,.7);margin:0 0 10px">${esc(a)} bis ${esc(b)} Uhr</p><div class="istrip">${st.map((s,i)=>{const m=(toMin(s.ende)-toMin(s.beginn))||45;return`<span style="--i:${i};background:${col(fach(s.fachId).farbe)};height:${Math.min(100,Math.max(25,m/0.9))}%" title="${esc(fach(s.fachId).name)}"></span>`}).join("")}</div><p class="ia" style="--i:3;color:rgba(255,255,255,.55);font-size:14px;margin:10px 0 0">${esc([...new Set(st.map(s=>fach(s.fachId).name))].join(" · "))}</p>`)}
+ if(pr.length){const n=pr[0],t=daysUntil(n.datum);
+  sc.push(`<span class="ik ia">Nächste Prüfung</span><h2 class="ia" style="--i:1">${esc(fach(n.fachId).name)} ${esc(n.art)} ${tageText(t)}.</h2>${pr.slice(0,4).map((p,i)=>{const tt=daysUntil(p.datum);return`<div class="irow ia" style="--i:${i+2}"><span class="dot" style="background:${col(fach(p.fachId).farbe)}"></span><div class="grow"><b>${esc(fach(p.fachId).name)}</b> · ${esc(p.art)}<small>${esc(fmtDate(p.datum))}${p.themen?" · "+esc(p.themen.slice(0,50)):""}</small></div><div class="bign">${tt===0?"!":tt}<small><br>${tt===0?"heute":tt===1?"Tag":"Tage"}</small></div></div>`}).join("")}`)}
+ if(ha.length)sc.push(`<span class="ik ia">Hausaufgaben</span><span class="inum ia">${ha.length}</span><h2 class="ia" style="--i:1;margin-top:6px">${ha.length===1?"Aufgabe offen":"Aufgaben offen"}</h2>${ha.slice(0,3).map((a,i)=>`<div class="irow ia" style="--i:${i+2}"><span class="dot" style="background:${col(fach(a.fachId).farbe)}"></span><div class="grow"><b>${esc(a.text||fach(a.fachId).name)}</b><small>${esc(fach(a.fachId).name)}${a.bis?" · bis "+tageText(daysUntil(a.bis)):""}</small></div></div>`).join("")}`);
+ if(kf||ls.serie||ls.woche){const z=[];if(ls.serie)z.push([ls.serie,ls.serie===1?"Tag Lern-Serie":"Tage Lern-Serie"]);if(kf)z.push([kf,kf===1?"Karte fällig":"Karten fällig"]);if(ls.woche)z.push([ls.woche,"Min. gelernt diese Woche"]);
+  sc.push(`<span class="ik ia">Lernen</span><h2 class="ia" style="--i:1">${ls.serie?"Bleib dran.":"Ein paar Minuten reichen."}</h2>${z.map((x,i)=>`<div class="irow ia" style="--i:${i+2}"><div class="grow">${esc(x[1])}</div><div class="bign">${x[0]}</div></div>`).join("")}`)}
+ if(sc.length===1)sc.push(`<span class="ik ia">Alles ruhig</span><h2 class="ia" style="--i:1">Nichts Dringendes.</h2><p class="ia" style="--i:2;color:rgba(255,255,255,.7);margin:0">Keine Prüfungen in den nächsten 14 Tagen und keine offenen Aufgaben.</p>`);
+ sc.push(`<h2 class="ia">Viel Erfolg.</h2><p class="ia" style="--i:1;color:rgba(255,255,255,.7);margin:0">Tippe irgendwo, um zu starten.</p>`);
+ return sc;
+}
+const toMin=x=>{const m=/^(\d\d?):(\d\d)/.exec(x||"");return m?+m[1]*60+ +m[2]:0};
+function zeigeIntro(){
+ if($("#intro"))return;
+ const sc=introScenes();let i=0,t0=0,raf=0,pause=false,pauseAt=0;
+ const el=document.createElement("div");el.className="intro";el.id="intro";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Zusammenfassung");
+ el.innerHTML=`<div class="ibars">${sc.map(()=>"<i><b></b></i>").join("")}</div><div class="itop"><span>Takt</span><button data-iskip>Überspringen</button></div><div class="istage" aria-live="polite"></div><div class="ifoot"><button class="ghost" data-iaus>Nicht mehr zeigen</button></div>`;
+ document.body.appendChild(el);document.body.style.overflow="hidden";
+ const bars=[...el.querySelectorAll(".ibars i")],stage=el.querySelector(".istage");
+ const zu=()=>{cancelAnimationFrame(raf);document.removeEventListener("keydown",key);el.classList.add("weg");document.body.style.overflow="";setTimeout(()=>el.remove(),460)};
+ const show=n=>{if(n<0)n=0;if(n>=sc.length)return zu();i=n;bars.forEach((b,k)=>{b.classList.toggle("voll",k<i);b.firstChild.style.width=k<i?"100%":"0"});
+  stage.innerHTML=`<div class="iscene">${sc[i]}</div>`;t0=performance.now()};
+ const tick=now=>{if(!pause){const f=Math.min(1,(now-t0)/INTRO_SEK);bars[i].firstChild.style.width=f*100+"%";if(f>=1&&i===sc.length-1){t0=Infinity;return zu()}if(f>=1&&i<sc.length-1){const s=stage.firstChild;if(s&&!matchMedia("(prefers-reduced-motion: reduce)").matches){s.classList.add("raus");setTimeout(()=>show(i+1),260);t0=Infinity}else show(i+1)}}raf=requestAnimationFrame(tick)};
+ const key=e=>{if(e.key==="Escape")zu();else if(e.key==="ArrowRight"||e.key===" ")show(i+1);else if(e.key==="ArrowLeft")show(i-1)};
+ document.addEventListener("keydown",key);
+ el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;pause=true;pauseAt=performance.now()});
+ el.addEventListener("pointerup",e=>{if(e.target.closest("button")||!pause)return;pause=false;const lang=performance.now()-pauseAt>350;t0+=performance.now()-pauseAt;if(lang)return;
+  if(i===sc.length-1)return zu();show(e.clientX<innerWidth*0.3?i-1:i+1)});
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if("iskip" in b.dataset)zu();if("iaus" in b.dataset){S.profil.introAus=true;save("profil");zu();setTimeout(()=>toast("Begrüßung aus. Du kannst sie in den Einstellungen wieder einschalten."),300)}});
+ show(0);raf=requestAnimationFrame(tick);el.querySelector("[data-iskip]").focus({preventScroll:true});
+}
+function vielleichtIntro(){
+ if(!(mode==="db"||(mode==="local"&&lokalOk()))||!S.profil.setupDone||S.profil.introAus||recovery)return;
+ try{if(sessionStorage.getItem("takt-intro"))return;sessionStorage.setItem("takt-intro","1")}catch(e){}
+ zeigeIntro();
+}
+
 /* ---------- Ansichten ---------- */
 const titles={start:"Takt",lernen:"Lernen",morgen:"Morgen",aufgaben:"Hausaufgaben",plan:"Stundenplan",pruefungen:"Prüfungen",noten:"Noten",faecher:"Fächer",einstellungen:"Einstellungen",setup:"Einrichtung",datenschutz:"Datenschutz",impressum:"Impressum",konto:"Konto",fehler:"Keine Verbindung"};
 let planTag=Math.min(Math.max(new Date().getDay(),1),5),setupEdit=false;
@@ -652,6 +734,7 @@ function route(){
  if(mode==="fehler"&&!OPEN.includes(v))v="fehler";
  else if(!OPEN.includes(v)&&v!=="fehler"){if(mode!=="db"&&!lokalOk())v="konto";else if(!S.profil.setupDone||setupEdit)v="setup"}
  if(v==="fehler"&&mode!=="fehler")v="start";
+ if(v==="start"&&(mode==="db"||(mode==="local"&&lokalOk()))){v=S.profil.setupDone?"morgen":"setup";history.replaceState(null,"","#"+v)}
  if(recovery)v="konto";
  document.title=v==="start"?"Takt":titles[v]+" · Takt";
  const plain=["setup","start","datenschutz","impressum","konto","fehler"].includes(v);
@@ -804,10 +887,11 @@ einstellungen(){
  const p=S.profil;
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
  <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
+ <div class="box"><h3>Begrüßung beim Öffnen</h3><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
  <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
  <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
  <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
- <div class="box"><h3>Deine Daten</h3><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a><a class="btn" href="#start">Startseite</a></div></div>
+ <div class="box"><h3>Deine Daten</h3><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a></div></div>
  <div class="box"><h3>${mode==="db"?"Konto löschen":"Alles löschen"}</h3><p class="sub">Löscht ${mode==="db"?"dein Konto mit ":""}Profil, Fächern, Stundenplan, Prüfungen, Noten, Material und Fotos. Das lässt sich nicht rückgängig machen.</p><div class="actions" style="margin-top:12px"><button class="danger" id="allesWeg">${mode==="db"?"Konto und alle Daten löschen":"Alle Daten löschen"}</button></div></div>`;
 },
 datenschutz(){
@@ -1092,6 +1176,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.ck){const a=S.aufgaben.find(x=>x.id===d.ck);if(a){a.erledigt=!a.erledigt;save("aufgaben");const sc=window.scrollY;route();window.scrollTo(0,sc);if(a.erledigt)toast("Erledigt")}return}
  if(d.editAufgabe){const a=S.aufgaben.find(x=>x.id===d.editAufgabe);return a&&aufgabeSheet({...a})}
  if("close" in d)return close();
+ if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}
+ if("introjetzt" in d)return zeigeIntro();
  if("los" in d){if(mode!=="db"&&!lokalOk()&&CFG.nurEinladung===false)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
  if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:"smooth"});return}
  if(t.id==="btnSettings"){location.hash="#einstellungen";return}
@@ -1132,7 +1218,7 @@ if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
 }
 /* Nach Klick auf den Link in der E-Mail steht ein Token in der Adresse: aufräumen */
 const fromMail=/access_token|error_description|type=recovery/.test(location.hash);
-load().then(()=>{if(fromMail){const err=/error_description=([^&]+)/.exec(location.hash);history.replaceState(null,"",location.pathname);if(err&&!recovery){location.hash="#konto";setTimeout(()=>toast("Der Link ist abgelaufen. Fordere einen neuen an."),300)}else if(!recovery)location.hash=mode==="db"?(S.profil.setupDone?"#morgen":"#setup"):"#konto";else route()}});
+load().then(()=>{if(fromMail){const err=/error_description=([^&]+)/.exec(location.hash);history.replaceState(null,"",location.pathname);if(err&&!recovery){location.hash="#konto";setTimeout(()=>toast("Der Link ist abgelaufen. Fordere einen neuen an."),300)}else if(!recovery)location.hash=mode==="db"?(S.profil.setupDone?"#morgen":"#setup"):"#konto";else route()}if(!fromMail)vielleichtIntro()});
 }
 </script>
 </body>

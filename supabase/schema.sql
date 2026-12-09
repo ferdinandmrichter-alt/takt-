@@ -4,7 +4,7 @@
 -- 1) Einträge pro Nutzer: profil, faecher, stunden, pruefungen, noten
 create table if not exists public.eintraege (
   user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  key        text not null check (key in ('profil','faecher','stunden','pruefungen','noten')),
+  key        text not null check (key in ('profil','faecher','stunden','pruefungen','noten','aufgaben')),
   value      jsonb not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, key),

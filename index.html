@@ -176,10 +176,72 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 .trust ul{margin:0;padding-left:20px}.trust li{margin:6px 0}
 .foot{border-top:1px solid var(--line);color:var(--grey);font-size:14px;padding:22px max(5vw,16px) calc(30px + env(safe-area-inset-bottom));text-align:center}
 .go{font-size:18px;padding:14px 26px;min-height:56px}
-@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+/* Lernen */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.tile{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:16px;padding:14px 14px 12px;font-weight:500;transition:transform .2s,background .2s}
+.tile:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--card) 80%,var(--ink) 6%)}
+.tile b{display:block;font:800 30px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em;margin-bottom:6px}
+.tile span{font-size:13px;color:var(--grey);line-height:1.25;display:block}
+.timer{background:var(--card);border-radius:24px;padding:20px 18px 22px;margin:0 0 30px}
+.timer .chip:disabled{opacity:.45;cursor:default}
+.ring{position:relative;width:min(270px,72vw);aspect-ratio:1;margin:18px auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rbg{fill:none;stroke:var(--line);stroke-width:10}
+.ring .rfg{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.ring .tick{stroke:var(--grey);stroke-width:1;opacity:.5}.ring .tick.big{stroke-width:2;opacity:.9}
+.rmid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rmid b{font:800 clamp(44px,13vw,60px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rmid span{font-size:14px;color:var(--grey);margin-top:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:170px;margin-top:16px}
+.wd{display:grid;grid-template-rows:20px 1fr 22px;text-align:center;font-size:12px;color:var(--grey)}
+.wbar{position:relative;background:var(--card);border-radius:8px;overflow:hidden}
+.wbar i{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-radius:8px 8px 0 0}
+.wd.now .wl{color:var(--ink);font-weight:700}.wv{font-weight:600;color:var(--ink)}
+.boxn{font-size:10px;letter-spacing:1px;color:var(--ink);white-space:nowrap;flex:none}
+.qbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 18px}.qbar i{display:block;height:100%;transition:width .4s}
+.flip{display:block;width:100%;height:min(300px,46vh);perspective:1400px;padding:0;border:0;background:none;min-height:0;cursor:pointer}
+.flip:hover{background:none}
+.flip .in{display:block;position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.75,.25,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-size:clamp(19px,5vw,24px);font-weight:600;line-height:1.3;border:2px solid var(--ink);background:var(--bg);color:var(--ink);overflow:auto}
+.face small{font-size:13px;font-weight:500;color:var(--grey)}
+.face.back{transform:rotateY(180deg);background:var(--ink);color:var(--bg)}
+.done{text-align:center;padding:20px 0 6px}.done b{font:800 72px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}.done p{color:var(--grey);margin:8px 0 0}
+.burst{position:fixed;left:50%;top:45%;width:0;height:0;z-index:80;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;border-radius:3px;background:var(--c);animation:burst 1s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes burst{from{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateY(-140px) scale(.4) rotate(160deg);opacity:0}}
+/* Bewegung: nur beim Wechsel der Ansicht, nie beim Abhaken */
+@media(prefers-reduced-motion:no-preference){
+ #view.anim>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+ #view.anim>*:nth-child(2){animation-delay:.04s}#view.anim>*:nth-child(3){animation-delay:.08s}#view.anim>*:nth-child(4){animation-delay:.12s}#view.anim>*:nth-child(5){animation-delay:.16s}#view.anim>*:nth-child(6){animation-delay:.2s}#view.anim>*:nth-child(n+7){animation-delay:.24s}
+ #view.anim .mark b{animation:drop .55s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0)*70ms + .25s)}
+ #view.anim .mark i{animation:stem .45s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom;animation-delay:calc(var(--i,0)*70ms + .2s)}
+ #view.anim .les{animation:grow .55s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center;animation-delay:calc(var(--i,0)*55ms + .15s)}
+ #view.anim .wbar i{animation:barup .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom;animation-delay:calc(var(--i,0)*50ms + .2s)}
+ #view.anim .tile{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}#view.anim .tile:nth-child(2){animation-delay:.06s}#view.anim .tile:nth-child(3){animation-delay:.12s}
+ .ck.on{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
+ .sheet{animation:up .34s cubic-bezier(.2,.9,.25,1.08)}
+ .sheetbg.open{animation:fade .25s ease both}
+ .toast{animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2)}
+ .tabs a{transition:background .25s,color .25s}
+ .row{transition:background .2s}
+ button,.btn{transition:background .15s,transform .12s,box-shadow .2s}
+ .now::before{animation:pulse 2s ease-in-out infinite}
+ .pri:hover{transform:translateY(-1px)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}}
+@keyframes stem{from{transform:scaleY(0)}}
+@keyframes grow{from{opacity:0;transform:scaleX(.55)}}
+@keyframes barup{from{transform:scaleY(0)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fade{from{background:rgba(8,10,25,0)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.95)}}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.sheet,.flip .in,.ring .rfg,.qbar i{animation:none!important;transition:none!important}}
 @media(max-width:420px){.mark b{max-width:82px;font-size:12px}.tl{padding-left:50px}.now{left:44px}}
 </style>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 </head>
 <body>
@@ -192,10 +254,10 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 <nav class="tabs" id="tabs" hidden aria-label="Bereiche">
  <a href="#morgen" data-v="morgen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Morgen</a>
  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span class="lg">Stundenplan</span><span class="sh">Plan</span></a>
- <a href="#pruefungen" data-v="pruefungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17h18v4H3zM6 17v-3M10 17v-5M14 17v-3M18 17v-5"/><circle cx="14" cy="5" r="2.5"/></svg>Prüfungen</a>
- <a href="#noten" data-v="noten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Noten</a>
  <a href="#aufgaben" data-v="aufgaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Aufgaben</a>
- <a href="#faecher" data-v="faecher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 8h8M8 12h6"/></svg>Fächer</a>
+ <a href="#pruefungen" data-v="pruefungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17h18v4H3zM6 17v-3M10 17v-5M14 17v-3M18 17v-5"/><circle cx="14" cy="5" r="2.5"/></svg>Prüfungen</a>
+ <a href="#lernen" data-v="lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>Lernen</a>
+ <a href="#noten" data-v="noten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Noten</a>
 </nav>
 <main id="view"><p class="empty">Deine Daten werden geladen …</p></main>
 </div>
@@ -240,7 +302,7 @@ const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clea
 const tageText=t=>t===0?"heute":t===1?"morgen":t<0?"vorbei":"in "+t+" Tagen";
 
 /* ---------- Zustand ---------- */
-const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],material:[]};
+const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]};
 const KEYS=["profil","faecher","stunden","pruefungen","noten","aufgaben"];
 let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false;
 const CFG=window.TAKT_CONFIG||{};
@@ -286,14 +348,14 @@ async function loadAccount(){
  const tm=new Promise(r=>setTimeout(()=>r("timeout"),12000));
  const res=await Promise.race([Promise.all([sb.from("eintraege").select("key,value"),sb.from("material").select("data")]),tm]);
  if(res==="timeout"||res[0].error||res[1].error)throw new Error("load");
- Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],material:[]});
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
  res[0].data.forEach(r=>{if(KEYS.includes(r.key))S[r.key]=r.value||(r.key==="profil"?{}:[])});
- S.material=res[1].data.map(r=>r.data).filter(Boolean).sort((a,b)=>b.erstellt-a.erstellt);
+ const rows=res[1].data.map(r=>r.data).filter(Boolean);S.karten=rows.filter(x=>x.typ==="karte");S.material=rows.filter(x=>x.typ!=="karte").sort((a,b)=>b.erstellt-a.erstellt);
 }
 async function load(){
  let local=null;
  try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
- mode="local";me=null;assets=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],material:[]});
+ mode="local";me=null;assets=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
  if(sb){
   let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
   if(ses){
@@ -303,7 +365,7 @@ async function load(){
     /* Was vorher nur auf diesem Gerät lag, ins Konto übernehmen, wenn das Konto noch leer ist */
     if(!hasData(S)&&hasData(local)){
      KEYS.forEach(k=>{S[k]=local[k]||(k==="profil"?{}:[])});S.material=local.material||[];
-     KEYS.forEach(save);for(const m of S.material)await saveMat(m);
+     S.karten=local.karten||[];KEYS.forEach(save);for(const m of [...S.material,...S.karten])await saveMat(m);
      try{localStorage.removeItem(LS)}catch(e){}
      setTimeout(()=>toast("Deine Daten von diesem Gerät liegen jetzt in deinem Konto"),400);
     }
@@ -312,6 +374,7 @@ async function load(){
   }
  }
  if(mode==="local"&&local)Object.assign(S,local);
+ if(!Array.isArray(S.karten))S.karten=[];if(!Array.isArray(S.aufgaben))S.aufgaben=[];
  /* Datensparsamkeit: altes Geburtsjahr nicht weiter speichern */
  if("geburtsjahr" in S.profil){const y=+S.profil.geburtsjahr;delete S.profil.geburtsjahr;S.profil.ab16=y?new Date().getFullYear()-y>=16:S.profil.ab16;if(mode!=="fehler")save("profil")}
  const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";
@@ -450,15 +513,115 @@ async function pdfText(file){
  return{text:out.trim().slice(0,20000),seiten:doc.numPages};
 }
 
+/* ---------- Lernzeit: Fokus-Timer, Serie, Statistik ---------- */
+const TK="takt-timer";
+let T=(()=>{try{return JSON.parse(localStorage.getItem(TK)||"null")}catch(e){return null}})()||{fachId:"",dauer:25,start:0,vorher:0,laeuft:false};
+const tSave=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
+const tVergangen=()=>T.vorher+(T.laeuft?Date.now()-T.start:0);
+const fmtUhr=ms=>{const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
+function lernStats(){
+ const log=S.profil.lern||[],tag={};log.forEach(e=>{tag[e.d]=(tag[e.d]||0)+(+e.m||0)});
+ let serie=0;const d=today0();if(!tag[ymd(d)])d.setDate(d.getDate()-1);while(tag[ymd(d)]){serie++;d.setDate(d.getDate()-1)}
+ const tage=[...Array(7)].map((_,i)=>{const x=today0();x.setDate(x.getDate()-6+i);return{d:x,m:tag[ymd(x)]||0}});
+ const grenze=ymd(tage[0].d),proFach={};log.filter(e=>e.d>=grenze).forEach(e=>{proFach[e.f]=(proFach[e.f]||0)+(+e.m||0)});
+ return{serie,tage,woche:tage.reduce((a,b)=>a+b.m,0),heute:tag[ymd(today0())]||0,proFach};
+}
+function lernLog(min,fid){if(min<1)return;const p=S.profil;p.lern=(p.lern||[]);p.lern.push({d:ymd(new Date()),m:Math.round(min),f:fid||""});if(p.lern.length>600)p.lern=p.lern.slice(-600);save("profil")}
+function timerHTML(){
+ const ges=T.dauer*60000,v=tVergangen(),rest=Math.max(0,ges-v),q=Math.min(1,v/ges),f=fach(T.fachId),C=2*Math.PI*88;
+ const aktiv=T.laeuft||T.vorher>0;
+ return `<div class="timer"><div class="tchips">
+  <div class="chips" role="group" aria-label="Fach">${S.faecher.map(x=>`<button class="chip${x.id===T.fachId?" on":""}" data-tfach="${esc(x.id)}" ${aktiv?"disabled":""}><span class="dot" style="background:${col(x.farbe)};display:inline-block;margin-right:6px;vertical-align:-1px"></span>${esc(x.name)}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Dauer" style="margin-top:10px">${[15,25,45].map(m=>`<button class="chip${m===T.dauer?" on":""}" data-tdauer="${m}" ${aktiv?"disabled":""}>${m} Min.</button>`).join("")}</div></div>
+  <div class="ring" role="timer" aria-live="off"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="rbg"/><circle cx="100" cy="100" r="88" class="rfg" id="tRing" style="stroke:${col(f.farbe)};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-q)).toFixed(1)}"/>
+  ${[...Array(60)].map((_,i)=>`<line x1="100" y1="${i%5?8:4}" x2="100" y2="14" transform="rotate(${i*6} 100 100)" class="tick${i%5?"":" big"}"/>`).join("")}</svg>
+  <div class="rmid"><b id="tTime">${fmtUhr(rest)}</b><span>${T.fachId?esc(f.name):"Fach wählen"}${T.laeuft?" · läuft":T.vorher?" · Pause":""}</span></div></div>
+  <div class="actions" style="justify-content:center">${!aktiv?`<button class="pri go" id="tStart">Fokus starten</button>`:T.laeuft?`<button class="go" id="tPause">Pause</button><button class="go danger" id="tStop">Beenden</button>`:`<button class="pri go" id="tWeiter">Weiter</button><button class="go danger" id="tStop">Beenden</button>`}</div></div>`;
+}
+let tTick=null;
+function timerLoop(){clearInterval(tTick);if(!T.laeuft){document.title=document.title.replace(/^\d\d:\d\d · /,"");return}
+ tTick=setInterval(()=>{const ges=T.dauer*60000,v=tVergangen(),rest=ges-v;const el=$("#tTime"),r=$("#tRing");
+  if(el)el.textContent=fmtUhr(rest);if(r){const C=2*Math.PI*88;r.style.strokeDashoffset=(C*(1-Math.min(1,v/ges))).toFixed(1)}
+  document.title=fmtUhr(rest)+" · "+document.title.replace(/^\d\d:\d\d · /,"");
+  if(rest<=0)timerFertig(true)},1000)}
+function timerFertig(voll){const min=Math.min(T.dauer,tVergangen()/60000),fid=T.fachId;clearInterval(tTick);
+ T={fachId:fid,dauer:T.dauer,start:0,vorher:0,laeuft:false};tSave();document.title=document.title.replace(/^\d\d:\d\d · /,"");
+ if(min>=1){lernLog(min,fid);if(voll){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}toast((voll?"Geschafft: ":"Gespeichert: ")+Math.round(min)+" Min. "+fach(fid).name)}
+ if(location.hash==="#lernen"){route();if(voll&&min>=1)feiern(col(fach(fid).farbe))}}
+function feiern(c){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const b=document.createElement("div");b.className="burst";b.setAttribute("aria-hidden","true");
+ b.innerHTML=[...Array(14)].map((_,i)=>`<i style="--a:${i*360/14}deg;--c:${i%3?c:"var(--ink)"}"></i>`).join("");document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}
+
+/* ---------- Karteikarten (Wiederholung nach Leitner: Fach 1 bis 5) ---------- */
+const ABSTAND=[0,1,2,4,8,16];
+const faellig=k=>!k.faellig||k.faellig<=ymd(new Date());
+async function karteSave(k){const i=S.karten.findIndex(x=>x.id===k.id);i>=0?S.karten[i]=k:S.karten.push(k);return saveMat(k)}
+async function karteDel(id){S.karten=S.karten.filter(x=>x.id!==id);return delMat(id)}
+function kartenText(fid){
+ const f=fach(fid),mat=S.material.filter(m=>m.fachId===fid).slice(0,10),pr=S.pruefungen.filter(p=>p.fachId===fid&&daysUntil(p.datum)>=0);
+ let s=`Erstelle mir Karteikarten zum Lernen für das Fach ${f.name} (Klasse ${S.profil.klasse||"?"}).\n\n`;
+ if(pr.length)s+=`THEMEN DER NÄCHSTEN PRÜFUNG\n${pr.map(p=>`- ${p.art} am ${fmtDate(p.datum)}: ${p.themen||"?"}`).join("\n")}\n\n`;
+ let rest=12000;const m2=mat.filter(m=>m.text||m.inhalt);
+ if(m2.length){s+="MEIN MATERIAL\n";m2.forEach(m=>{s+=`- ${m.text||m.name||"Material"}\n`;if(m.inhalt&&rest>0){const t=m.inhalt.slice(0,Math.min(5000,rest));rest-=t.length;s+="  "+t.replace(/\n/g,"\n  ")+"\n"}})}
+ s+=`\nGib mir 15 bis 25 Karteikarten. Schreib jede Karte in eine eigene Zeile im Format:\nFrage | Antwort\nKurze, klare Antworten. Schreib nichts anderes davor oder danach, damit ich die Zeilen direkt in meine App kopieren kann.`;
+ return s;
+}
+function parseKarten(t){return String(t).split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).map(l=>{const m=l.split(/\s*\|\s*|\t|\s+–\s+|\s+-\s+|\s*;;\s*/);return m.length>=2?{vorne:m[0].replace(/^\*\*|\*\*$/g,"").trim(),hinten:m.slice(1).join(" – ").replace(/^\*\*|\*\*$/g,"").trim()}:null}).filter(k=>k&&k.vorne&&k.hinten&&!/^frage$/i.test(k.vorne))}
+function deckSheet(fid){const f=fach(fid),ks=S.karten.filter(k=>k.fachId===fid).sort((a,b)=>a.box-b.box||b.erstellt-a.erstellt);
+ sheet("Karteikarten "+f.name,`<p class="sub" style="margin-top:0">${ks.length} Karte${ks.length===1?"":"n"} · ${ks.filter(faellig).length} heute fällig. Karten, die du weißt, kommen seltener wieder.</p>
+ <div class="actions" style="margin-top:12px"><button class="pri" data-neuekarte="${esc(fid)}">Karte schreiben</button><button class="hib" data-kclaude="${esc(fid)}">Mit Claude erstellen</button><button data-kimport="${esc(fid)}">Karten einfügen</button></div>
+ <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${k.box}">${"●".repeat(k.box)}${"○".repeat(5-k.box)}</span><div class="grow"><b>${esc(k.vorne)}</b><div class="sub">${esc(k.hinten.slice(0,80))}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
+function karteSheet(k,fid){k=k||{fachId:fid};
+ sheet(k.id?"Karte bearbeiten":"Neue Karte",`<label class="f" for="kv">Vorderseite (Frage)</label><textarea id="kv" style="min-height:80px" maxlength="400">${esc(k.vorne||"")}</textarea>
+ <label class="f" for="kh">Rückseite (Antwort)</label><textarea id="kh" style="min-height:80px" maxlength="800">${esc(k.hinten||"")}</textarea>
+ <div class="actions"><button class="pri" id="kSave">Speichern</button>${k.id?`<button class="danger" id="kDel">Löschen</button>`:`<button id="kSaveNext">Speichern und nächste</button>`}<button class="ghost" data-deck="${esc(k.fachId)}">Zurück</button></div>`);
+ const store=async next=>{const v=$("#kv").value.trim(),h=$("#kh").value.trim();if(!v||!h){(!v?$("#kv"):$("#kh")).focus();return}
+  await karteSave({...k,id:k.id||uid(),typ:"karte",fachId:k.fachId,vorne:v,hinten:h,box:k.box||1,faellig:k.faellig||ymd(new Date()),erstellt:k.erstellt||Date.now()});
+  if(next){karteSheet(null,k.fachId);toast("Gespeichert")}else{deckSheet(k.fachId);toast("Gespeichert")}};
+ $("#kSave").onclick=()=>store(false);if($("#kSaveNext"))$("#kSaveNext").onclick=()=>store(true);
+ if(k.id)$("#kDel").onclick=async()=>{await karteDel(k.id);deckSheet(k.fachId)};
+}
+function kImportSheet(fid){sheet("Karten einfügen",`<p class="sub" style="margin-top:0">Füg hier ein, was Claude dir geschrieben hat. Eine Karte pro Zeile: <b>Frage | Antwort</b></p>
+ <textarea id="ki" style="min-height:220px;font-size:15px" placeholder="Was ist die Steigung? | Wie steil eine Gerade ist: m = Δy / Δx"></textarea><p class="sub" id="kiN">0 Karten erkannt</p>
+ <div class="actions"><button class="pri" id="kiGo" disabled>Übernehmen</button><button class="ghost" data-deck="${esc(fid)}">Zurück</button></div>`);
+ const upd=()=>{const n=parseKarten($("#ki").value).length;$("#kiN").textContent=n+(n===1?" Karte":" Karten")+" erkannt";$("#kiGo").disabled=!n};$("#ki").oninput=upd;
+ $("#kiGo").onclick=async()=>{const l=parseKarten($("#ki").value).slice(0,200);$("#kiGo").disabled=true;$("#kiGo").textContent="Wird gespeichert …";const heute=ymd(new Date());
+  for(const k of l)await karteSave({id:uid(),typ:"karte",fachId:fid,vorne:k.vorne.slice(0,400),hinten:k.hinten.slice(0,800),box:1,faellig:heute,erstellt:Date.now()});
+  deckSheet(fid);toast(l.length+" Karten übernommen")}}
+let Q=null;
+function abfrage(fid){const ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&faellig(k));
+ if(!ks.length){toast("Heute ist nichts fällig");return}
+ Q={fid,liste:ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),i:0,ok:0,nochmal:0,wieder:new Set()};abfrageZeigen()}
+function abfrageZeigen(){if(!Q)return;
+ if(Q.i>=Q.liste.length){const f=Q.fid?fach(Q.fid):null;sheet("Geschafft",`<div class="done"><b data-count="${Q.ok}">${Q.ok}</b><p>von ${Q.ok+Q.nochmal} Antworten gewusst${Q.fid?" in "+esc(f.name):""}.</p></div><div class="actions" style="justify-content:center"><button class="pri" data-close>Fertig</button></div>`);feiern(Q.fid?col(f.farbe):"var(--ink)");countUp($("#sheet"));Q=null;if(location.hash==="#lernen")route();return}
+ const k=S.karten.find(x=>x.id===Q.liste[Q.i]);if(!k){Q.i++;return abfrageZeigen()}const f=fach(k.fachId);
+ sheet(f.name+" · "+(Q.i+1)+" von "+Q.liste.length,`<div class="qbar"><i style="width:${(Q.i/Q.liste.length*100).toFixed(1)}%;background:${col(f.farbe)}"></i></div>
+ <button class="flip" id="flip" aria-label="Karte umdrehen"><span class="in"><span class="face"><span>${esc(k.vorne)}</span><small>Tippen zum Umdrehen</small></span><span class="face back"><span>${esc(k.hinten)}</span></span></span></button>
+ <div class="actions qact" id="qact" style="visibility:hidden"><button class="go danger" id="qNo" style="flex:1">Nochmal</button><button class="go pri" id="qYes" style="flex:1">Gewusst</button></div>`);
+ const flip=()=>{$("#flip").classList.add("on");$("#qact").style.visibility="visible"};$("#flip").onclick=flip;
+ const ant=async ok=>{const heute=new Date();let box=ok?Math.min(5,(k.box||1)+1):1;if(!ok&&!Q.wieder.has(k.id)){Q.wieder.add(k.id);Q.liste.push(k.id)}
+  const due=new Date(heute);due.setDate(due.getDate()+(ok?ABSTAND[box]:0));ok?Q.ok++:Q.nochmal++;Q.i++;
+  karteSave({...k,box,faellig:ymd(due)});abfrageZeigen()};
+ $("#qYes").onclick=()=>ant(true);$("#qNo").onclick=()=>ant(false);
+}
+function countUp(root){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;(root||document).querySelectorAll("[data-count]").forEach(el=>{const z=+el.dataset.count;if(!(z>0))return;const suf=el.textContent.replace(/^[\d.,]+/,"");const t0=performance.now(),D=700;
+ const st=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3);el.textContent=Math.round(z*e).toLocaleString("de-DE")+suf;if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+
+/* ---------- Notenziel ---------- */
+function notenziel(fid,ziel,g){const n=S.noten.filter(x=>x.fachId===fid);let s=0,w=0;n.forEach(x=>{const gg=+x.gewicht||1;s+=x.wert*gg;w+=gg});
+ const x=(ziel*(w+g)-s)/g;
+ if(punkte()){if(x>15)return{t:"Leider nicht mehr mit einer Arbeit erreichbar.",k:"risk"};if(x<=0)return{t:"Das hast du schon sicher, egal was kommt.",k:""};return{t:"Du brauchst mindestens "+Math.ceil(x)+" Punkte.",k:""}}
+ if(x<1)return{t:"Leider nicht mehr mit einer Arbeit erreichbar.",k:"risk"};if(x>=6)return{t:"Das hast du schon sicher, egal was kommt.",k:""};
+ return{t:"Du brauchst mindestens eine "+String(Math.floor(x*10)/10).replace(".",",")+" oder besser.",k:""}}
+
 /* ---------- Bilder: Lineal und Zeitleiste ---------- */
 function ruler(list,opts={}){
  const N=14,base=today0();
  const nums=[...Array(N+1)].map((_,i)=>{const d=new Date(base);d.setDate(d.getDate()+i);const we=d.getDay()===0||d.getDay()===6;
   if(i===N)return"";const show=i===0||N<=14;return show?`<span class="rnum${i===0?" today":""}${we?" we":""}" style="left:${(i+.5)/N*100}%">${d.getDate()}.</span>`:""}).join("");
- const rowsEnd=[];const marks=list.filter(p=>{const t=opts.fixed?p.t:daysUntil(p.datum);return t>=0&&t<N}).map(p=>{
+ const rowsEnd=[];let mi=0;const marks=list.filter(p=>{const t=opts.fixed?p.t:daysUntil(p.datum);return t>=0&&t<N}).map(p=>{
   const t=opts.fixed?p.t:daysUntil(p.datum);let r=0;while(rowsEnd[r]!=null&&t-rowsEnd[r]<4)r++;rowsEnd[r]=t;
   const side=t<=2?"r":t>=11?"l":"";const name=opts.fixed?p.name:fach(p.fachId).name;const c=opts.fixed?p.farbe:col(fach(p.fachId).farbe);
-  return{html:`<button class="mark ${side}" style="left:${(t+.5)/N*100}%" ${opts.fixed?"tabindex=\"-1\"":`data-open-pruefung="${esc(p.id)}"`} aria-label="${esc(name)}, ${esc(p.art||"")}, ${tageText(t)}"><b style="background:${c}">${esc(name)}</b><i style="height:${10+r*34}px"></i></button>`,r}});
+  return{html:`<button class="mark ${side}" style="left:${(t+.5)/N*100}%;--i:${mi++}" ${opts.fixed?"tabindex=\"-1\"":`data-open-pruefung="${esc(p.id)}"`} aria-label="${esc(name)}, ${esc(p.art||"")}, ${tageText(t)}"><b style="background:${c}">${esc(name)}</b><i style="height:${10+r*34}px"></i></button>`,r}});
  const rows=Math.max(1,rowsEnd.length);
  return `<div class="ruler" style="--rows-h:${rows*34+18}px"><div class="rtrack">${nums}${marks.map(m=>m.html).join("")}</div><div class="rcap"><span>Heute</span><span>in 14 Tagen</span></div></div>`;
 }
@@ -473,14 +636,14 @@ function timeline(list,opts={}){
   const inner=`<b>${esc(f.name)}</b>${h>=44?`<span>${esc(s.beginn)} bis ${esc(s.ende)}${f.lehrer&&!opts.edit?" · "+esc(f.lehrer):""}</span>`:""}`;
   const ab=s.woche&&s.woche!=="alle"?` ab" data-w="${esc(s.woche)}`:"";
   const sm=h<44?" sm":"";
-  return opts.edit?`<button class="les${sm}${ab}" data-edit-stunde="${esc(s.id)}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)}" aria-label="${esc(f.name)} ${esc(s.beginn)} bis ${esc(s.ende)} bearbeiten">${inner}</button>`
-   :`<div class="les${sm}${ab}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)}">${inner}</div>`}).join("");
+  return opts.edit?`<button class="les${sm}${ab}" data-edit-stunde="${esc(s.id)}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)};--i:${list.indexOf(s)}" aria-label="${esc(f.name)} ${esc(s.beginn)} bis ${esc(s.ende)} bearbeiten">${inner}</button>`
+   :`<div class="les${sm}${ab}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)};--i:${list.indexOf(s)}">${inner}</div>`}).join("");
  let now="";if(opts.today){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=a&&m<=b)now=`<div class="now" style="top:${(m-a)*k}px" aria-hidden="true"></div>`}
  return `<div class="tl" style="height:${(b-a)*k+12}px">${hs}${les}${now}</div>`;
 }
 
 /* ---------- Ansichten ---------- */
-const titles={start:"Takt",morgen:"Morgen",aufgaben:"Hausaufgaben",plan:"Stundenplan",pruefungen:"Prüfungen",noten:"Noten",faecher:"Fächer",einstellungen:"Einstellungen",setup:"Einrichtung",datenschutz:"Datenschutz",impressum:"Impressum",konto:"Konto",fehler:"Keine Verbindung"};
+const titles={start:"Takt",lernen:"Lernen",morgen:"Morgen",aufgaben:"Hausaufgaben",plan:"Stundenplan",pruefungen:"Prüfungen",noten:"Noten",faecher:"Fächer",einstellungen:"Einstellungen",setup:"Einrichtung",datenschutz:"Datenschutz",impressum:"Impressum",konto:"Konto",fehler:"Keine Verbindung"};
 let planTag=Math.min(Math.max(new Date().getDay(),1),5),setupEdit=false;
 function route(){
  let v=(location.hash||"#start").slice(1);
@@ -496,7 +659,9 @@ function route(){
  $("#shell").classList.toggle("app",!plain);
  document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
  const m=$("#view");m.style.maxWidth=v==="start"?"none":"";m.style.padding=v==="start"?"0":"";
- m.innerHTML=(!plain?banner():"")+V[v]();
+ const neu=route.last!==v;route.last=v;m.classList.toggle("anim",neu);
+ m.innerHTML=(!plain?banner():"")+V[v]();if(neu)countUp(m);
+ if(v==="lernen")timerLoop();
  if(v==="setup")bindSetup();if(v==="konto")bindKonto();hydrate();
  window.scrollTo(0,0);
 }
@@ -513,7 +678,10 @@ start(){
  ["Noten mit Schnitt","Noten mit Plus und Minus oder Punkte eintragen. Takt rechnet den Schnitt und zeigt, welches Fach wackelt."],
  ["Material in Sekunden","Tafelfoto, Notiz oder PDF einschicken. Das Fach schlägt Takt aus deinem Stundenplan vor."],
  ["Jeden Tag eine Seite","„Morgen“ zeigt deine Stunden, die nächsten Prüfungen und was du heute lernen solltest."],
- ["Lernen mit Claude","Ein Tipp, und Claude bekommt Prüfung, Themen, Material und Noten. Daraus wird dein Lernplan."]];
+ ["Lernen mit Claude","Ein Tipp, und Claude bekommt Prüfung, Themen, Material und Noten. Daraus wird dein Lernplan."],
+ ["Fokus-Timer und Lern-Serie","Lernblöcke mit 15, 25 oder 45 Minuten. Takt zählt deine Lernzeit pro Fach und wie viele Tage du dranbleibst."],
+ ["Karteikarten, die sich merken","Was du weißt, kommt seltener wieder, was du nicht weißt, öfter. Claude macht dir Karten aus deinem Material."],
+ ["Hausaufgaben und Kalender","Aufgaben abhaken, und Prüfungen mit Erinnerung in den Handy-Kalender übernehmen."]];
  return `<section class="band"><div class="in"><div><span class="kicker">Der Schulplaner, der mitmisst</span><h1>Schule im Takt.</h1>
  <p class="lead">Stundenplan, Prüfungen, Noten und alles von der Tafel an einem Ort. Und jeden Tag weißt du genau, <span class="mk-hi">was morgen dran ist</span>.</p>
  <div class="actions"><button class="hib go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button><button class="go" data-scroll="wie" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">So funktioniert's</button></div></div>
@@ -563,6 +731,7 @@ morgen(){
  return `<span class="kicker">${TAGLANG[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${S.profil.abAktiv?" · "+wocheJetzt(d)+"-Woche":""}</span>
  <h1>${wort}: ${names.length?esc(names.slice(0,3).join(", "))+(names.length>3?" und mehr":"")+".":"frei."}</h1>
  <p class="lead">${pr.length?`${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"} in den nächsten 14 Tagen${pr[0]?`, die nächste ${tageText(daysUntil(pr[0].datum))}`:""}.`:"Keine Prüfungen in den nächsten 14 Tagen."}</p>
+ ${(()=>{const st=lernStats(),due=S.karten.filter(faellig).length,ha=offen().length;return`<div class="tiles"><a class="tile" href="#lernen"><b data-count="${st.serie}">${st.serie}</b><span>${st.serie===1?"Tag":"Tage"} Lern-Serie</span></a><a class="tile" href="#lernen"><b data-count="${st.woche}">${st.woche}</b><span>Min. diese Woche</span></a><a class="tile" href="#${due?"lernen":"aufgaben"}"><b data-count="${due||ha}">${due||ha}</b><span>${due?"Karten fällig":"Aufgaben offen"}</span></a></div>`})()}
  ${ruler(pr)}
  <section class="sec"><h3>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h3>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
  ${lernen?`<section class="sec"><h3>Heute lernen</h3>${lernen}</section>`:""}
@@ -579,6 +748,23 @@ plan(){
  <div class="days" role="group" aria-label="Tag wählen">${[1,2,3,4,5].map(t=>`<button class="${t===planTag?"on":""}" data-tag="${t}" aria-pressed="${t===planTag}">${TAGE[t]}</button>`).join("")}</div>
  <section class="sec"><h3>${TAGLANG[planTag]} <span class="sub">${st.length?st.length+(st.length===1?" Stunde":" Stunden")+" · antippen zum Bearbeiten":""}</span></h3>${st.length?timeline(st,{edit:true,today:istHeute}):`<p class="empty">Am ${TAGLANG[planTag]} ist noch nichts eingetragen.</p>`}</section>
  <button class="pri wide" id="neueStunde">Stunde hinzufügen</button>`;
+},
+lernen(){
+ if(!S.faecher.length)return `<h1>Lernen.</h1>${keinFach}`;
+ if(!T.fachId||!S.faecher.some(f=>f.id===T.fachId)){T.fachId=fachVorschlag()||S.faecher[0].id;tSave()}
+ const st=lernStats(),mx=Math.max(30,...st.tage.map(t=>t.m));
+ const decks=S.faecher.map(f=>{const ks=S.karten.filter(k=>k.fachId===f.id);return{f,n:ks.length,due:ks.filter(faellig).length}});
+ const allDue=decks.reduce((a,d)=>a+d.due,0);
+ const pf=Object.entries(st.proFach).sort((a,b)=>b[1]-a[1]);
+ return `<span class="kicker">Lernen</span><h1>${st.serie?`<span data-count="${st.serie}">${st.serie}</span> ${st.serie===1?"Tag":"Tage"} in Folge.`:"Heute ist ein guter Tag zum Anfangen."}</h1>
+ <p class="lead">${st.heute?`Heute schon ${st.heute} Minuten gelernt.`:"Ein Fokus-Block reicht, damit deine Serie startet."} Diese Woche: ${st.woche} Minuten.</p>
+ ${timerHTML()}
+ <section class="sec"><h3>Diese Woche <span class="sub">${st.woche} Min.</span></h3><div class="week">${st.tage.map((t,i)=>`<div class="wd${i===6?" now":""}"><span class="wv">${t.m?t.m:""}</span><span class="wbar"><i style="height:${Math.max(t.m?6:0,t.m/mx*100).toFixed(0)}%;--i:${i}"></i></span><span class="wl">${i===6?"Heute":TAGLANG[t.d.getDay()].slice(0,2)}</span></div>`).join("")}</div>
+ ${pf.length?`<div style="margin-top:14px">${pf.map(([fid,m])=>{const f=fach(fid);return`<div class="row"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${(m/pf[0][1]*100).toFixed(0)}%;background:${col(f.farbe)};border-radius:3px"></div></div></div><span class="sub" style="white-space:nowrap">${m} Min.</span></div>`}).join("")}</div>`:""}</section>
+ <section class="sec"><h3>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h3>
+ ${allDue?`<button class="pri wide" data-abfrage="" style="margin:14px 0 6px">Alle fälligen Karten lernen (${allDue})</button>`:""}
+ ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div>${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div>`).join("")}
+ <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein.</p></section>`;
 },
 aufgaben(){
  if(!S.faecher.length)return `<h1>Hausaufgaben.</h1>${keinFach}`;
@@ -605,7 +791,7 @@ noten(){
  const bar=a=>{if(a==null)return"";const q=punkte()?a/15:(6-a)/5;return`<div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.max(4,Math.min(100,q*100)).toFixed(0)}%;background:${risiko(a)?"var(--red)":"var(--cobalt)"};border-radius:3px"></div></div>`};
  return `<span class="kicker">Gesamtschnitt</span><h1 style="font-size:clamp(56px,14vw,88px)">${fmtN(g)}</h1><p class="lead">${punkte()?"Punkte, ":""}gewichtet nach Fach und Art der Note. Skala ${lo} bis ${hi}.</p>
  <section class="sec"><h3>Fächer</h3>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(fmtNote).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
- <button class="pri wide" id="neueNote">Note eintragen</button>`;
+ <div class="actions" style="margin-top:0"><button class="pri" id="neueNote" style="flex:1">Note eintragen</button><a class="btn" href="#faecher">Fächer</a></div>`;
 },
 faecher(){
  const frei=VORLAGEN.filter(n=>!S.faecher.some(f=>f.name===n));
@@ -618,6 +804,7 @@ einstellungen(){
  const p=S.profil;
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
  <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
+ <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
  <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
  <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
  <div class="box"><h3>Deine Daten</h3><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a><a class="btn" href="#start">Startseite</a></div></div>
@@ -690,7 +877,7 @@ function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%F
   const obj={id:f.id||uid(),name,lehrer:$("#fl").value.trim(),farbe:c,gewichtung:+$("#fg").value};
   const i=S.faecher.findIndex(x=>x.id===obj.id);i>=0?S.faecher[i]=obj:S.faecher.push(obj);save("faecher");close();route()};
  if(f.id)$("#fDel").onclick=()=>{askDelete(`${f.name} löschen? Stunden, Prüfungen, Noten, Hausaufgaben und Material dieses Fachs werden mit gelöscht.`,()=>{
-  S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);S.aufgaben=S.aufgaben.filter(x=>x.fachId!==f.id);
+  S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);S.aufgaben=S.aufgaben.filter(x=>x.fachId!==f.id);S.karten.filter(k=>k.fachId===f.id).forEach(k=>delMat(k.id));S.karten=S.karten.filter(k=>k.fachId!==f.id);
   const weg=S.material.filter(m=>m.fachId===f.id);S.material=S.material.filter(m=>m.fachId!==f.id);weg.forEach(m=>{delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{})});
   ["faecher","stunden","pruefungen","noten","aufgaben"].forEach(save);close();route()})};
 }
@@ -755,7 +942,10 @@ function noteSheet(n,fid){n=n||{fachId:fid,art:"Klausur",datum:ymd(new Date())};
 }
 function fachNoten(fid){const f=fach(fid),n=S.noten.filter(x=>x.fachId===fid).sort((a,b)=>b.datum.localeCompare(a.datum));
  sheet(f.name,`<p class="lead" style="margin-top:0">Schnitt ${fmtN(schnitt(fid))}</p><section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
- <div class="actions"><button class="pri" data-neue-note="${esc(fid)}">Note eintragen</button></div>`)}
+ <div class="box" style="margin-top:6px"><h3>Welche Note brauche ich?</h3><div class="two" style="margin-top:4px"><div><label class="f" for="zz">Ziel-Schnitt</label><input id="zz" inputmode="decimal" placeholder="${punkte()?"z. B. 10":"z. B. 2,5"}"></div><div><label class="f" for="zg">Nächste Arbeit zählt</label><select id="zg"><option value="2">2-fach (Klausur)</option><option value="1">1-fach</option><option value="3">3-fach</option></select></div></div><p id="zOut" style="margin:14px 0 0;font-weight:600" aria-live="polite">${S.noten.some(x=>x.fachId===fid)?"Gib dein Ziel ein.":"Trag zuerst Noten ein."}</p></div>
+ <div class="actions"><button class="pri" data-neue-note="${esc(fid)}">Note eintragen</button></div>`);
+ const calc=()=>{const z=parseFloat(String($("#zz").value).replace(",","."));const o=$("#zOut");if(isNaN(z)||!S.noten.some(x=>x.fachId===fid))return;const r=notenziel(fid,z,+$("#zg").value);o.textContent=r.t;o.className=r.k};
+ $("#zz").oninput=calc;$("#zg").onchange=calc}
 
 /* ---------- Material ---------- */
 let matDraft=null;
@@ -841,10 +1031,10 @@ function importSheet(){sheet("Daten einfügen",`<p class="sub" style="margin-top
  $("#imGo").onclick=async()=>{let o;try{o=JSON.parse($("#im").value)}catch(e){o=null}
   const ok=o&&o.app==="takt"&&typeof o.profil==="object"&&["faecher","stunden","pruefungen","noten","aufgaben","material"].every(k=>Array.isArray(o[k]||[]));
   if(!ok){const e=$("#imErr");e.hidden=false;e.textContent="Das ist kein gültiger Takt-Text.";return}
-  const old=S.material.map(m=>m.id);
-  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId||m.inhalt)).map(m=>({...m,data:undefined}));
+  const old=[...S.material,...S.karten].map(m=>m.id);
+  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId||m.inhalt)).map(m=>({...m,data:undefined}));S.karten=(Array.isArray(o.karten)?o.karten:[]).filter(k=>k&&k.id&&k.vorne&&k.hinten).map(k=>({...k,typ:"karte"}));
   if(S.profil&&"geburtsjahr" in S.profil)delete S.profil.geburtsjahr;
-  KEYS.forEach(save);if(mode==="db"){for(const id of old)if(!S.material.some(m=>m.id===id))await delMat(id);for(const m of S.material)await saveMat(m)}else lsSave();
+  KEYS.forEach(save);if(mode==="db"){for(const id of old)if(![...S.material,...S.karten].some(m=>m.id===id))await delMat(id);for(const m of [...S.material,...S.karten])await saveMat(m)}else lsSave();
   close();location.hash=S.profil.setupDone?"#morgen":"#setup";route();toast("Daten übernommen")}}
 
 async function allesLoeschen(){
@@ -858,7 +1048,7 @@ async function allesLoeschen(){
   }catch(e){console.warn(e);toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
   try{await sb.auth.signOut({scope:"local"})}catch(e){}
  }
- Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],material:[]});
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
  try{localStorage.removeItem(LS);localStorage.removeItem(LOKAL)}catch(e){}
  await load();location.hash="#start";route();toast(wasDb?"Konto und Daten gelöscht":"Alles gelöscht");
 }
@@ -890,7 +1080,15 @@ function bindSetup(){
 }
 
 /* ---------- Ereignisse ---------- */
-document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note],[data-edit-aufgabe]");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note],[data-edit-aufgabe],[data-deck],[data-editkarte]");if(!t)return;const d=t.dataset;
+ if("tfach" in d){T.fachId=d.tfach;tSave();return route()}
+ if(d.tdauer){T.dauer=+d.tdauer;tSave();return route()}
+ if("abfrage" in d)return abfrage(d.abfrage);
+ if(d.deck)return deckSheet(d.deck);
+ if(d.neuekarte)return karteSheet(null,d.neuekarte);
+ if(d.editkarte){const k=S.karten.find(x=>x.id===d.editkarte);return k&&karteSheet({...k})}
+ if(d.kclaude){claudeSheet(kartenText(d.kclaude),"Karten mit Claude");const a=$("#sheet .actions");if(a)a.insertAdjacentHTML("beforeend",`<button data-kimport="${esc(d.kclaude)}">Antwort einfügen</button>`);return}
+ if(d.kimport)return kImportSheet(d.kimport);
  if(d.ck){const a=S.aufgaben.find(x=>x.id===d.ck);if(a){a.erledigt=!a.erledigt;save("aufgaben");const sc=window.scrollY;route();window.scrollTo(0,sc);if(a.erledigt)toast("Erledigt")}return}
  if(d.editAufgabe){const a=S.aufgaben.find(x=>x.id===d.editAufgabe);return a&&aufgabeSheet({...a})}
  if("close" in d)return close();
@@ -912,6 +1110,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.plan)return planHier(d.plan);
  if(d.ab){if(d.ab==="aus")S.profil.abAktiv=false;else{S.profil.abAktiv=true;const w=isoWeek(new Date())%2;S.profil.abParitaet=d.ab==="A"?w:1-w}save("profil");return route()}
  switch(t.id){
+  case"tStart":if(!T.fachId)return toast("Wähl zuerst ein Fach");T.laeuft=true;T.start=Date.now();T.vorher=0;tSave();return route();
+  case"tPause":T.vorher=tVergangen();T.laeuft=false;tSave();return route();
+  case"tWeiter":T.laeuft=true;T.start=Date.now();tSave();return route();
+  case"tStop":return timerFertig(false);
   case"neueAufgabe":return aufgabeSheet();case"ics":return icsExport();case"erledigtWeg":S.aufgaben=S.aufgaben.filter(a=>!a.erledigt);save("aufgaben");route();return toast("Erledigte gelöscht");
   case"neuesFach":return fachSheet();case"neueStunde":return stundeSheet();case"neuePruefung":return pruefungSheet();case"neueNote":return noteSheet(null,S.faecher[0]?.id);
   case"tagClaude":return claudeSheet(tagesPrompt(),"Tagesplan mit Claude");

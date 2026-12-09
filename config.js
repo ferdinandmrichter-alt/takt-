@@ -5,7 +5,11 @@ window.TAKT_CONFIG = {
   supabaseUrl: "",
   supabaseKey: "",
 
-  /* Pflichtangaben für Datenschutz und Impressum (die verantwortliche Person, volljährig) */
+  /* true = privat: keine Registrierung, Konten legst nur du in Supabase an (Authentication > Users > Add user).
+     Zusätzlich in Supabase "Allow new users to sign up" ausschalten. false = jeder kann sich registrieren. */
+  nurEinladung: true,
+
+  /* Angaben für Datenschutz (und Impressum, falls die Seite öffentlich wird) */
   betreiber: {
     name: "",
     anschrift: "",

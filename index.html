@@ -7,6 +7,7 @@
 <meta name="description" content="Takt ist ein kostenloser Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen mit Countdown, Noten mit Schnitt und Material von der Tafel an einem Ort. Mit Lernplan per Claude.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website"><meta property="og:title" content="Takt – Schule im Takt"><meta property="og:description" content="Stundenplan, Prüfungen, Noten und Material von der Tafel an einem Ort. Kostenlos, privat, für Schüler in Deutschland."><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
@@ -480,7 +481,7 @@ start(){
  <li>An Claude geht nur, was du vorher gesehen und freigegeben hast.</li>
  <li>Keine Werbung, kein Tracking, keine Cookies von Dritten. Ein Tipp löscht dein Konto mit allem.</li></ul></div>
  <div class="actions" style="justify-content:center;margin-top:34px"><button class="pri go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button></div></div>
- <footer class="foot">Takt · Schulplaner für Schüler in Deutschland · <a href="#datenschutz">Datenschutz</a> · <a href="#impressum">Impressum</a></footer>`;
+ <footer class="foot">Takt · Schulplaner für Schüler in Deutschland · <a href="#datenschutz">Datenschutz</a>${(CFG.betreiber||{}).name?` · <a href="#impressum">Impressum</a>`:""}</footer>`;
 },
 setup(){
  const p=S.profil;
@@ -589,9 +590,10 @@ konto(){
   <div class="note warn" id="kErr" hidden></div><div class="actions"><button class="pri go" id="kNewGo" style="flex:1">Speichern</button></div>`;
  if(mode==="db")return `<span class="kicker">Konto</span><h1>Du bist angemeldet.</h1><p class="lead">Als ${esc(authEmail)}.</p><div class="actions"><a class="btn pri go" href="#morgen">Weiter zu deinem Plan</a><button class="go" id="kOut">Abmelden</button></div>`;
  if(!sb)return `<span class="kicker">Konto</span><h1>Konten kommen bald.</h1><p class="lead">Die Anmeldung ist auf dieser Seite noch nicht eingerichtet. Du kannst Takt schon ausprobieren, dann wird nur auf diesem Gerät gespeichert.</p><div class="actions"><button class="pri go" id="kLokal">Ohne Konto ausprobieren</button></div>`;
+ const privat=CFG.nurEinladung!==false;if(privat)kontoTab="login";
  const up=kontoTab==="signup";
  return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?"Kostenlos. Nur E-Mail und Passwort, sonst nichts.":"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
- <div class="days" role="tablist" style="max-width:420px"><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
+ ${privat?`<p class="note" style="max-width:520px">Takt ist privat. Ein Konto bekommst du nur mit Einladung.</p>`:""}<div class="days" role="tablist" style="max-width:420px"${privat?" hidden":""}><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
  <form onsubmit="return false" style="max-width:520px">
  <label class="f" for="kMail">E-Mail</label><input id="kMail" type="email" autocomplete="email" inputmode="email" placeholder="du@beispiel.de">
  <label class="f" for="kPw">Passwort</label><input id="kPw" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" placeholder="mindestens 8 Zeichen">
@@ -823,7 +825,7 @@ function bindSetup(){
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note]");if(!t)return;const d=t.dataset;
  if("close" in d)return close();
- if("los" in d){if(mode!=="db"&&!lokalOk())kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
+ if("los" in d){if(mode!=="db"&&!lokalOk()&&CFG.nurEinladung===false)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
  if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:"smooth"});return}
  if(t.id==="btnSettings"){location.hash="#einstellungen";return}
  if(t.id==="fab")return materialSheet();

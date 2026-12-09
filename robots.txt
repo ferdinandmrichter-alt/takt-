@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://ferdinandmrichter-alt.github.io/takt/sitemap.xml
+Disallow: /

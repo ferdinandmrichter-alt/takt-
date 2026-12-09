@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Takt – Schulplaner für Stundenplan, Prüfungen und Noten</title>
+<meta name="description" content="Takt ist ein kostenloser Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen mit Countdown, Noten mit Schnitt und Material von der Tafel an einem Ort. Mit Lernplan per Claude.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website"><meta property="og:title" content="Takt – Schule im Takt"><meta property="og:description" content="Stundenplan, Prüfungen, Noten und Material von der Tafel an einem Ort. Kostenlos, privat, für Schüler in Deutschland."><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f3bff">
+<style>
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:500;font-display:swap;src:url(fonts/instrument-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-600.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:700;font-display:swap;src:url(fonts/instrument-sans-700.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(fonts/schibsted-grotesk-700.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-800.woff2) format("woff2")}
+/*
+VOICE: ruhig, präzise, wie ein gutes Messwerkzeug; Ansprache per du, kurz
+IDEA: das Lineal aus dem Mäppchen: Zeit wird gemessen, Prüfungen sind Markierungen darauf
+PICTURE: das 14-Tage-Lineal mit Prüfungsmarken oben auf "Morgen"; der Schultag als senkrechte Zeitleiste mit Stundenblöcken
+COLOUR and TYPE: Weiß, Kobalt #1f3bff als Fläche, Tinte #0b0d17, Textmarker-Gelb #ffd60a als einziger Akzent; Schibsted Grotesk 800 + Instrument Sans
+LAYOUT: Desktop mit Kobalt-Seitenleiste und Inhalt bis 760px, Handy mit Tab-Leiste unten; Inhalte als offene Abschnitte mit Haarlinien statt Kästen
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c0f1d);--ink:light-dark(#0b0d17,#eef0f8);--grey:light-dark(#5b6072,#9aa0b5);--line:light-dark(#e3e5ee,#252a45);
+--card:light-dark(#f4f5fa,#141833);--cobalt:light-dark(#1f3bff,#5b72ff);--band:light-dark(#1f3bff,#16228a);--onband:#ffffff;
+--hi:#ffd60a;--onhi:#0b0d17;--red:light-dark(#d92c1b,#ff6a5c);--redsoft:light-dark(#fff0ee,#35140f);--soft:light-dark(#eef1ff,#1a2150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif;margin:0;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,48px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+a{color:var(--cobalt);font-weight:600}
+.mk-hi{background:linear-gradient(transparent 55%,var(--hi) 55%,var(--hi) 94%,transparent 94%);color:inherit;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-theme=dark] .mk-hi,.band .mk-hi{color:var(--onhi)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mk-hi{color:var(--onhi)}}
+/* Rahmen */
+.top{min-height:67px;position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 10px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em;flex:1;color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;flex:none}
+.acct{font-size:13px;font-weight:600;color:var(--grey);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.acct i{width:8px;height:8px;border-radius:50%;background:var(--grey)}.acct.on i{background:#1fb45a}
+.shell{display:block}
+main{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) calc(110px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:var(--band);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{flex:1;max-width:120px;text-align:center;text-decoration:none;color:color-mix(in srgb,var(--onband) 72%,transparent);font-size:12px;font-weight:600;padding:6px 0 5px;min-height:50px;border-radius:12px;margin:0 2px}
+.tabs a svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+.tabs a.on{color:var(--onhi);background:var(--hi)}
+@media(min-width:900px){
+ .shell.app{display:grid;grid-template-columns:230px minmax(0,1fr)}
+ .shell.app .tabs{position:sticky;top:67px;height:calc(100vh - 67px);flex-direction:column;justify-content:flex-start;gap:4px;padding:22px 14px}
+ .shell.app .tabs a{flex:none;max-width:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;padding:12px 14px;min-height:48px}
+ .shell.app .tabs a svg{margin:0}
+ .shell.app main{padding:36px 48px 80px;margin:0}
+ .shell.app .fab{bottom:28px}
+}
+/* Bausteine */
+.kicker{color:var(--cobalt);font-weight:700;font-size:15px;margin-bottom:10px;display:block}
+.lead{color:var(--grey);margin:12px 0 26px;font-size:18px;max-width:60ch}
+.sec{margin:0 0 30px}
+.sec>h3{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:2px}
+.sec>h3 .sub{margin-left:auto;font-family:"Instrument Sans",sans-serif;font-weight:500}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row[data-open-pruefung],.row[data-open-mat],.row[data-edit-fach],.row[data-fachnoten],.row[data-edit-note]{cursor:pointer}
+.row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,var(--card),transparent)}
+.grow{flex:1}
+.sub{color:var(--grey);font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.big{font:800 32px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;text-align:right;white-space:nowrap}
+.big small{display:block;font:600 12px "Instrument Sans",sans-serif;color:var(--grey);letter-spacing:0;margin-top:3px}
+.big.warn{color:var(--red)}
+.empty{color:var(--grey);padding:18px 0}
+.risk{color:var(--red);font-weight:700}
+button,.btn{font:inherit;font-size:16px;font-weight:600;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;min-height:46px;cursor:pointer;background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .08s}
+button:hover,.btn:hover{background:var(--card)}
+button:not(.mark):not(.les):active,.btn:active{transform:scale(.98)}
+.pri{background:var(--cobalt);border-color:var(--cobalt);color:#fff}.pri:hover{background:color-mix(in srgb,var(--cobalt) 88%,#000)}
+.hib{background:var(--hi);border-color:var(--hi);color:var(--onhi)}.hib:hover{background:#f2c900}
+.ghost{background:transparent;border-color:transparent;color:var(--cobalt);padding:10px 8px}
+.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}.danger:hover{background:var(--redsoft)}
+.wide{width:100%}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:7px 15px;font-size:15px;min-height:42px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+label.f{display:block;margin:16px 0 6px;font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--cobalt)}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.note{background:var(--soft);border-radius:12px;padding:13px 15px;font-size:15px;margin:14px 0}
+.note.warn{background:var(--redsoft);color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.box{background:var(--card);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.box>h3{margin-bottom:8px}
+.box p{margin:6px 0 0}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;box-shadow:0 10px 30px -8px rgba(31,59,255,.55);padding:13px 20px;font-weight:700}
+/* Lineal: 14 Tage */
+.ruler{position:relative;margin:6px 0 30px;padding-top:var(--rows-h,64px)}
+.rtrack{position:relative;height:46px;background:var(--hi);border-radius:6px;color:var(--onhi);
+background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1px calc(100%/14));background-size:100% 18px;background-repeat:no-repeat;background-position:0 0}
+.rtrack::after{content:"";position:absolute;left:0;right:0;top:0;height:9px;background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1px calc(100%/28));opacity:.5}
+.rnum{position:absolute;bottom:5px;font:700 12px/1 "Instrument Sans",sans-serif;transform:translateX(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rnum.we{opacity:.45}
+.rnum.today{background:var(--onhi);color:var(--hi);padding:3px 5px;border-radius:5px}
+.mark{position:absolute;bottom:46px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.mark:hover{background:none}
+.mark b{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.mark i{width:2px;background:var(--ink)}
+.mark.r{transform:translateX(-12px);align-items:flex-start}.mark.l{transform:translateX(calc(-100% + 12px));align-items:flex-end}
+.mark.r i{margin-left:11px}.mark.l i{margin-right:11px}
+.rcap{display:flex;justify-content:space-between;font-size:13px;color:var(--grey);margin-top:8px}
+/* Zeitleiste: ein Tag */
+.tl{position:relative;margin:8px 0 26px;padding-left:60px}
+.tl .h{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums}
+.tl .h span{position:absolute;left:0;top:-9px;background:var(--bg);padding-right:8px}
+.les{position:absolute;border-radius:10px;padding:7px 12px;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:center;line-height:1.2;border:0;text-align:left;align-items:flex-start;gap:2px;min-height:0;font-size:15px}
+.les:hover{filter:brightness(1.06);background-color:inherit}
+.les.sm{padding:2px 12px}.les b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.les span{font-size:13px;opacity:.9;white-space:nowrap}
+.les.ab::after{content:attr(data-w);position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;background:rgba(0,0,0,.25);border-radius:5px;padding:1px 5px}
+.now{position:absolute;left:52px;right:0;height:2px;background:var(--red);z-index:2}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.days{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding:2px}
+.days button{flex:1;min-width:52px}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Sheets */
+.sheetbg{position:fixed;inset:0;z-index:50;background:rgba(8,10,25,.5);display:none;align-items:flex-end;justify-content:center}
+.sheetbg.open{display:flex}
+@media(min-width:700px){.sheetbg{align-items:center}.sheet{border-radius:24px!important;max-height:88vh!important}}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px max(4vw,18px) calc(24px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.3}}
+.sheethead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sheethead h2{flex:1}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:90px;height:90px;object-fit:cover;border-radius:10px}
+.out{font-size:16px}.out h4{margin:16px 0 4px;font-size:17px}.out ul{padding-left:20px;margin:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);z-index:70;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;display:none}
+.results{max-height:290px;overflow:auto;margin-top:8px}
+.results button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.banner{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner b{display:block}
+/* Startseite */
+.band{background:var(--band);color:var(--onband);padding:clamp(36px,6vw,72px) max(5vw,16px) clamp(40px,6vw,80px)}
+.band .in{max-width:1100px;margin:0 auto;display:grid;gap:36px;align-items:center}
+@media(min-width:860px){.band .in{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.band h1{font-size:clamp(44px,8vw,72px);color:#fff}
+.band .lead{color:rgba(255,255,255,.82)}
+.band .kicker{color:var(--hi)}
+.demo{background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 22px 8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.demo h3{margin-bottom:4px}
+.demo .ruler{margin-bottom:18px}
+.page{max-width:1100px;margin:0 auto;padding:clamp(36px,5vw,64px) max(5vw,16px)}
+.feat{display:grid;gap:28px 36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.feat div{border-top:2px solid var(--ink);padding-top:14px}
+.feat p{margin:8px 0 0;color:var(--grey);font-size:16px}
+.steps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);counter-reset:s}
+@media(min-width:720px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.steps div{background:var(--card);border-radius:18px;padding:18px}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--hi);color:var(--onhi);font-weight:800;margin-bottom:12px}
+.steps p{margin:6px 0 0;color:var(--grey);font-size:15px}
+.trust{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);background:var(--soft);border-radius:22px;padding:clamp(22px,4vw,40px)}
+@media(min-width:760px){.trust{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+.trust ul{margin:0;padding-left:20px}.trust li{margin:6px 0}
+.foot{border-top:1px solid var(--line);color:var(--grey);font-size:14px;padding:22px max(5vw,16px) calc(30px + env(safe-area-inset-bottom));text-align:center}
+.go{font-size:18px;padding:14px 26px;min-height:56px}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+@media(max-width:420px){.mark b{max-width:82px;font-size:12px}.tl{padding-left:50px}.now{left:44px}}
+</style>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#start" aria-label="Takt, zur Startseite"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1f3bff"/><rect x="5" y="17" width="20" height="7" rx="2" fill="#ffd60a"/><path d="M8 17v-3M11.5 17v-5M15 17v-3M18.5 17v-5M22 17v-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Takt</a>
+ <span class="acct" id="acct" hidden><i></i><span></span></span>
+ <button class="ghost" id="btnSettings">Einstellungen</button>
+</header>
+<div class="shell" id="shell">
+<nav class="tabs" id="tabs" hidden aria-label="Bereiche">
+ <a href="#morgen" data-v="morgen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Morgen</a>
+ <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Stundenplan</a>
+ <a href="#pruefungen" data-v="pruefungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17h18v4H3zM6 17v-3M10 17v-5M14 17v-3M18 17v-5"/><circle cx="14" cy="5" r="2.5"/></svg>Prüfungen</a>
+ <a href="#noten" data-v="noten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Noten</a>
+ <a href="#faecher" data-v="faecher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 8h8M8 12h6"/></svg>Fächer</a>
+</nav>
+<main id="view"><p class="empty">Deine Daten werden geladen …</p></main>
+</div>
+<button class="pri fab" id="fab" hidden>+ Material</button>
+<div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="fileFoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="filePdf" accept="application/pdf" hidden>
+
+<script>
+{
+/* ---------- Testliste Schulen (echte Schuldaten kommen später) ---------- */
+const SCHULEN=[
+["Goethe-Gymnasium","Frankfurt am Main","Hessen"],["Schiller-Gymnasium","Berlin","Berlin"],["Humboldt-Gymnasium","Köln","Nordrhein-Westfalen"],
+["Gesamtschule am Rhein","Düsseldorf","Nordrhein-Westfalen"],["Kepler-Gymnasium","Stuttgart","Baden-Württemberg"],["Realschule am Park","Freiburg im Breisgau","Baden-Württemberg"],
+["Max-Planck-Gymnasium","München","Bayern"],["Mittelschule an der Isar","München","Bayern"],["Gymnasium Altona","Hamburg","Hamburg"],
+["Stadtteilschule Nord","Hamburg","Hamburg"],["Leibniz-Gymnasium","Hannover","Niedersachsen"],["Oberschule am See","Oldenburg","Niedersachsen"],
+["Gymnasium am Dom","Bremen","Bremen"],["Lessing-Gymnasium","Dresden","Sachsen"],["Oberschule Leipzig-Mitte","Leipzig","Sachsen"],
+["Gymnasium Am Markt","Erfurt","Thüringen"],["Domgymnasium","Magdeburg","Sachsen-Anhalt"],["Gymnasium Rostock-Nord","Rostock","Mecklenburg-Vorpommern"],
+["Einstein-Gymnasium","Potsdam","Brandenburg"],["Gymnasium am Wall","Kiel","Schleswig-Holstein"],["Gemeinschaftsschule an der Förde","Flensburg","Schleswig-Holstein"],
+["Gymnasium am Schloss","Saarbrücken","Saarland"],["Gutenberg-Gymnasium","Mainz","Rheinland-Pfalz"],["Realschule plus Trier","Trier","Rheinland-Pfalz"]];
+const LAENDER=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
+const FARBEN=["#1f3bff","#ff6a00","#e5372b","#1c9a4a","#8e44dd","#e0286a","#178ea3","#c99400","#8a6a45","#4b4fd6"];
+const VORLAGEN=["Mathe","Deutsch","Englisch","Französisch","Latein","Spanisch","Biologie","Chemie","Physik","Geschichte","Erdkunde","Politik","Kunst","Musik","Sport","Religion","Ethik","Informatik"];
+const ARTEN=["Klausur","Test","Referat","mündlich"];
+const TAGE=["","Mo","Di","Mi","Do","Fr"],TAGLANG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=c=>/^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#8e8e93";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s||"").split("-").map(Number);return new Date(y||1970,(m||1)-1,d||1)};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysUntil=s=>Math.round((parse(s)-today0())/864e5);
+const fmtDate=s=>{const d=parse(s);return TAGLANG[d.getDay()].slice(0,2)+", "+d.getDate()+"."+(d.getMonth()+1)+"."};
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const mins=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return(h||0)*60+(m||0)};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2400)};
+const tageText=t=>t===0?"heute":t===1?"morgen":t<0?"vorbei":"in "+t+" Tagen";
+
+/* ---------- Zustand ---------- */
+const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],material:[]};
+const KEYS=["profil","faecher","stunden","pruefungen","noten"];
+let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false;
+const CFG=window.TAKT_CONFIG||{};
+const LOKAL="takt-lokal";
+const lokalOk=()=>{try{return localStorage.getItem(LOKAL)==="1"}catch(e){return false}};
+const URLS={};
+let sample=null;
+const LS="schulapp-v1";
+const fach=id=>S.faecher.find(f=>f.id===id)||{name:"Ohne Fach",farbe:"#8e8e93"};
+const punkte=()=>S.profil.notensystem==="punkte_0_15";
+
+/* ---------- Speichern: mit Konto in Supabase (Frankfurt), sonst nur im Browser ---------- */
+const queue={};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Speicher auf diesem Gerät ist voll")}}
+function save(key){
+ if(mode!=="db"){lsSave();return}
+ const value=key==="profil"?S.profil:S[key];
+ queue[key]=(queue[key]||Promise.resolve()).then(async()=>{const{error}=await sb.from("eintraege").upsert({user_id:me,key,value,updated_at:new Date().toISOString()});if(error)throw error})
+  .catch(e=>{console.warn(e);toast("Speichern fehlgeschlagen. Bist du online?")});
+}
+async function saveMat(item){if(mode!=="db"){lsSave();return true}
+ const{error}=await sb.from("material").upsert({user_id:me,id:item.id,data:item});if(error){console.warn(error);toast("Material konnte nicht gespeichert werden");return false}return true}
+async function delMat(id){if(mode!=="db"){lsSave();return}try{await sb.from("material").delete().eq("id",id)}catch(e){}}
+const hasData=o=>o&&(o.profil?.setupDone||(o.faecher||[]).length);
+
+/* Fotos und PDFs: privater Speicher, Ordner = eigene Nutzer-ID */
+function makeAssets(){return{
+ async upload(blob,id){const pdf=blob.type==="application/pdf";const path=me+"/"+id+(pdf?".pdf":".jpg");
+  const{error}=await sb.storage.from("material").upload(path,blob,{contentType:pdf?"application/pdf":"image/jpeg",upsert:true});if(error)throw error;return{id:path}},
+ async delete(path){await sb.storage.from("material").remove([path])},
+ async removeAll(){for(let i=0;i<20;i++){const{data}=await sb.storage.from("material").list(me,{limit:100});if(!data||!data.length)return;await sb.storage.from("material").remove(data.map(f=>me+"/"+f.name))}}
+}}
+async function hydrate(){
+ if(mode!=="db")return;
+ const els=[...document.querySelectorAll("[data-path]")];if(!els.length)return;
+ const need=[...new Set(els.map(e=>e.dataset.path))].filter(p=>!URLS[p]||URLS[p].exp<Date.now());
+ if(need.length){try{const{data}=await sb.storage.from("material").createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)URLS[d.path]={url:d.signedUrl,exp:Date.now()+3000e3}})}catch(e){}}
+ els.forEach(e=>{const u=URLS[e.dataset.path]?.url;if(!u||!/^https:\/\//.test(u))return;if(e.tagName==="IMG")e.src=u;else e.href=u});
+}
+const imgTag=(m,style)=>m.assetId?`<img data-path="${esc(m.assetId)}" alt="" style="background:var(--card);${style}">`:(matSrc(m)?`<img src="${esc(matSrc(m))}" alt="" style="${style}">`:"");
+
+async function loadAccount(){
+ const tm=new Promise(r=>setTimeout(()=>r("timeout"),12000));
+ const res=await Promise.race([Promise.all([sb.from("eintraege").select("key,value"),sb.from("material").select("data")]),tm]);
+ if(res==="timeout"||res[0].error||res[1].error)throw new Error("load");
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],material:[]});
+ res[0].data.forEach(r=>{if(KEYS.includes(r.key))S[r.key]=r.value||(r.key==="profil"?{}:[])});
+ S.material=res[1].data.map(r=>r.data).filter(Boolean).sort((a,b)=>b.erstellt-a.erstellt);
+}
+async function load(){
+ let local=null;
+ try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
+ mode="local";me=null;assets=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],material:[]});
+ if(sb){
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  if(ses){
+   me=ses.user.id;authEmail=ses.user.email||"";
+   try{
+    await loadAccount();mode="db";assets=makeAssets();
+    /* Was vorher nur auf diesem Gerät lag, ins Konto übernehmen, wenn das Konto noch leer ist */
+    if(!hasData(S)&&hasData(local)){
+     KEYS.forEach(k=>{S[k]=local[k]||(k==="profil"?{}:[])});S.material=local.material||[];
+     KEYS.forEach(save);for(const m of S.material)await saveMat(m);
+     try{localStorage.removeItem(LS)}catch(e){}
+     setTimeout(()=>toast("Deine Daten von diesem Gerät liegen jetzt in deinem Konto"),400);
+    }
+    try{localStorage.removeItem(LOKAL)}catch(e){}
+   }catch(e){mode="fehler"}
+  }
+ }
+ if(mode==="local"&&local)Object.assign(S,local);
+ /* Datensparsamkeit: altes Geburtsjahr nicht weiter speichern */
+ if("geburtsjahr" in S.profil){const y=+S.profil.geburtsjahr;delete S.profil.geburtsjahr;S.profil.ab16=y?new Date().getFullYear()-y>=16:S.profil.ab16;if(mode!=="fehler")save("profil")}
+ const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";
+ route();
+}
+
+/* ---------- Konto: Anmelden, Registrieren, Passwort ---------- */
+const AUTHMSG=e=>{const m=String(e&&(e.message||e.code)||"").toLowerCase();
+ if(m.includes("invalid login"))return"E-Mail oder Passwort stimmt nicht.";
+ if(m.includes("not confirmed"))return"Bitte bestätige zuerst deine E-Mail. Schau auch im Spam-Ordner.";
+ if(m.includes("already registered")||m.includes("already been registered"))return"Für diese E-Mail gibt es schon ein Konto. Melde dich an.";
+ if(m.includes("rate limit")||m.includes("too many"))return"Gerade zu viele Versuche. Bitte warte ein paar Minuten.";
+ if(m.includes("password")&&(m.includes("short")||m.includes("weak")||m.includes("least")))return"Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.";
+ if(m.includes("email")&&m.includes("invalid"))return"Diese E-Mail-Adresse sieht nicht richtig aus.";
+ if(m.includes("fetch")||m.includes("network"))return"Keine Verbindung. Bist du online?";
+ return"Das hat nicht geklappt. Versuch es nochmal.";};
+let kontoTab="login";
+function bindKonto(){
+ const err=m=>{const e=$("#kErr");if(!e)return;e.hidden=!m;e.className="note warn";e.textContent=m||""};
+ const ok=m=>{const e=$("#kErr");if(!e)return;e.hidden=false;e.className="note";e.textContent=m};
+ document.querySelectorAll("[data-ktab]").forEach(b=>b.onclick=()=>{kontoTab=b.dataset.ktab;route()});
+ const redirect=location.origin+location.pathname;
+ if($("#kGo"))$("#kGo").onclick=async()=>{
+  const email=$("#kMail").value.trim(),pw=$("#kPw").value,btn=$("#kGo");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Bitte gib deine E-Mail-Adresse ein.");
+  if(pw.length<8)return err("Das Passwort braucht mindestens 8 Zeichen.");
+  if(kontoTab==="signup"&&!$("#kDs").checked)return err("Bitte bestätige, dass du die Datenschutzhinweise gelesen hast.");
+  btn.disabled=true;const t=btn.textContent;btn.textContent="Einen Moment …";
+  try{
+   if(kontoTab==="signup"){
+    const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect}});if(error)throw error;
+    if(data.session){await load();location.hash=S.profil.setupDone?"#morgen":"#setup";return}
+    if(data.user&&data.user.identities&&data.user.identities.length===0)throw{message:"already registered"};
+    kontoTab="login";route();ok("Fast geschafft: Wir haben dir eine E-Mail geschickt. Tipp auf den Link darin, dann kannst du dich anmelden.");return;
+   }
+   const{error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;
+   await load();location.hash=S.profil.setupDone?"#morgen":"#setup";
+  }catch(e){err(AUTHMSG(e))}finally{if(document.contains(btn)){btn.disabled=false;btn.textContent=t}}
+ };
+ if($("#kForgot"))$("#kForgot").onclick=async()=>{const email=$("#kMail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Gib oben deine E-Mail ein, dann schicken wir dir einen Link.");
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)return err(AUTHMSG(error));ok("Wenn es ein Konto mit dieser E-Mail gibt, kommt gleich ein Link zum Zurücksetzen.")};
+ if($("#kNewGo"))$("#kNewGo").onclick=async()=>{const pw=$("#kNew").value;if(pw.length<8)return err("Das Passwort braucht mindestens 8 Zeichen.");
+  const{error}=await sb.auth.updateUser({password:pw});if(error)return err(AUTHMSG(error));recovery=false;toast("Neues Passwort gespeichert");await load();location.hash=S.profil.setupDone?"#morgen":"#setup"};
+ if($("#kLokal"))$("#kLokal").onclick=()=>{try{localStorage.setItem(LOKAL,"1")}catch(e){}load().then(()=>{location.hash=S.profil.setupDone?"#morgen":"#setup"})};
+ if($("#kOut"))$("#kOut").onclick=abmelden;
+}
+async function abmelden(){kontoTab="login";try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
+
+/* ---------- Logik ---------- */
+function wocheJetzt(d){if(!S.profil.abAktiv)return"alle";return(isoWeek(d)%2)===S.profil.abParitaet?"A":"B"}
+function stundenAm(d){const wd=d.getDay();const w=wocheJetzt(d);return S.stunden.filter(s=>s.tag===wd&&(s.woche==="alle"||s.woche===w)).sort((a,b)=>a.beginn.localeCompare(b.beginn))}
+function naechsterSchultag(){const d=today0();do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);return d}
+function fachVorschlag(){
+ const now=new Date(),hm=pad(now.getHours())+":"+pad(now.getMinutes());
+ const heute=stundenAm(now);
+ const lauf=heute.find(s=>s.beginn<=hm&&hm<=s.ende);if(lauf)return lauf.fachId;
+ const vorbei=heute.filter(s=>s.ende<hm);if(vorbei.length)return vorbei[vorbei.length-1].fachId;
+ const d=new Date(now);for(let i=0;i<7;i++){d.setDate(d.getDate()-1);const l=stundenAm(d);if(l.length)return l[l.length-1].fachId}
+ return S.faecher[0]?.id||"";
+}
+function schnitt(fid){const n=S.noten.filter(x=>x.fachId===fid);if(!n.length)return null;let s=0,w=0;n.forEach(x=>{const g=+x.gewicht||1;s+=x.wert*g;w+=g});return s/w}
+function gesamt(){let s=0,w=0;S.faecher.forEach(f=>{const a=schnitt(f.id);if(a!=null){const g=+f.gewichtung||1;s+=a*g;w+=g}});return w?s/w:null}
+const fmtN=v=>v==null?"–":punkte()?v.toFixed(1).replace(".",","):v.toFixed(2).replace(".",",");
+const fmtNote=n=>n.txt||fmtW(n.wert);
+const fmtW=w=>punkte()?String(w):String(+(+w).toFixed(2)).replace(".",",");
+const risiko=v=>v!=null&&(punkte()?v<5:v>=4);
+const kommend=tage=>S.pruefungen.filter(p=>{const t=daysUntil(p.datum);return t>=0&&t<=tage}).sort((a,b)=>a.datum.localeCompare(b.datum));
+/* "2+" = 1,75 / "2-" = 2,25 (übliche Umrechnung) */
+function parseNote(v){v=String(v).trim().replace(",",".");if(punkte())return parseFloat(v);const m=v.match(/^([1-6])\s*([+-])$/);if(m)return +m[1]+(m[2]==="+"?-.25:.25);return parseFloat(v)}
+
+function lernPrompt(p){
+ const f=fach(p.fachId),t=daysUntil(p.datum);
+ const mat=S.material.filter(m=>m.pruefungId===p.id||(m.fachId===p.fachId&&!m.pruefungId)).slice(0,15);
+ const noten=S.noten.filter(n=>n.fachId===p.fachId);
+ const sys=punkte()?"Punkte 0 bis 15":"Noten 1 bis 6";
+ let s=`Hilf mir, mich auf eine Prüfung vorzubereiten. Ich bin Schüler in Klasse ${S.profil.klasse||"?"} (${S.profil.schule?.land||"Deutschland"}).\n\n`;
+ s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art}\n- Datum: ${fmtDate(p.datum)} (${tageText(t)})\n- Themen: ${p.themen||"noch nicht eingetragen"}\n\n`;
+ s+=`MEINE NOTEN IN ${f.name.toUpperCase()} (${sys})\n`+(noten.length?noten.map(n=>`- ${n.art}: ${fmtNote(n)}`).join("\n")+`\n- Schnitt: ${fmtN(schnitt(p.fachId))}`:"- noch keine Noten")+"\n\n";
+ s+=`MATERIAL AUS DEM UNTERRICHT\n`;
+ if(!mat.length)s+="- noch kein Material eingeschickt\n";
+ mat.forEach(m=>{const d=new Date(m.erstellt);s+=`- ${d.getDate()}.${d.getMonth()+1}.: `+(m.typ==="text"?m.text:m.typ==="foto"?"Foto (hänge ich ggf. separat an)"+(m.text?" – "+m.text:""):"PDF "+(m.name||""))+"\n"});
+ s+=`\nBitte erstelle mir einen Lernplan bis zum Termin: für jeden Tag eine konkrete Aufgabe mit Zeit in Minuten. Erkläre die Themen so, dass ich sie verstehe statt auswendig lerne, und stell mir am Ende 5 Übungsfragen. Frag nach, wenn dir etwas fehlt.`;
+ return s;
+}
+function tagesPrompt(){
+ const d=naechsterSchultag(),st=stundenAm(d),pr=kommend(14);
+ let s=`Hilf mir, meinen Tag zu planen. Ich bin in Klasse ${S.profil.klasse||"?"}.\n\n${TAGLANG[d.getDay()].toUpperCase()} habe ich: ${st.length?st.map(x=>fach(x.fachId).name).join(", "):"keinen Unterricht eingetragen"}.\n\nPRÜFUNGEN IN DEN NÄCHSTEN 14 TAGEN\n`;
+ s+=pr.length?pr.map(p=>`- ${fach(p.fachId).name}, ${p.art}, ${fmtDate(p.datum)} (${tageText(daysUntil(p.datum))}). Themen: ${p.themen||"?"}`).join("\n"):"- keine";
+ const r=S.faecher.filter(f=>risiko(schnitt(f.id)));
+ if(r.length)s+=`\n\nWACKELFÄCHER: ${r.map(f=>f.name+" (Schnitt "+fmtN(schnitt(f.id))+")").join(", ")}`;
+ s+=`\n\nSag mir, was ich heute konkret lernen sollte (höchstens 60 Minuten, in Blöcken mit Minuten), und was ich für morgen vorbereiten muss.`;
+ return s;
+}
+
+/* ---------- Bilder: Lineal und Zeitleiste ---------- */
+function ruler(list,opts={}){
+ const N=14,base=today0();
+ const nums=[...Array(N+1)].map((_,i)=>{const d=new Date(base);d.setDate(d.getDate()+i);const we=d.getDay()===0||d.getDay()===6;
+  if(i===N)return"";const show=i===0||N<=14;return show?`<span class="rnum${i===0?" today":""}${we?" we":""}" style="left:${(i+.5)/N*100}%">${d.getDate()}.</span>`:""}).join("");
+ const rowsEnd=[];const marks=list.filter(p=>{const t=opts.fixed?p.t:daysUntil(p.datum);return t>=0&&t<N}).map(p=>{
+  const t=opts.fixed?p.t:daysUntil(p.datum);let r=0;while(rowsEnd[r]!=null&&t-rowsEnd[r]<4)r++;rowsEnd[r]=t;
+  const side=t<=2?"r":t>=11?"l":"";const name=opts.fixed?p.name:fach(p.fachId).name;const c=opts.fixed?p.farbe:col(fach(p.fachId).farbe);
+  return{html:`<button class="mark ${side}" style="left:${(t+.5)/N*100}%" ${opts.fixed?"tabindex=\"-1\"":`data-open-pruefung="${esc(p.id)}"`} aria-label="${esc(name)}, ${esc(p.art||"")}, ${tageText(t)}"><b style="background:${c}">${esc(name)}</b><i style="height:${10+r*34}px"></i></button>`,r}});
+ const rows=Math.max(1,rowsEnd.length);
+ return `<div class="ruler" style="--rows-h:${rows*34+18}px"><div class="rtrack">${nums}${marks.map(m=>m.html).join("")}</div><div class="rcap"><span>Heute</span><span>in 14 Tagen</span></div></div>`;
+}
+function timeline(list,opts={}){
+ if(!list.length)return"";
+ const k=opts.k||1.25;
+ let a=Math.min(...list.map(s=>mins(s.beginn))),b=Math.max(...list.map(s=>mins(s.ende)));
+ a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;if(b<=a)b=a+60;
+ let hs="";for(let m=a;m<=b;m+=60)hs+=`<div class="h" style="top:${(m-a)*k}px"><span>${pad(m/60)}:00</span></div>`;
+ const les=list.map(s=>{const f=opts.fixed?s:fach(s.fachId);const top=(mins(s.beginn)-a)*k,h=Math.max(30,(mins(s.ende)-mins(s.beginn))*k-4);
+  const lane=s.woche==="A"?"left:60px;right:calc((100% - 60px)/2 + 3px)":s.woche==="B"?"left:calc(60px + (100% - 60px)/2 + 3px);right:0":"left:60px;right:0";
+  const inner=`<b>${esc(f.name)}</b>${h>=44?`<span>${esc(s.beginn)} bis ${esc(s.ende)}${f.lehrer&&!opts.edit?" · "+esc(f.lehrer):""}</span>`:""}`;
+  const ab=s.woche&&s.woche!=="alle"?` ab" data-w="${esc(s.woche)}`:"";
+  const sm=h<44?" sm":"";
+  return opts.edit?`<button class="les${sm}${ab}" data-edit-stunde="${esc(s.id)}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)}" aria-label="${esc(f.name)} ${esc(s.beginn)} bis ${esc(s.ende)} bearbeiten">${inner}</button>`
+   :`<div class="les${sm}${ab}" style="top:${top}px;height:${h}px;${lane};background:${col(f.farbe)}">${inner}</div>`}).join("");
+ let now="";if(opts.today){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=a&&m<=b)now=`<div class="now" style="top:${(m-a)*k}px" aria-hidden="true"></div>`}
+ return `<div class="tl" style="height:${(b-a)*k+12}px">${hs}${les}${now}</div>`;
+}
+
+/* ---------- Ansichten ---------- */
+const titles={start:"Takt",morgen:"Morgen",plan:"Stundenplan",pruefungen:"Prüfungen",noten:"Noten",faecher:"Fächer",einstellungen:"Einstellungen",setup:"Einrichtung",datenschutz:"Datenschutz",impressum:"Impressum",konto:"Konto",fehler:"Keine Verbindung"};
+let planTag=Math.min(Math.max(new Date().getDay(),1),5),setupEdit=false;
+function route(){
+ let v=(location.hash||"#start").slice(1);
+ if(!titles[v])v="start";
+ const OPEN=["start","datenschutz","impressum","konto"];
+ if(mode==="fehler"&&!OPEN.includes(v))v="fehler";
+ else if(!OPEN.includes(v)&&v!=="fehler"){if(mode!=="db"&&!lokalOk())v="konto";else if(!S.profil.setupDone||setupEdit)v="setup"}
+ if(v==="fehler"&&mode!=="fehler")v="start";
+ if(recovery)v="konto";
+ document.title=v==="start"?"Takt":titles[v]+" · Takt";
+ const plain=["setup","start","datenschutz","impressum","konto","fehler"].includes(v);
+ $("#tabs").hidden=plain;$("#fab").hidden=plain;$("#btnSettings").hidden=v==="setup"||v==="konto"||(!S.profil.setupDone&&plain);
+ $("#shell").classList.toggle("app",!plain);
+ document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+ const m=$("#view");m.style.maxWidth=v==="start"?"none":"";m.style.padding=v==="start"?"0":"";
+ m.innerHTML=(!plain?banner():"")+V[v]();
+ if(v==="setup")bindSetup();if(v==="konto")bindKonto();hydrate();
+ window.scrollTo(0,0);
+}
+function banner(){return mode==="db"?"":`<div class="banner"><div class="grow"><b>Gerade nur auf diesem Gerät gespeichert.</b>Mit einem kostenlosen Konto sind deine Daten auf allen Geräten da und gehen nicht verloren, wenn du den Browser leerst.</div>${sb?`<a class="btn pri" href="#konto">Konto erstellen</a>`:""}</div>`}
+const fachOpts=sel=>S.faecher.map(f=>`<option value="${esc(f.id)}"${f.id===sel?" selected":""}>${esc(f.name)}</option>`).join("");
+const keinFach=`<div class="box"><h3>Leg zuerst deine Fächer an.</h3><p class="sub">Alles in Takt hängt an deinen Fächern.</p><div class="actions"><a class="btn pri" href="#faecher">Zu den Fächern</a></div></div>`;
+const DEMO_P=[{t:2,name:"Bio",farbe:"#1c9a4a",art:"Test"},{t:6,name:"Mathe",farbe:"#1f3bff",art:"Klausur"},{t:9,name:"Englisch",farbe:"#ff6a00",art:"Referat"},{t:12,name:"Chemie",farbe:"#8e44dd",art:"Test"}];
+const DEMO_S=[{name:"Mathe",farbe:"#1f3bff",beginn:"08:00",ende:"09:30",lehrer:""},{name:"Biologie",farbe:"#1c9a4a",beginn:"09:50",ende:"10:35",lehrer:""},{name:"Englisch",farbe:"#ff6a00",beginn:"10:40",ende:"12:10",lehrer:""},{name:"Sport",farbe:"#178ea3",beginn:"12:30",ende:"13:15",lehrer:""}];
+
+const V={
+start(){
+ const fe=[["Stundenplan als Zeitleiste","Einmal eintragen, auch mit A/B-Wochen. Du siehst jeden Tag als Leiste, mit einer Linie für jetzt."],
+ ["Prüfungen auf dem Lineal","Klausur, Test oder Referat mit Datum und Themen. Die nächsten 14 Tage liegen als Lineal vor dir."],
+ ["Noten mit Schnitt","Noten mit Plus und Minus oder Punkte eintragen. Takt rechnet den Schnitt und zeigt, welches Fach wackelt."],
+ ["Material in Sekunden","Tafelfoto, Notiz oder PDF einschicken. Das Fach schlägt Takt aus deinem Stundenplan vor."],
+ ["Jeden Tag eine Seite","„Morgen“ zeigt deine Stunden, die nächsten Prüfungen und was du heute lernen solltest."],
+ ["Lernen mit Claude","Ein Tipp, und Claude bekommt Prüfung, Themen, Material und Noten. Daraus wird dein Lernplan."]];
+ return `<section class="band"><div class="in"><div><span class="kicker">Der Schulplaner, der mitmisst</span><h1>Schule im Takt.</h1>
+ <p class="lead">Stundenplan, Prüfungen, Noten und alles von der Tafel an einem Ort. Und jeden Tag weißt du genau, <span class="mk-hi">was morgen dran ist</span>.</p>
+ <div class="actions"><button class="hib go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button><button class="go" data-scroll="wie" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">So funktioniert's</button></div></div>
+ <div class="demo" aria-label="Beispiel"><h3>Die nächsten 14 Tage</h3><p class="sub" style="margin:0 0 6px">Beispiel</p>${ruler(DEMO_P,{fixed:true})}<h3 style="margin-bottom:12px">Morgen, Dienstag</h3>${timeline(DEMO_S,{fixed:true,k:.7})}</div></div></section>
+ <div class="page"><h2 style="margin-bottom:26px">Alles, was im Heft verloren geht.</h2><div class="feat">${fe.map(f=>`<div><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join("")}</div></div>
+ <div class="page" id="wie" style="padding-top:0"><h2 style="margin-bottom:22px">So funktioniert's.</h2><div class="steps">
+ <div><h3>Konto erstellen</h3><p>Mit E-Mail und Passwort, kostenlos. Oder erst ohne Konto auf diesem Gerät ausprobieren.</p></div>
+ <div><h3>Einrichten</h3><p>Schule suchen, Klasse wählen, Fächer antippen. Dauert zwei Minuten.</p></div>
+ <div><h3>Sammeln</h3><p>Prüfungen eintragen und nach der Stunde das Tafelbild fotografieren.</p></div>
+ <div><h3>Lernen</h3><p>Bei jeder Prüfung auf „Mit Claude lernen“ tippen und den Plan abarbeiten.</p></div></div></div>
+ <div class="page" style="padding-top:0"><div class="trust"><div><h2>Deine Daten gehören dir.</h2></div><ul>
+ <li>Alles liegt verschlüsselt übertragen auf Servern in Frankfurt. Jedes Konto sieht nur seine eigenen Einträge.</li>
+ <li>Kein Name, keine Adresse, kein Geburtsdatum nötig. Nur eine E-Mail für die Anmeldung, und Takt fragt, ob du 16 bist.</li>
+ <li>An Claude geht nur, was du vorher gesehen und freigegeben hast.</li>
+ <li>Keine Werbung, kein Tracking, keine Cookies von Dritten. Ein Tipp löscht dein Konto mit allem.</li></ul></div>
+ <div class="actions" style="justify-content:center;margin-top:34px"><button class="pri go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button></div></div>
+ <footer class="foot">Takt · Schulplaner für Schüler in Deutschland · <a href="#datenschutz">Datenschutz</a> · <a href="#impressum">Impressum</a></footer>`;
+},
+setup(){
+ const p=S.profil;
+ return `<span class="kicker">${setupEdit?"Einstellungen":"Einrichtung"}</span><h1>Deine Schule. Dein Plan.</h1><p class="lead">Drei Angaben, dann geht es los. Deine Daten siehst nur du.</p>
+ <section class="sec"><h3>Über dich</h3>
+  <label class="f">Alter</label><div class="chips" id="age"><button class="chip${p.ab16===true?" on":""}" data-age="1">16 oder älter</button><button class="chip${p.ab16===false?" on":""}" data-age="0">Jünger als 16</button></div>
+  <div id="elternBox"></div>
+  <label class="f" for="kl">Klassenstufe</label><select id="kl">${[5,6,7,8,9,10,11,12,13].map(k=>`<option${+p.klasse===k?" selected":""}>${k}</option>`).join("")}</select>
+ </section>
+ <section class="sec"><h3>Deine Schule</h3>
+  <label class="f" for="sq">Schule suchen (Name oder Ort)</label><input id="sq" type="search" placeholder="z. B. Goethe oder Hamburg" autocomplete="off">
+  <div class="results" id="sres"></div>
+  <p class="sub">Testliste mit Beispielschulen. Alle echten Schulen in Deutschland kommen in einer späteren Version.</p>
+  <button class="ghost" id="manuell">Meine Schule ist nicht dabei</button><div id="manBox"></div>
+  <div class="note" id="schulWahl"${p.schule?"":" hidden"}>${p.schule?"Gewählt: "+esc(p.schule.name)+(p.schule.ort?", "+esc(p.schule.ort):"")+" ("+esc(p.schule.land)+")":""}</div>
+ </section>
+ <section class="sec"><h3>Notensystem</h3><div class="chips" id="ns" style="margin-top:14px">
+  <button class="chip${p.notensystem!=="punkte_0_15"?" on":""}" data-ns="noten_1_6">Noten 1 bis 6</button><button class="chip${p.notensystem==="punkte_0_15"?" on":""}" data-ns="punkte_0_15">Punkte 0 bis 15</button></div>
+  <p class="sub" style="margin-top:10px">Ab Klasse 11 schlagen wir Punkte vor. Du kannst es jederzeit ändern.</p></section>
+ <div class="note warn" id="setupErr" hidden></div>
+ <div class="actions"><button class="pri go" id="setupGo" style="flex:1">${setupEdit?"Speichern":"Los geht's"}</button>${setupEdit?`<button class="go" id="setupCancel">Abbrechen</button>`:""}</div>
+ <p class="sub" style="text-align:center;margin-top:16px">${mode==="db"?"Gespeichert in deinem Konto, privat nur für dich.":"Gerade nur auf diesem Gerät gespeichert."} <a href="#datenschutz">Datenschutz</a></p>`;
+},
+morgen(){
+ if(!S.faecher.length)return `<span class="kicker">Los geht's</span><h1>Erst die Fächer.</h1><p class="lead">Leg deine Fächer an und trag den Stundenplan ein. Dann zeigt dir diese Seite jeden Tag, was morgen ansteht.</p>${keinFach}`;
+ const d=naechsterSchultag(),st=stundenAm(d),pr=kommend(14),mat=S.material.slice(0,4);
+ const wort=daysUntil(ymd(d))===1?"Morgen":TAGLANG[d.getDay()];
+ const names=[...new Set(st.map(s=>fach(s.fachId).name))];
+ const lernen=pr.slice(0,3).map(p=>{const t=daysUntil(p.datum);const min=t<=2?45:t<=5?30:20;return`<div class="row"><span class="dot" style="background:${col(fach(p.fachId).farbe)}"></span><div class="grow"><b>${min} Min. ${esc(fach(p.fachId).name)}</b><div class="sub">${esc(p.themen||p.art)}</div></div><button data-claude="${esc(p.id)}">Mit Claude</button></div>`}).join("");
+ return `<span class="kicker">${TAGLANG[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${S.profil.abAktiv?" · "+wocheJetzt(d)+"-Woche":""}</span>
+ <h1>${wort}: ${names.length?esc(names.slice(0,3).join(", "))+(names.length>3?" und mehr":"")+".":"frei."}</h1>
+ <p class="lead">${pr.length?`${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"} in den nächsten 14 Tagen${pr[0]?`, die nächste ${tageText(daysUntil(pr[0].datum))}`:""}.`:"Keine Prüfungen in den nächsten 14 Tagen."}</p>
+ ${ruler(pr)}
+ <section class="sec"><h3>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h3>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
+ ${lernen?`<section class="sec"><h3>Heute lernen</h3>${lernen}</section>`:""}
+ <section class="sec"><h3>Prüfungen bald</h3>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
+ <section class="sec"><h3>Zuletzt eingeschickt</h3>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
+ <div class="actions"><button class="hib" id="tagClaude">Tagesplan mit Claude</button></div>`;
+},
+plan(){
+ if(!S.faecher.length)return `<h1>Stundenplan.</h1><p class="lead">Einmal eintragen, dann weiß Takt jeden Tag, was dran ist.</p>${keinFach}`;
+ const st=S.stunden.filter(s=>s.tag===planTag).sort((a,b)=>a.beginn.localeCompare(b.beginn)||a.woche.localeCompare(b.woche));
+ const istHeute=new Date().getDay()===planTag;
+ return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?"Diese Woche ist "+wocheJetzt(new Date())+"-Woche. Stunden nur für A oder B stehen nebeneinander.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
+ <div class="days" role="group" aria-label="Tag wählen">${[1,2,3,4,5].map(t=>`<button class="${t===planTag?"on":""}" data-tag="${t}" aria-pressed="${t===planTag}">${TAGE[t]}</button>`).join("")}</div>
+ <section class="sec"><h3>${TAGLANG[planTag]} <span class="sub">${st.length?st.length+(st.length===1?" Stunde":" Stunden")+" · antippen zum Bearbeiten":""}</span></h3>${st.length?timeline(st,{edit:true,today:istHeute}):`<p class="empty">Am ${TAGLANG[planTag]} ist noch nichts eingetragen.</p>`}</section>
+ <button class="pri wide" id="neueStunde">Stunde hinzufügen</button>`;
+},
+pruefungen(){
+ if(!S.faecher.length)return `<h1>Prüfungen.</h1>${keinFach}`;
+ const all=[...S.pruefungen].sort((a,b)=>a.datum.localeCompare(b.datum));
+ const fut=all.filter(p=>daysUntil(p.datum)>=0),past=all.filter(p=>daysUntil(p.datum)<0).reverse();
+ return `<h1>Prüfungen.</h1><p class="lead">${fut.length?"Die nächste ist "+tageText(daysUntil(fut[0].datum))+".":"Keine anstehenden Prüfungen."}</p>
+ ${fut.length?ruler(fut):""}
+ <section class="sec"><h3>Kommend</h3>${fut.length?fut.map(pRow).join(""):`<p class="empty">Trag deine nächste Klausur ein.</p>`}</section>
+ <button class="pri wide" id="neuePruefung">Prüfung hinzufügen</button>
+ ${past.length?`<section class="sec" style="margin-top:34px"><h3>Vorbei</h3>${past.map(pRow).join("")}</section>`:""}`;
+},
+noten(){
+ if(!S.faecher.length)return `<h1>Noten.</h1>${keinFach}`;
+ const g=gesamt(),lo=punkte()?0:1,hi=punkte()?15:6;
+ const bar=a=>{if(a==null)return"";const q=punkte()?a/15:(6-a)/5;return`<div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.max(4,Math.min(100,q*100)).toFixed(0)}%;background:${risiko(a)?"var(--red)":"var(--cobalt)"};border-radius:3px"></div></div>`};
+ return `<span class="kicker">Gesamtschnitt</span><h1 style="font-size:clamp(56px,14vw,88px)">${fmtN(g)}</h1><p class="lead">${punkte()?"Punkte, ":""}gewichtet nach Fach und Art der Note. Skala ${lo} bis ${hi}.</p>
+ <section class="sec"><h3>Fächer</h3>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(fmtNote).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
+ <button class="pri wide" id="neueNote">Note eintragen</button>`;
+},
+faecher(){
+ const frei=VORLAGEN.filter(n=>!S.faecher.some(f=>f.name===n));
+ return `<h1>Fächer.</h1><p class="lead">Alles hängt an deinen Fächern: Stundenplan, Prüfungen, Noten und Material.</p>
+ <section class="sec"><h3>Deine Fächer <span class="sub">${S.faecher.length||""}</span></h3>${S.faecher.length?S.faecher.map(f=>`<div class="row" data-edit-fach="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${esc(f.lehrer||"Keine Lehrkraft eingetragen")} · zählt ${esc(f.gewichtung||1)}-fach</div></div><span class="sub">Bearbeiten</span></div>`).join(""):`<p class="empty">Noch keine Fächer. Tipp unten auf die Vorschläge.</p>`}</section>
+ ${frei.length?`<section class="sec"><h3>Schnell hinzufügen</h3><div class="chips" style="margin-top:14px">${frei.map(n=>`<button class="chip" data-quick="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></section>`:""}
+ <button class="pri wide" id="neuesFach">Eigenes Fach anlegen</button>`;
+},
+einstellungen(){
+ const p=S.profil;
+ return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
+ <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
+ <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
+ <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
+ <div class="box"><h3>Deine Daten</h3><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a><a class="btn" href="#start">Startseite</a></div></div>
+ <div class="box"><h3>${mode==="db"?"Konto löschen":"Alles löschen"}</h3><p class="sub">Löscht ${mode==="db"?"dein Konto mit ":""}Profil, Fächern, Stundenplan, Prüfungen, Noten, Material und Fotos. Das lässt sich nicht rückgängig machen.</p><div class="actions" style="margin-top:12px"><button class="danger" id="allesWeg">${mode==="db"?"Konto und alle Daten löschen":"Alle Daten löschen"}</button></div></div>`;
+},
+datenschutz(){
+ const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
+ return `<span class="kicker">Datenschutz</span><h1>Was mit deinen Daten passiert.</h1><p class="lead">Kurz und ehrlich, damit du entscheiden kannst. Stand: ${esc(CFG.stand||"Dezember 2026")}.</p>
+ <section class="sec"><h3>Wer verantwortlich ist</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
+ <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Notizen, Fotos und PDFs. Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p></section>
+ <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase in einem Rechenzentrum in Frankfurt am Main (EU). Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
+ <section class="sec"><h3>Cookies</h3><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
+ <section class="sec"><h3>Claude</h3><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
+ <section class="sec"><h3>Fotos</h3><p>Fotografiere nur Tafel, Hefte und Arbeitsblätter, nie Lehrkräfte oder Mitschüler. Takt entfernt beim Hochladen versteckte Fotodaten wie den Aufnahmeort.</p></section>
+ <section class="sec"><h3>Unter 16</h3><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst.</p></section>
+ <section class="sec"><h3>Wie lange</h3><p>Solange du dein Konto hast. Wenn du es löschst, ist alles sofort weg. Sicherungskopien beim Anbieter werden nach spätestens einigen Tagen überschrieben.</p></section>
+ <section class="sec"><h3>Deine Rechte</h3><p>Du kannst alles jederzeit ansehen, ändern, als Text kopieren und mit einem Tipp löschen, unter Einstellungen. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die E-Mail oben. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel der deines Bundeslands.</p></section>
+ <div class="actions"><a class="btn pri" href="${S.profil.setupDone?"#einstellungen":"#start"}">Zurück</a></div>`;
+},
+impressum(){
+ const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
+ return `<span class="kicker">Impressum</span><h1>Wer hinter Takt steht.</h1>
+ <section class="sec" style="margin-top:26px"><h3>Angaben</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p><p class="sub">Takt ist ein privates, nicht kommerzielles Projekt.</p></section>
+ <div class="actions"><a class="btn pri" href="#start">Zur Startseite</a></div>`;
+},
+konto(){
+ if(recovery)return `<span class="kicker">Konto</span><h1>Neues Passwort.</h1><p class="lead">Wähl ein neues Passwort mit mindestens 8 Zeichen.</p>
+  <label class="f" for="kNew">Neues Passwort</label><input id="kNew" type="password" autocomplete="new-password" minlength="8">
+  <div class="note warn" id="kErr" hidden></div><div class="actions"><button class="pri go" id="kNewGo" style="flex:1">Speichern</button></div>`;
+ if(mode==="db")return `<span class="kicker">Konto</span><h1>Du bist angemeldet.</h1><p class="lead">Als ${esc(authEmail)}.</p><div class="actions"><a class="btn pri go" href="#morgen">Weiter zu deinem Plan</a><button class="go" id="kOut">Abmelden</button></div>`;
+ if(!sb)return `<span class="kicker">Konto</span><h1>Konten kommen bald.</h1><p class="lead">Die Anmeldung ist auf dieser Seite noch nicht eingerichtet. Du kannst Takt schon ausprobieren, dann wird nur auf diesem Gerät gespeichert.</p><div class="actions"><button class="pri go" id="kLokal">Ohne Konto ausprobieren</button></div>`;
+ const up=kontoTab==="signup";
+ return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?"Kostenlos. Nur E-Mail und Passwort, sonst nichts.":"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
+ <div class="days" role="tablist" style="max-width:420px"><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
+ <form onsubmit="return false" style="max-width:520px">
+ <label class="f" for="kMail">E-Mail</label><input id="kMail" type="email" autocomplete="email" inputmode="email" placeholder="du@beispiel.de">
+ <label class="f" for="kPw">Passwort</label><input id="kPw" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" placeholder="mindestens 8 Zeichen">
+ ${up?`<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px"><input type="checkbox" id="kDs" style="width:24px;min-height:24px;flex:none;margin-top:1px"> <span>Ich habe die <a href="#datenschutz">Datenschutzhinweise</a> gelesen. Wenn ich jünger als 16 bin, ist ein Elternteil einverstanden.</span></label>`:""}
+ <div class="note warn" id="kErr" hidden></div>
+ <div class="actions"><button class="pri go" id="kGo" style="flex:1">${up?"Konto erstellen":"Anmelden"}</button></div>
+ ${up?"":`<button class="ghost" id="kForgot" style="margin-top:8px">Passwort vergessen?</button>`}
+ </form>
+ <div class="box" style="margin-top:30px;max-width:520px"><h3>Erst mal ausprobieren?</h3><p class="sub">Ohne Konto wird nur auf diesem Gerät gespeichert. Später kannst du ein Konto erstellen, dann wird alles übernommen.</p><div class="actions" style="margin-top:12px"><button id="kLokal">Ohne Konto ausprobieren</button></div></div>`;
+},
+fehler(){return `<span class="kicker">Keine Verbindung</span><h1>Deine Daten konnten nicht geladen werden.</h1><p class="lead">Prüf deine Internetverbindung und versuch es nochmal. Deine Daten sind sicher gespeichert.</p><div class="actions"><button class="pri go" id="retry">Nochmal versuchen</button><button class="go" id="kOut">Abmelden</button></div>`;
+}};
+
+function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum);return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${esc(p.art)}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div></div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
+const matSrc=m=>typeof m.data==="string"&&m.data.startsWith("data:image/")?m.data:"";
+function mRow(m){const f=fach(m.fachId),d=new Date(m.erstellt),src=matSrc(m);
+ return`<div class="row" data-open-mat="${esc(m.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz"}<div class="sub">${d.getDate()}.${d.getMonth()+1}. ${pad(d.getHours())}:${pad(d.getMinutes())}${m.text?" · "+esc(m.text.slice(0,60)):""}</div></div>${m.typ==="foto"?imgTag(m,"width:52px;height:52px;object-fit:cover;border-radius:10px"):""}</div>`}
+
+/* ---------- Sheets ---------- */
+let lastFocus=null;
+function sheet(title,html){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
+function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+
+function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%FARBEN.length]);
+ sheet(f.id?"Fach bearbeiten":"Neues Fach",`<label class="f" for="fn">Name</label><input id="fn" value="${esc(f.name||"")}" placeholder="z. B. Mathe" maxlength="40">
+ <label class="f" for="fl">Lehrkraft (optional)</label><input id="fl" value="${esc(f.lehrer||"")}" placeholder="z. B. Frau Weber" maxlength="40">
+ <label class="f">Farbe</label><div class="chips" id="fc">${FARBEN.map(c=>`<button class="chip${c===farbe?" on":""}" data-c="${c}" aria-label="Farbe ${c}" aria-pressed="${c===farbe}" style="background:${c};border-color:${c};width:42px;${c===farbe?"outline:3px solid var(--ink);outline-offset:2px":""}"></button>`).join("")}</div>
+ <label class="f" for="fg">Gewichtung im Gesamtschnitt</label><select id="fg">${[1,2,3].map(g=>`<option value="${g}"${+(f.gewichtung||1)===g?" selected":""}>${g}-fach${g===1?" (normal)":g===2?" (Hauptfach / Leistungskurs)":""}</option>`).join("")}</select>
+ <div class="note warn" id="fErr" hidden></div>
+ <div class="actions"><button class="pri" id="fSave">Speichern</button>${f.id?`<button class="danger" id="fDel">Löschen</button>`:""}</div>`);
+ let c=farbe;
+ $("#fc").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;c=b.dataset.c;document.querySelectorAll("#fc .chip").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);x.style.outline=x===b?"3px solid var(--ink)":"none"})};
+ $("#fSave").onclick=()=>{const name=$("#fn").value.trim();if(!name){$("#fn").focus();return}
+  if(S.faecher.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){const e=$("#fErr");e.hidden=false;e.textContent="Dieses Fach gibt es schon.";return}
+  const obj={id:f.id||uid(),name,lehrer:$("#fl").value.trim(),farbe:c,gewichtung:+$("#fg").value};
+  const i=S.faecher.findIndex(x=>x.id===obj.id);i>=0?S.faecher[i]=obj:S.faecher.push(obj);save("faecher");close();route()};
+ if(f.id)$("#fDel").onclick=()=>{askDelete(`${f.name} löschen? Stunden, Prüfungen, Noten und Material dieses Fachs werden mit gelöscht.`,()=>{
+  S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);
+  const weg=S.material.filter(m=>m.fachId===f.id);S.material=S.material.filter(m=>m.fachId!==f.id);weg.forEach(m=>{delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{})});
+  ["faecher","stunden","pruefungen","noten"].forEach(save);close();route()})};
+}
+function askDelete(msg,fn){const a=$("#sheet .actions");a.innerHTML=`<p style="width:100%;margin:0">${esc(msg)}</p><button class="danger" id="yesDel">Ja, löschen</button><button id="noDel">Abbrechen</button>`;$("#yesDel").onclick=fn;$("#noDel").onclick=close;$("#noDel").focus()}
+
+function stundeSheet(s){s=s||{tag:planTag,beginn:"08:00",ende:"08:45",woche:"alle",fachId:S.faecher[0]?.id};
+ const prev=S.stunden.filter(x=>x.tag===planTag).sort((a,b)=>a.ende.localeCompare(b.ende)).pop();
+ if(!s.id&&prev){const b=mins(prev.ende)+5,e=b+45;if(e<24*60){s.beginn=pad(Math.floor(b/60))+":"+pad(b%60);s.ende=pad(Math.floor(e/60))+":"+pad(e%60)}}
+ sheet(s.id?"Stunde bearbeiten":"Neue Stunde",`<label class="f" for="sf">Fach</label><select id="sf">${fachOpts(s.fachId)}</select>
+ <label class="f" for="st">Tag</label><select id="st">${[1,2,3,4,5].map(t=>`<option value="${t}"${t===s.tag?" selected":""}>${TAGLANG[t]}</option>`).join("")}</select>
+ <div class="two"><div><label class="f" for="sb">Beginn</label><input id="sb" type="time" value="${esc(s.beginn)}"></div><div><label class="f" for="se">Ende</label><input id="se" type="time" value="${esc(s.ende)}"></div></div>
+ ${S.profil.abAktiv||s.woche!=="alle"?`<label class="f" for="sw">Woche</label><select id="sw">${["alle","A","B"].map(w=>`<option value="${w}"${w===s.woche?" selected":""}>${w==="alle"?"Jede Woche":"Nur "+w+"-Woche"}</option>`).join("")}</select>`:""}
+ <div class="note warn" id="sErr" hidden></div>
+ <div class="actions"><button class="pri" id="sSave">Speichern</button>${s.id?`<button class="danger" id="sDel">Löschen</button>`:""}</div>`);
+ $("#sSave").onclick=()=>{const obj={id:s.id||uid(),fachId:$("#sf").value,tag:+$("#st").value,beginn:$("#sb").value||"08:00",ende:$("#se").value||"08:45",woche:$("#sw")?$("#sw").value:"alle"};
+  const err=m=>{const e=$("#sErr");e.hidden=false;e.textContent=m};
+  if(mins(obj.ende)<=mins(obj.beginn))return err("Das Ende muss nach dem Beginn liegen.");
+  const clash=S.stunden.find(x=>x.id!==obj.id&&x.tag===obj.tag&&(x.woche==="alle"||obj.woche==="alle"||x.woche===obj.woche)&&mins(x.beginn)<mins(obj.ende)&&mins(obj.beginn)<mins(x.ende));
+  if(clash)return err(`Überschneidet sich mit ${fach(clash.fachId).name} (${clash.beginn} bis ${clash.ende}). Für A/B-Wochen erst in den Einstellungen A/B einschalten.`);
+  const i=S.stunden.findIndex(x=>x.id===obj.id);i>=0?S.stunden[i]=obj:S.stunden.push(obj);planTag=obj.tag;save("stunden");close();route();toast("Gespeichert")};
+ if(s.id)$("#sDel").onclick=()=>{S.stunden=S.stunden.filter(x=>x.id!==s.id);save("stunden");close();route()};
+}
+
+function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
+ sheet(p.id?"Prüfung bearbeiten":"Neue Prüfung",`<label class="f" for="pf">Fach</label><select id="pf">${fachOpts(p.fachId)}</select>
+ <div class="two"><div><label class="f" for="pd">Datum</label><input id="pd" type="date" value="${esc(p.datum||ymd(d))}"></div><div><label class="f" for="pa">Art</label><select id="pa">${ARTEN.map(a=>`<option${a===p.art?" selected":""}>${a}</option>`).join("")}</select></div></div>
+ <label class="f" for="pt">Themen</label><textarea id="pt" placeholder="z. B. Lineare Funktionen, Steigung, Schnittpunkte" maxlength="2000">${esc(p.themen||"")}</textarea>
+ <div class="actions"><button class="pri" id="pSave">Speichern</button>${p.id?`<button class="danger" id="pDel">Löschen</button>`:""}</div>`);
+ $("#pSave").onclick=()=>{if(!$("#pd").value){$("#pd").focus();return}const obj={id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};
+  const i=S.pruefungen.findIndex(x=>x.id===obj.id);i>=0?S.pruefungen[i]=obj:S.pruefungen.push(obj);save("pruefungen");close();route();toast("Gespeichert")};
+ if(p.id)$("#pDel").onclick=()=>askDelete("Diese Prüfung löschen?",()=>{S.pruefungen=S.pruefungen.filter(x=>x.id!==p.id);
+  let ch=false;S.noten.forEach(n=>{if(n.pruefungId===p.id){n.pruefungId=null;ch=true}});if(ch)save("noten");
+  S.material.forEach(m=>{if(m.pruefungId===p.id){m.pruefungId=null;saveMat(m)}});
+  save("pruefungen");close();route()});
+}
+function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return;const f=fach(p.fachId),t=daysUntil(p.datum);
+ const mat=S.material.filter(m=>m.pruefungId===p.id||(m.fachId===p.fachId&&!m.pruefungId));
+ const fotos=mat.filter(m=>m.typ==="foto");
+ sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}</p>
+ <section class="sec"><h3>Themen</h3><p style="white-space:pre-wrap">${esc(p.themen||"Noch keine Themen eingetragen.")}</p></section>
+ <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join(""):`<p class="empty">Noch nichts eingeschickt.</p>`}</section>
+ <div class="actions"><button class="hib" data-claude="${esc(p.id)}">Mit Claude lernen</button>${sample?`<button data-plan="${esc(p.id)}">Lernplan hier erstellen</button>`:""}<button data-edit-pruefung="${esc(p.id)}">Bearbeiten</button></div>
+ ${fotos.length?`<p class="sub">${fotos.length} Foto${fotos.length>1?"s":""} gehören dazu. Die kannst du in Claude zusätzlich anhängen.</p>`:""}`);
+}
+
+function noteSheet(n,fid){n=n||{fachId:fid,art:"Klausur",datum:ymd(new Date())};
+ const pr=S.pruefungen.filter(p=>daysUntil(p.datum)<=0).sort((a,b)=>b.datum.localeCompare(a.datum));
+ sheet(n.id?"Note bearbeiten":"Note eintragen",`<label class="f" for="nf">Fach</label><select id="nf">${fachOpts(n.fachId)}</select>
+ <div class="two"><div><label class="f" for="nw">${punkte()?"Punkte (0 bis 15)":"Note (1 bis 6, auch 2+ oder 3-)"}</label><input id="nw" type="text" inputmode="${punkte()?"numeric":"decimal"}" autocomplete="off" value="${esc(n.wert!=null?fmtNote(n):"")}"></div>
+ <div><label class="f" for="na">Art</label><select id="na">${["Klausur","Test","mündlich","Referat","Hausaufgabe"].map(a=>`<option${a===n.art?" selected":""}>${a}</option>`).join("")}</select></div></div>
+ <div class="two"><div><label class="f" for="nd">Datum</label><input id="nd" type="date" value="${esc(n.datum)}"></div><div><label class="f" for="ng">Zählt</label><select id="ng">${[1,2,3].map(g=>`<option value="${g}"${+(n.gewicht||(n.art==="Klausur"?2:1))===g?" selected":""}>${g}-fach</option>`).join("")}</select></div></div>
+ <label class="f" for="np">Zu Prüfung (optional)</label><select id="np"><option value="">Keine</option>${pr.map(p=>`<option value="${esc(p.id)}"${p.id===n.pruefungId?" selected":""}>${esc(fach(p.fachId).name)} · ${esc(p.art)} · ${fmtDate(p.datum)}</option>`).join("")}</select>
+ <div class="note warn" id="nErr" hidden></div>
+ <div class="actions"><button class="pri" id="nSave">Speichern</button>${n.id?`<button class="danger" id="nDel">Löschen</button>`:""}</div>`);
+ $("#na").onchange=()=>{$("#ng").value=$("#na").value==="Klausur"?"2":"1"};
+ $("#np").onchange=()=>{const p=S.pruefungen.find(x=>x.id===$("#np").value);if(p){$("#nf").value=p.fachId;$("#nd").value=p.datum}};
+ $("#nSave").onclick=()=>{const raw=$("#nw").value.trim(),w=parseNote(raw);const lo=punkte()?0:1,hi=punkte()?15:6;
+  if(isNaN(w)||w<lo||w>hi||(punkte()&&!Number.isInteger(w))){const e=$("#nErr");e.hidden=false;e.textContent=punkte()?"Bitte ganze Punkte von 0 bis 15 eingeben.":"Bitte eine Note von 1 bis 6 eingeben, z. B. 2, 2,5 oder 2+.";return}
+  const obj={id:n.id||uid(),fachId:$("#nf").value,wert:w,txt:!punkte()&&/^[1-6]\s*[+-]$/.test(raw)?raw.replace(/\s/g,""):null,art:$("#na").value,gewicht:+$("#ng").value,datum:$("#nd").value||ymd(new Date()),pruefungId:$("#np").value||null};
+  const i=S.noten.findIndex(x=>x.id===obj.id);i>=0?S.noten[i]=obj:S.noten.push(obj);save("noten");close();route();toast("Note gespeichert")};
+ if(n.id)$("#nDel").onclick=()=>{S.noten=S.noten.filter(x=>x.id!==n.id);save("noten");close();route()};
+}
+function fachNoten(fid){const f=fach(fid),n=S.noten.filter(x=>x.fachId===fid).sort((a,b)=>b.datum.localeCompare(a.datum));
+ sheet(f.name,`<p class="lead" style="margin-top:0">Schnitt ${fmtN(schnitt(fid))}</p><section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
+ <div class="actions"><button class="pri" data-neue-note="${esc(fid)}">Note eintragen</button></div>`)}
+
+/* ---------- Material ---------- */
+let matDraft=null;
+function materialSheet(){
+ if(!S.faecher.length){sheet("Material einschicken",keinFach);return}
+ const vf=fachVorschlag();matDraft={typ:"foto",fachId:vf,blob:null,data:null,name:""};
+ const pr=()=>S.pruefungen.filter(p=>daysUntil(p.datum)>=0&&p.fachId===$("#mf").value).sort((a,b)=>a.datum.localeCompare(b.datum));
+ sheet("Material einschicken",`<div class="chips" id="mt"><button class="chip on" data-t="foto">Foto</button><button class="chip" data-t="text">Notiz</button>${assets?`<button class="chip" data-t="pdf">PDF</button>`:""}</div>
+ <div id="mBody"></div>
+ <label class="f" for="mf">Fach <span class="sub">(Vorschlag aus deinem Stundenplan)</span></label><select id="mf">${fachOpts(vf)}</select>
+ <label class="f" for="mp">Zu Prüfung (optional)</label><select id="mp"></select>
+ <div class="actions"><button class="pri" id="mSave" style="flex:1">Einschicken</button></div>
+ <p class="sub">Nur Tafel, Hefte und Blätter fotografieren, keine Personen.</p>`);
+ const fillP=()=>{const l=pr();$("#mp").innerHTML=`<option value="">Keine</option>`+l.map((p,i)=>`<option value="${esc(p.id)}"${i===0?" selected":""}>${esc(p.art)} · ${fmtDate(p.datum)}</option>`).join("")};
+ fillP();$("#mf").onchange=fillP;
+ const body=()=>{const t=matDraft.typ;$("#mBody").innerHTML=t==="text"?`<label class="f" for="mx">Notiz</label><textarea id="mx" placeholder="z. B. Hausaufgabe S. 42 Nr. 3, Test über Kapitel 4" maxlength="4000"></textarea>`:
+  `<div style="margin-top:14px"><button id="mPick" class="wide">${t==="foto"?"Foto aufnehmen oder auswählen":"PDF auswählen"}</button><div class="thumbs" id="mPrev"></div>${t==="foto"?`<label class="f" for="mx">Notiz zum Foto (optional)</label><input id="mx" placeholder="z. B. Tafelbild Steigung" maxlength="300">`:""}</div>`;
+  if(t!=="text")$("#mPick").onclick=()=>$(t==="foto"?"#fileFoto":"#filePdf").click()};
+ body();
+ $("#mt").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;matDraft.typ=b.dataset.t;matDraft.blob=null;matDraft.data=null;matDraft.name="";document.querySelectorAll("#mt .chip").forEach(x=>x.classList.toggle("on",x===b));body()};
+ $("#mSave").onclick=saveMaterial;
+}
+/* Fotos werden neu gezeichnet: dabei fallen Metadaten wie GPS-Ort und Kameradaten weg */
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,data:c.toDataURL("image/jpeg",q)}):rej(),"image/jpeg",q)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+$("#fileFoto").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!matDraft||!$("#mPrev"))return;
+ try{const big=await shrink(f,1800,.82);matDraft.blob=big.blob;matDraft.data=null;
+  if(!assets){const small=await shrink(f,1000,.6);matDraft.data=small.data}
+  $("#mPrev").innerHTML=`<img alt="Vorschau" src="${big.data}">`}catch(err){toast("Foto konnte nicht gelesen werden")}};
+$("#filePdf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!matDraft||!$("#mPrev"))return;if(f.size>20*1024*1024){toast("PDF ist größer als 20 MB");return}matDraft.blob=f;matDraft.name=f.name;$("#mPrev").textContent=f.name};
+async function saveMaterial(){const d=matDraft,btn=$("#mSave");const text=($("#mx")?.value||"").trim();
+ if(d.typ==="text"&&!text){$("#mx").focus();return}
+ if(d.typ!=="text"&&!d.blob){toast(d.typ==="foto"?"Erst ein Foto wählen":"Erst ein PDF wählen");return}
+ btn.disabled=true;btn.textContent="Wird gespeichert …";
+ const item={id:uid(),fachId:$("#mf").value,pruefungId:$("#mp").value||null,typ:d.typ,text,name:d.name||"",erstellt:Date.now()};
+ try{
+  if(d.typ!=="text"){
+   if(assets){const r=await assets.upload(d.blob,item.id);item.assetId=r.id}
+   else if(d.data)item.data=d.data;
+  }
+ }catch(e){if(d.typ==="foto"&&d.data)item.data=d.data;else{btn.disabled=false;btn.textContent="Einschicken";toast("Hochladen fehlgeschlagen");return}}
+ S.material.unshift(item);
+ if(!await saveMat(item)){S.material.shift();if(item.assetId&&assets)assets.delete(item.assetId).catch(()=>{});btn.disabled=false;btn.textContent="Einschicken";return}
+ close();route();toast("Eingeschickt bei "+fach(item.fachId).name)}
+function matDetail(id){const m=S.material.find(x=>x.id===id);if(!m)return;const src=matSrc(m);const d=new Date(m.erstellt);
+ sheet(fach(m.fachId).name,`<p class="sub">${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()} um ${pad(d.getHours())}:${pad(d.getMinutes())}</p>
+ ${m.typ==="foto"?imgTag(m,"width:100%;min-height:120px;border-radius:16px;margin:8px 0"):""}
+ ${m.typ==="pdf"&&m.assetId?`<p><a data-path="${esc(m.assetId)}" href="#" target="_blank" rel="noopener">${esc(m.name||"PDF öffnen")}</a></p>`:""}
+ ${m.text?`<div class="box"><p style="margin:0;white-space:pre-wrap">${esc(m.text)}</p></div>`:""}
+ <div class="actions"><button class="danger" id="mDel">Löschen</button></div>`);
+ $("#mDel").onclick=()=>askDelete("Dieses Material löschen?",()=>{S.material=S.material.filter(x=>x.id!==m.id);delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{});close();route()});
+}
+
+/* ---------- Claude ---------- */
+function claudeSheet(text,titel){
+ sheet(titel,`<p class="sub" style="margin-top:0">Das ist der Text für Claude. Du kannst ihn vorher ändern. Er geht erst an Claude, wenn du ihn dort einfügst.</p><textarea id="cp" style="min-height:260px;font-size:15px">${esc(text)}</textarea>
+ <div class="actions"><a class="btn hib" id="cGo" href="https://claude.ai/new" target="_blank" rel="noopener">Kopieren und Claude öffnen</a><button id="cCopy">Nur kopieren</button></div>
+ <p class="sub">In Claude ins Textfeld tippen und Einfügen wählen.</p>`);
+ $("#cGo").onclick=()=>copy($("#cp").value,$("#cp"));$("#cCopy").onclick=()=>copy($("#cp").value,$("#cp"));
+}
+function copy(v,ta){const p=navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject();return p.then(()=>toast("Kopiert"),()=>{if(ta){ta.focus();ta.select()}toast("Bitte Text markieren und kopieren")})}
+function md(t){return esc(t).split("\n").map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(/^#{1,4} /.test(l))return"<h4>"+l.replace(/^#+ /,"")+"</h4>";if(/^\s*[-*] /.test(l))return"<li>"+l.replace(/^\s*[-*] /,"")+"</li>";return l?"<p style='margin:6px 0'>"+l+"</p>":""}).join("").replace(/(<li>.*?<\/li>)+/g,m=>"<ul>"+m+"</ul>")}
+let ctrl=null;
+async function planHier(id){const p=S.pruefungen.find(x=>x.id===id);if(!p||!sample)return;
+ sheet("Lernplan "+fach(p.fachId).name,`<p class="sub" style="margin-top:0">Geschickt an Claude in deinem Konto: Prüfung, Themen, Noten und Materialnotizen dieses Fachs.</p><div class="out" id="pOut"><p class="sub">Claude denkt nach …</p></div><div class="actions"><button id="pStop">Stopp</button></div>`);
+ const my=new AbortController();ctrl=my;$("#pStop").onclick=()=>my.abort();
+ try{const r=await sample(lernPrompt(p)+"\n\nAntworte auf Deutsch, kurz und übersichtlich mit Überschriften und Listen.",{signal:my.signal,cache:false,onText:({text})=>{const o=$("#pOut");if(o&&ctrl===my)o.innerHTML=md(text)}});
+  if(ctrl!==my)return;const o=$("#pOut");if(o)o.innerHTML=md(r.text);const a=$("#sheet .actions");if(a)a.innerHTML=`<button class="hib" data-claude="${esc(p.id)}">In Claude weitermachen</button>`;ctrl=null}
+ catch(e){if(ctrl!==my)return;ctrl=null;const o=$("#pOut");if(o)o.innerHTML=`<p class="note warn">${e&&e.code==="rate_limited"?"Gerade zu viele Anfragen. Versuch es gleich nochmal.":e&&e.name==="AbortError"?"Abgebrochen.":"Das hat nicht geklappt. Nutze „Mit Claude lernen“."}</p>`;const a=$("#sheet .actions");if(a)a.innerHTML=`<button class="hib" data-claude="${esc(p.id)}">Mit Claude lernen</button>`}}
+
+/* ---------- Export / Import ---------- */
+function exportSheet(){const data=JSON.stringify({app:"takt",v:1,...S,material:S.material.map(m=>({...m,data:undefined}))},null,1);
+ sheet("Daten kopieren",`<p class="sub" style="margin-top:0">Alle Einträge als Text. Fotos und PDFs sind nicht dabei.</p><textarea id="ex" readonly style="min-height:220px;font-size:13px">${esc(data)}</textarea><div class="actions"><button class="pri" id="exCopy">Kopieren</button></div>`);
+ $("#exCopy").onclick=()=>copy($("#ex").value,$("#ex"))}
+function importSheet(){sheet("Daten einfügen",`<p class="sub" style="margin-top:0">Füge den Text ein, den du mit „Daten kopieren“ gesichert hast. Deine jetzigen Einträge werden dabei ersetzt.</p><textarea id="im" style="min-height:200px;font-size:13px" placeholder="Hier einfügen"></textarea><div class="note warn" id="imErr" hidden></div><div class="actions"><button class="pri" id="imGo">Ersetzen und übernehmen</button></div>`);
+ $("#imGo").onclick=async()=>{let o;try{o=JSON.parse($("#im").value)}catch(e){o=null}
+  const ok=o&&o.app==="takt"&&typeof o.profil==="object"&&["faecher","stunden","pruefungen","noten","material"].every(k=>Array.isArray(o[k]||[]));
+  if(!ok){const e=$("#imErr");e.hidden=false;e.textContent="Das ist kein gültiger Takt-Text.";return}
+  const old=S.material.map(m=>m.id);
+  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId)).map(m=>({...m,data:undefined}));
+  if(S.profil&&"geburtsjahr" in S.profil)delete S.profil.geburtsjahr;
+  KEYS.forEach(save);if(mode==="db"){for(const id of old)if(!S.material.some(m=>m.id===id))await delMat(id);for(const m of S.material)await saveMat(m)}else lsSave();
+  close();location.hash=S.profil.setupDone?"#morgen":"#setup";route();toast("Daten übernommen")}}
+
+async function allesLoeschen(){
+ const wasDb=mode==="db";
+ if(mode==="db"){
+  try{
+   if(assets)await assets.removeAll();
+   const a=await sb.from("material").delete().eq("user_id",me);const b=await sb.from("eintraege").delete().eq("user_id",me);
+   if(a.error||b.error)throw a.error||b.error;
+   const{error}=await sb.rpc("delete_my_account");if(error)throw error;
+  }catch(e){console.warn(e);toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
+  try{await sb.auth.signOut({scope:"local"})}catch(e){}
+ }
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],material:[]});
+ try{localStorage.removeItem(LS);localStorage.removeItem(LOKAL)}catch(e){}
+ await load();location.hash="#start";route();toast(wasDb?"Konto und Daten gelöscht":"Alles gelöscht");
+}
+
+/* ---------- Einrichtung ---------- */
+let setupSchule=null,setupNS=null,setupAge=null;
+function bindSetup(){
+ setupSchule=S.profil.schule||null;setupNS=S.profil.notensystem||"noten_1_6";setupAge=S.profil.ab16??null;
+ const ageBox=()=>{$("#elternBox").innerHTML=setupAge===false?`<div class="note">Du bist unter 16. Ein Elternteil muss zustimmen, dass du Takt nutzt.<label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="eltern" style="width:24px;min-height:24px"${S.profil.elternOk?" checked":""}> Ein Elternteil hat zugestimmt</label></div>`:""};
+ ageBox();
+ $("#age").onclick=e=>{const b=e.target.closest("[data-age]");if(!b)return;setupAge=b.dataset.age==="1";document.querySelectorAll("#age .chip").forEach(c=>c.classList.toggle("on",c===b));ageBox()};
+ const search=()=>{const q=$("#sq").value.trim().toLowerCase();const l=q?SCHULEN.filter(s=>(s[0]+" "+s[1]).toLowerCase().includes(q)).slice(0,8):[];
+  $("#sres").innerHTML=l.map(s=>`<button data-s="${SCHULEN.indexOf(s)}">${esc(s[0])}<div class="sub">${esc(s[1])} · ${esc(s[2])}</div></button>`).join("")||(q?`<p class="sub">Keine Schule gefunden. Tipp auf „Meine Schule ist nicht dabei“.</p>`:"")};
+ $("#sq").oninput=search;
+ $("#sres").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=SCHULEN[+b.dataset.s];setupSchule={name:s[0],ort:s[1],land:s[2]};$("#sq").value="";showSchule()};
+ $("#manuell").onclick=()=>{$("#manBox").innerHTML=`<label class="f" for="mn">Name der Schule</label><input id="mn" maxlength="80"><label class="f" for="mo">Ort</label><input id="mo" maxlength="60"><label class="f" for="ml">Bundesland</label><select id="ml">${LAENDER.map(l=>`<option>${l}</option>`).join("")}</select><div class="actions"><button id="mOk">Übernehmen</button></div>`;$("#mn").focus();
+  $("#mOk").onclick=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return}setupSchule={name:n,ort:$("#mo").value.trim(),land:$("#ml").value,eigene:true};$("#manBox").innerHTML="";showSchule()}};
+ const showSchule=()=>{const w=$("#schulWahl");w.hidden=false;w.textContent="Gewählt: "+setupSchule.name+(setupSchule.ort?", "+setupSchule.ort:"")+" ("+setupSchule.land+")";$("#sres").innerHTML=""};
+ const setNS=v=>{setupNS=v;document.querySelectorAll("#ns .chip").forEach(c=>c.classList.toggle("on",c.dataset.ns===v))};
+ $("#kl").onchange=()=>{if(!S.noten.length)setNS(+$("#kl").value>=11?"punkte_0_15":"noten_1_6")};
+ $("#ns").onclick=e=>{const b=e.target.closest("[data-ns]");if(b)setNS(b.dataset.ns)};
+ if($("#setupCancel"))$("#setupCancel").onclick=()=>{setupEdit=false;location.hash="#einstellungen";route()};
+ $("#setupGo").onclick=()=>{const err=$("#setupErr");let m="";
+  if(setupAge==null)m="Bitte sag uns, ob du 16 oder älter bist.";else if(setupAge===false&&!$("#eltern")?.checked)m="Bitte bestätige, dass ein Elternteil zugestimmt hat.";else if(!setupSchule)m="Bitte wähle deine Schule.";
+  if(m){err.hidden=false;err.textContent=m;err.scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(S.noten.length&&setupNS!==(S.profil.notensystem||"noten_1_6")&&!err.dataset.ok){err.hidden=false;err.dataset.ok="1";err.textContent="Du hast schon Noten eingetragen. Sie werden nicht umgerechnet. Tipp nochmal auf Speichern, wenn du trotzdem wechseln willst.";return}
+  Object.assign(S.profil,{ab16:setupAge,elternOk:setupAge?false:!!$("#eltern")?.checked,klasse:+$("#kl").value,schule:setupSchule,land:setupSchule.land,notensystem:setupNS,setupDone:true});
+  save("profil");const was=setupEdit;setupEdit=false;const ziel=was?"#einstellungen":S.faecher.length?"#morgen":"#faecher";if(location.hash===ziel)route();else location.hash=ziel};
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note]");if(!t)return;const d=t.dataset;
+ if("close" in d)return close();
+ if("los" in d){if(mode!=="db"&&!lokalOk())kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
+ if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:"smooth"});return}
+ if(t.id==="btnSettings"){location.hash="#einstellungen";return}
+ if(t.id==="fab")return materialSheet();
+ if(d.tag){planTag=+d.tag;return route()}
+ if(d.quick){if(S.faecher.some(f=>f.name===d.quick))return;S.faecher.push({id:uid(),name:d.quick,lehrer:"",farbe:FARBEN[S.faecher.length%FARBEN.length],gewichtung:["Mathe","Deutsch","Englisch"].includes(d.quick)?2:1});save("faecher");route();return toast(d.quick+" hinzugefügt")}
+ if(d.editFach)return fachSheet(S.faecher.find(f=>f.id===d.editFach));
+ if(d.editStunde){const s=S.stunden.find(s=>s.id===d.editStunde);return s&&stundeSheet({...s})}
+ if(d.openPruefung)return pruefungDetail(d.openPruefung);
+ if(d.editPruefung)return pruefungSheet(S.pruefungen.find(p=>p.id===d.editPruefung));
+ if(d.openMat)return matDetail(d.openMat);
+ if(d.fachnoten)return fachNoten(d.fachnoten);
+ if(d.editNote){const n=S.noten.find(n=>n.id===d.editNote);return n&&noteSheet({...n})}
+ if(d.neueNote)return noteSheet(null,d.neueNote);
+ if(d.claude){const p=S.pruefungen.find(x=>x.id===d.claude);if(p)claudeSheet(lernPrompt(p),"Mit Claude lernen");return}
+ if(d.plan)return planHier(d.plan);
+ if(d.ab){if(d.ab==="aus")S.profil.abAktiv=false;else{S.profil.abAktiv=true;const w=isoWeek(new Date())%2;S.profil.abParitaet=d.ab==="A"?w:1-w}save("profil");return route()}
+ switch(t.id){
+  case"neuesFach":return fachSheet();case"neueStunde":return stundeSheet();case"neuePruefung":return pruefungSheet();case"neueNote":return noteSheet(null,S.faecher[0]?.id);
+  case"tagClaude":return claudeSheet(tagesPrompt(),"Tagesplan mit Claude");
+  case"setupNeu":setupEdit=true;return route();
+  case"export":return exportSheet();case"kOut2":return abmelden();case"retry":return load();case"import":return importSheet();
+  case"allesWeg":{if(t.dataset.sure){t.disabled=true;t.textContent="Wird gelöscht …";return allesLoeschen()}t.dataset.sure="1";t.textContent="Wirklich alles löschen? Nochmal tippen";return}
+ }
+});
+$("#sheetbg").addEventListener("click",e=>{if(e.target.id==="sheetbg")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+window.addEventListener("hashchange",()=>{close();setupEdit=false;route()});
+if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
+ try{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY"){recovery=true;setTimeout(()=>{location.hash="#konto";route()},0)}});
+ }catch(e){sb=null}
+}
+/* Nach Klick auf den Link in der E-Mail steht ein Token in der Adresse: aufräumen */
+const fromMail=/access_token|error_description|type=recovery/.test(location.hash);
+load().then(()=>{if(fromMail){const err=/error_description=([^&]+)/.exec(location.hash);history.replaceState(null,"",location.pathname);if(err&&!recovery){location.hash="#konto";setTimeout(()=>toast("Der Link ist abgelaufen. Fordere einen neuen an."),300)}else if(!recovery)location.hash=mode==="db"?(S.profil.setupDone?"#morgen":"#setup"):"#konto";else route()}});
+}
+</script>
+</body>
+</html>

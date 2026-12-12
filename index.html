@@ -518,7 +518,7 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 .akzw.on i{transform:scale(1.08);outline:2px solid var(--kreide);outline-offset:3px}
 .akzw:active i{transform:scale(.94)}
 </style>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 </head>
 <body>
@@ -604,6 +604,9 @@ const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],kart
 const KEYS=["profil","faecher","stunden","pruefungen","noten","aufgaben"];
 let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false;
 const CFG=window.TAKT_CONFIG||{};
+/* Registrierung nur, wenn freigeschaltet UND Impressum-Angaben vollständig sind */
+const BETR_OK=(()=>{const b=CFG.betreiber||{};return !!(String(b.name||"").trim()&&String(b.anschrift||"").trim()&&String(b.email||"").trim())})();
+const OFFEN=CFG.nurEinladung===false&&BETR_OK;
 const LOKAL="takt-lokal";
 const lokalOk=()=>{try{return localStorage.getItem(LOKAL)==="1"}catch(e){return false}};
 const URLS={};
@@ -1170,12 +1173,12 @@ datenschutz(){
  const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
  return `<span class="kicker">Datenschutz</span><h1>Was mit deinen Daten passiert.</h1><p class="lead">Kurz und ehrlich, damit du entscheiden kannst. Stand: ${esc(CFG.stand||"Dezember 2026")}.</p>
  <section class="sec"><h3>Wer verantwortlich ist</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
- <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p></section>
- <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase in einem Rechenzentrum in Frankfurt am Main (EU). Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
+ <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p><p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p></section>
+ <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
  <section class="sec"><h3>Cookies</h3><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
  <section class="sec"><h3>Claude</h3><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
  <section class="sec"><h3>Fotos</h3><p>Fotografiere nur Tafel, Hefte und Arbeitsblätter, nie Lehrkräfte oder Mitschüler. Takt entfernt beim Hochladen versteckte Fotodaten wie den Aufnahmeort.</p></section>
- <section class="sec"><h3>Unter 16</h3><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst.</p></section>
+ <section class="sec"><h3>Unter 16</h3><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst (Art. 8 DSGVO). Eltern können sich jederzeit an die E-Mail oben wenden, dann wird das Konto gelöscht.</p></section>
  <section class="sec"><h3>Wie lange</h3><p>Solange du dein Konto hast. Wenn du es löschst, ist alles sofort weg. Sicherungskopien beim Anbieter werden nach spätestens einigen Tagen überschrieben.</p></section>
  <section class="sec"><h3>Deine Rechte</h3><p>Du kannst alles jederzeit ansehen, ändern, als Text kopieren und mit einem Tipp löschen, unter Einstellungen. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die E-Mail oben. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel der deines Bundeslands.</p></section>
  <div class="actions"><a class="btn pri" href="${S.profil.setupDone?"#einstellungen":"#start"}">Zurück</a></div>`;
@@ -1183,7 +1186,7 @@ datenschutz(){
 impressum(){
  const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
  return `<span class="kicker">Impressum</span><h1>Wer hinter Takt steht.</h1>
- <section class="sec" style="margin-top:26px"><h3>Angaben</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p><p class="sub">Takt ist ein privates, nicht kommerzielles Projekt.</p></section>
+ <section class="sec" style="margin-top:26px"><h3>Angaben</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p><p class="sub">Takt ist ein privates, nicht kommerzielles Projekt. Verantwortlich für den Inhalt ist die oben genannte Person.</p></section>
  <div class="actions"><a class="btn pri" href="#start">Zur Startseite</a></div>`;
 },
 konto(){
@@ -1192,7 +1195,7 @@ konto(){
   <div class="note warn" id="kErr" hidden></div><div class="actions"><button class="pri go" id="kNewGo" style="flex:1">Speichern</button></div>`;
  if(mode==="db")return `<span class="kicker">Konto</span><h1>Du bist angemeldet.</h1><p class="lead">Als ${esc(authEmail)}.</p><div class="actions"><a class="btn pri go" href="#morgen">Weiter zu deinem Plan</a><button class="go" id="kOut">Abmelden</button></div>`;
  if(!sb)return `<span class="kicker">Konto</span><h1>Konten kommen bald.</h1><p class="lead">Die Anmeldung ist auf dieser Seite noch nicht eingerichtet. Du kannst Takt schon ausprobieren, dann wird nur auf diesem Gerät gespeichert.</p><div class="actions"><button class="pri go" id="kLokal">Ohne Konto ausprobieren</button></div>`;
- const privat=CFG.nurEinladung!==false;if(privat)kontoTab="login";
+ const privat=!OFFEN;if(privat)kontoTab="login";
  const up=kontoTab==="signup";
  return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?"Kostenlos. Nur E-Mail und Passwort, sonst nichts.":"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
  ${privat?`<p class="note" style="max-width:520px">Takt ist privat. Ein Konto bekommst du nur mit Einladung.</p>`:""}<div class="days" role="tablist" style="max-width:420px"${privat?" hidden":""}><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
@@ -1452,7 +1455,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if("akzprobe" in d)return;
  if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}
  if("introjetzt" in d)return zeigeIntro();
- if("los" in d){if(mode!=="db"&&!lokalOk()&&CFG.nurEinladung===false)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
+ if("los" in d){if(mode!=="db"&&!lokalOk()&&OFFEN)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
  if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:"smooth"});return}
  if(t.id==="btnSettings"){location.hash="#einstellungen";return}
  if(t.id==="fab")return materialSheet();

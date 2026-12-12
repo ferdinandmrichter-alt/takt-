@@ -1100,6 +1100,55 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 #view .wd>.wl{position:static;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--grey);display:block;text-align:center;overflow:visible;line-height:inherit;font-weight:inherit;animation:none;filter:none}
 #view .wd>.wl::before{content:none}
 #view .wd.now>.wl{color:var(--ink);font-weight:700}
+/* ===== Lernen: Tagesziel, Serie mit Schutztag, Abzeichen (Gletscher) ===== */
+.zband{display:flex;align-items:center;gap:clamp(16px,3vw,26px);margin:16px 0 14px}
+.zring{position:relative;flex:none;width:clamp(108px,30vw,128px);aspect-ratio:1}
+.zring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.zring .zbg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:9}
+.zring .zfg{fill:none;stroke:var(--koralle);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .9s var(--feder,ease),stroke .3s;filter:drop-shadow(0 0 6px rgba(var(--koralle-rgb),.35))}
+.zring.voll .zfg{stroke:var(--flieder);filter:drop-shadow(0 0 8px rgba(var(--flieder-rgb),.45))}
+.zmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.zmid b{font:300 clamp(34px,9vw,42px)/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.zmid span{font-size:13px;color:var(--grey);margin-top:6px}
+.zstat{display:block;font-size:clamp(19px,2.2vw,22px);font-weight:500;letter-spacing:-.01em}
+.zband .sub{margin:4px 0 0}
+.zpills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.zpill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;font-size:14px;font-weight:500;background:rgba(255,255,255,.05);border:1px solid var(--dline2);color:var(--ink)}
+.zpill svg{width:16px;height:16px;color:var(--pfirsich)}
+.zpill.schutz{border-color:rgba(var(--flieder-rgb),.4);background:rgba(var(--flieder-rgb),.08)}.zpill.schutz svg{color:var(--flieder)}
+.zpill.schutz.weg{border-color:var(--dline2);background:rgba(255,255,255,.03)}.zpill.schutz.weg svg{color:var(--grey)}
+.zhint{font-size:13px;margin:0 0 14px!important;max-width:60ch}
+.zwahl{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.zwahl>.sub{font-size:13px}
+.zchips{margin:0;flex-wrap:nowrap;gap:6px}
+.zchips .chip{min-width:48px;padding-left:12px;padding-right:12px;font-variant-numeric:tabular-nums}
+.zwh{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--dline);font-size:17px;font-weight:500}
+.wbar .wz{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(var(--flieder-rgb),.55);pointer-events:none}
+.wd.voll .wv{color:var(--flieder)}
+.abz{list-style:none;margin:16px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}
+.abzt{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px 14px 13px;border-radius:var(--r-l,22px);background:rgba(255,255,255,.025);border:1px solid var(--dline);min-width:0}
+.abzt b{font-size:15px;font-weight:600;color:var(--grey);line-height:1.25}
+.abzx{font-size:13px;line-height:1.35;color:var(--grey)}
+.abzi{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-bottom:6px;color:rgba(242,246,249,.4);background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16)}
+.abzi svg{width:22px;height:22px}
+.abzt.on{background:linear-gradient(165deg,rgba(var(--koralle-rgb),.09),rgba(255,255,255,.02));border-color:rgba(var(--koralle-rgb),.28)}
+.abzt.on b{color:var(--ink)}
+.abzt.on .abzi{color:var(--onglut);background:linear-gradient(140deg,var(--bernstein),var(--koralle) 60%,var(--flieder));border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -6px rgba(var(--glut-rgb),.7)}
+.abzd{margin-top:auto;padding-top:8px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--pfirsich)}
+.abzp{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.abzbar{display:block;height:5px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.abzbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(var(--koralle-rgb),.45),var(--koralle))}
+.abzv{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums}
+.abzt.neu{border-color:rgba(var(--flieder-rgb),.7);box-shadow:0 0 0 1px rgba(var(--flieder-rgb),.35),0 0 32px -8px rgba(var(--flieder-rgb),.6)}
+@media(prefers-reduced-motion:no-preference){
+ .abzt.neu{animation:abzGlanz 2.4s var(--feder,ease) both}
+ .abzt.neu .abzi{animation:abzPop .8s var(--spring,ease) both}
+ #view.anim .zring .zfg{animation:zfill 1.1s var(--feder,ease) both .15s}
+}
+@keyframes abzGlanz{0%{box-shadow:0 0 0 0 rgba(var(--flieder-rgb),.0)}30%{box-shadow:0 0 0 6px rgba(var(--flieder-rgb),.18),0 0 40px -6px rgba(var(--flieder-rgb),.7)}100%{box-shadow:0 0 0 1px rgba(var(--flieder-rgb),.35),0 0 32px -8px rgba(var(--flieder-rgb),.6)}}
+@keyframes abzPop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes zfill{from{stroke-dashoffset:326.7}}
+@media(prefers-reduced-motion:reduce){.zring .zfg,.abzt.neu,.abzt.neu .abzi{animation:none!important;transition:none!important}}
+@media(min-width:900px){.shell.app main[data-v=lernen]>.abzsec{grid-column:1/-1}.abz{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1588,14 +1637,94 @@ let T=(()=>{try{return JSON.parse(localStorage.getItem(TK)||"null")}catch(e){ret
 const tSave=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
 const tVergangen=()=>T.vorher+(T.laeuft?Date.now()-T.start:0);
 const fmtUhr=ms=>{const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
+/* Tagesziel in Minuten (S.profil.tagesziel, Standard 20) */
+const ZIELE=[10,20,30,45,60];
+const tagesziel=()=>{const z=+S.profil.tagesziel;return ZIELE.includes(z)?z:20};
+const wochenStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)};
+/* Serie = Lerntage in Folge. Regeln:
+   - Samstag und Sonntag ohne Lernzeit sind neutral: Sie reißen die Serie nicht und zählen nicht mit. Wer am Wochenende lernt, verlängert sie.
+     Grund: Schule läuft Montag bis Freitag, Pause am Wochenende ist gesund und soll nicht bestraft werden.
+   - Schutztag: Pro Kalenderwoche (Mo–So) darf ein Schultag ohne Lernzeit fehlen. Fehlt ein zweiter, gilt die Serie ab dem ersten Fehltag neu.
+   - Heute ohne Lernzeit reißt nie (der Tag ist noch nicht vorbei).
+   Ein Durchlauf vorwärts; "seit" zählt die Lerntage seit dem Schutztag, damit die Kette immer die längste mögliche ist. */
+function serieBerechnen(tag,heute){
+ const ds=Object.keys(tag).filter(k=>tag[k]>0).sort(),ende=ymd(heute||today0());
+ let cur=0,beste=0,seit=0,woche="",schutzTag=null;
+ if(ds.length){const d=parse(ds[0]);
+  for(let i=0;i<5000;i++){const k=ymd(d);if(k>ende)break;
+   if(tag[k]>0){cur++;seit++}
+   else if(k!==ende&&d.getDay()%6!==0){const w=wochenStart(d);if(w!==woche){woche=w;schutzTag=k;seit=0}else{cur=seit;seit=0;schutzTag=k}}
+   if(cur>beste)beste=cur;d.setDate(d.getDate()+1)}}
+ const dieseWoche=wochenStart(heute||today0());
+ return{serie:cur,beste,schutzTag:woche===dieseWoche?schutzTag:null};
+}
 function lernStats(){
- const log=S.profil.lern||[],tag={};log.forEach(e=>{tag[e.d]=(tag[e.d]||0)+(+e.m||0)});
- let serie=0;const d=today0();if(!tag[ymd(d)])d.setDate(d.getDate()-1);while(tag[ymd(d)]){serie++;d.setDate(d.getDate()-1)}
+ const log=S.profil.lern||[],tag={},proFach={},fachGes={};let gesamt=0,maxEinzel=0;
+ log.forEach(e=>{const m=+e.m||0;tag[e.d]=(tag[e.d]||0)+m;gesamt+=m;if(m>maxEinzel)maxEinzel=m;if(e.f)fachGes[e.f]=(fachGes[e.f]||0)+m});
+ const{serie,beste,schutzTag}=serieBerechnen(tag,today0());
  const tage=[...Array(7)].map((_,i)=>{const x=today0();x.setDate(x.getDate()-6+i);return{d:x,m:tag[ymd(x)]||0}});
- const grenze=ymd(tage[0].d),proFach={};log.filter(e=>e.d>=grenze).forEach(e=>{proFach[e.f]=(proFach[e.f]||0)+(+e.m||0)});
- return{serie,tage,woche:tage.reduce((a,b)=>a+b.m,0),heute:tag[ymd(today0())]||0,proFach};
+ const grenze=ymd(tage[0].d);log.filter(e=>e.d>=grenze).forEach(e=>{proFach[e.f]=(proFach[e.f]||0)+(+e.m||0)});
+ const wt={};Object.keys(tag).forEach(k=>{if(tag[k]>0){const w=wochenStart(parse(k));wt[w]=(wt[w]||0)+1}});
+ return{serie,beste,schutzTag,tage,woche:tage.reduce((a,b)=>a+b.m,0),heute:tag[ymd(today0())]||0,proFach,
+  gesamt,maxEinzel,eintraege:log.length,maxTag:Math.max(0,...Object.values(tag)),fachMax:Math.max(0,...Object.values(fachGes)),
+  faecher:Object.keys(fachGes).filter(id=>fachGes[id]>0).length,wochenTage:Math.max(0,...Object.values(wt)),ziel:tagesziel()};
 }
 function lernLog(min,fid){if(min<1)return;const p=S.profil;p.lern=(p.lern||[]);p.lern.push({d:ymd(new Date()),m:Math.round(min),f:fid||""});if(p.lern.length>600)p.lern=p.lern.slice(-600);save("profil")}
+/* Zähler für Lernaktivität, die andere Teile der App melden können.
+   Aufruf: lernZaehlen("karten",n) nach einer Abfragerunde (n = abgefragte Karten). Am besten einmal pro Runde, nicht pro Karte (jeder Aufruf speichert das Profil).
+   art: Kennung aus Kleinbuchstaben (z. B. "karten", "zettel"). Gespeichert als Summe in S.profil.zaehl[art]. Danach werden die Abzeichen geprüft. */
+function lernZaehlen(art,n=1){n=Math.round(+n);if(typeof art!=="string"||!/^[a-z]{1,20}$/.test(art)||!(n>0))return;
+ const p=S.profil;if(!p.zaehl||typeof p.zaehl!=="object"||Array.isArray(p.zaehl))p.zaehl={};p.zaehl[art]=Math.min(1e7,(+p.zaehl[art]||0)+n);save("profil");abzeichenMelden(abzeichenPruefen())}
+/* ---------- Abzeichen: aus den Lerndaten abgeleitet, gespeichert wird nur das Datum des Erreichens (S.profil.abzeichen) ---------- */
+const ABZ_ICO={
+ spur:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+ ziel:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+ kette:'<circle cx="5.5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/><path d="M8 12h1.5M14.5 12H16"/>',
+ gipfel:'<path d="M2.5 19.5 9 8l4 6.5 2.5-3.5 6 8.5z"/><path d="m7.4 10.8 1.6 1.4 1.5-1.2"/>',
+ kristall:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.8 4.6 2.2 2 2.2-2M9.8 19.4l2.2-2 2.2 2"/>',
+ woche:'<rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17"/><circle cx="8" cy="14.5" r=".9" fill="currentColor"/><circle cx="12" cy="14.5" r=".9" fill="currentColor"/><circle cx="16" cy="14.5" r=".9" fill="currentColor"/>',
+ facher:'<path d="M12 4.5 20 9l-8 4.5L4 9z"/><path d="m4 13 8 4.5 8-4.5"/>',
+ buch:'<path d="M4 5.5c3-.8 5.5-.5 8 1.2v13c-2.5-1.7-5-2-8-1.2zM20 5.5c-3-.8-5.5-.5-8 1.2v13c2.5-1.7 5-2 8-1.2z"/>',
+ uhr:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ karten:'<rect x="6.5" y="3.5" width="13" height="16" rx="3"/><path d="M4.5 7.5v10a3 3 0 0 0 3 3h8"/>'
+};
+const stdFmt=m=>(Math.round(m/6)/10).toLocaleString("de-DE");
+const ABZ=[
+ {id:"spur",ico:"spur",name:"Erste Spur",text:"Deine erste Fokuszeit ist eingetragen.",z:()=>1,w:s=>s.eintraege,f:(w,z)=>w+" von "+z+" Fokuszeit"},
+ {id:"tagwerk",ico:"ziel",name:"Tagwerk",text:"An einem Tag dein Tagesziel geschafft.",z:s=>s.ziel,w:s=>s.maxTag,f:(w,z)=>w+" von "+z+" Min. an einem Tag"},
+ {id:"serie3",ico:"kette",name:"Drei in Folge",text:"Drei Lerntage in Folge.",z:()=>3,w:s=>s.beste,f:(w,z)=>w+" von "+z+" Tagen"},
+ {id:"serie7",ico:"kette",name:"Wochenlauf",text:"Sieben Lerntage in Folge.",z:()=>7,w:s=>s.beste,f:(w,z)=>w+" von "+z+" Tagen"},
+ {id:"serie21",ico:"gipfel",name:"Langer Atem",text:"21 Lerntage in Folge.",z:()=>21,w:s=>s.beste,f:(w,z)=>w+" von "+z+" Tagen"},
+ {id:"tiefgang",ico:"kristall",name:"Tiefgang",text:"45 Minuten am Stück konzentriert.",z:()=>45,w:s=>s.maxEinzel,f:(w,z)=>w+" von "+z+" Min. am Stück"},
+ {id:"vollewoche",ico:"woche",name:"Volle Woche",text:"An fünf Tagen einer Woche gelernt.",z:()=>5,w:s=>s.wochenTage,f:(w,z)=>w+" von "+z+" Tagen"},
+ {id:"breit",ico:"facher",name:"Breit aufgestellt",text:"In drei Fächern gelernt.",z:()=>3,w:s=>s.faecher,f:(w,z)=>w+" von "+z+" Fächern"},
+ {id:"fachkundig",ico:"buch",name:"Fachkundig",text:"100 Lernminuten in einem Fach.",z:()=>100,w:s=>s.fachMax,f:(w,z)=>w+" von "+z+" Min."},
+ {id:"std5",ico:"uhr",name:"Fünf Stunden",text:"Insgesamt fünf Stunden gelernt.",z:()=>300,w:s=>s.gesamt,f:(w,z)=>stdFmt(w)+" von "+stdFmt(z)+" Std."},
+ {id:"std10",ico:"uhr",name:"Zehn Stunden",text:"Insgesamt zehn Stunden gelernt.",z:()=>600,w:s=>s.gesamt,f:(w,z)=>stdFmt(w)+" von "+stdFmt(z)+" Std."},
+ {id:"festimkopf",ico:"karten",name:"Fest im Kopf",text:"20 Karteikarten im letzten Fach der Lernkartei.",z:()=>20,w:()=>S.karten.filter(k=>kBox(k)>=5).length,f:(w,z)=>w+" von "+z+" Karten"}
+];
+function abzeichenStand(st){st=st||lernStats();const ab=S.profil.abzeichen||{};
+ return ABZ.map(a=>{const z=a.z(st),w=Math.max(0,+a.w(st)||0),dat=typeof ab[a.id]==="string"?ab[a.id]:"";return{...a,ziel:z,wert:w,q:Math.min(1,w/z),datum:dat,erreicht:!!dat||w>=z}})}
+/* Speichert neu erreichte Abzeichen mit Datum und gibt sie zurück. */
+function abzeichenPruefen(){const ab=S.profil.abzeichen&&typeof S.profil.abzeichen==="object"?S.profil.abzeichen:{};
+ const neu=abzeichenStand().filter(a=>a.wert>=a.ziel&&!ab[a.id]);if(!neu.length)return[];
+ const h=ymd(new Date());neu.forEach(a=>{ab[a.id]=h});S.profil.abzeichen=ab;save("profil");return neu}
+/* Erfolgsmoment: Hinweis und, falls Lernen offen ist, ein ruhiges Leuchten am neuen Abzeichen (bei "Bewegung reduzieren" ohne Animation). */
+function abzeichenMelden(neu,warte){if(!neu||!neu.length)return;
+ const zeig=()=>{toast(neu.length===1?"Neues Abzeichen: "+neu[0].name:neu.length<4?"Neue Abzeichen: "+neu.map(a=>a.name).join(", "):neu.length+" neue Abzeichen erreicht");
+  neu.forEach(a=>{const el=document.querySelector(`[data-abz="${a.id}"]`);if(el){el.classList.add("neu");const d=el.querySelector(".abzd");if(d)d.textContent="Erreicht heute"}})};
+ warte?setTimeout(zeig,warte):zeig()}
+function zielRing(st){const q=Math.min(1,st.heute/st.ziel),C=2*Math.PI*52;
+ return `<div class="zring${q>=1?" voll":""}" role="img" aria-label="Heute ${st.heute} von ${st.ziel} Minuten Tagesziel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="zbg"/><circle cx="60" cy="60" r="52" class="zfg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-q)).toFixed(1)}"/></svg><div class="zmid" aria-hidden="true"><b>${st.heute}</b><span>von ${st.ziel}</span></div></div>`}
+function zielChips(z){return `<div class="zwahl"><span class="sub" aria-hidden="true">Ziel in Min.</span><div class="chips zchips" role="group" aria-label="Tagesziel in Minuten">${ZIELE.map(m=>`<button class="chip${m===z?" on":""}" data-tagesziel="${m}" aria-pressed="${m===z}" aria-label="${m} Minuten">${m}</button>`).join("")}</div></div>`}
+function schutzText(st){if(st.schutzTag)return{an:true,t:"Schutztag genutzt",l:"Diese Woche hat der Schutztag am "+TAGLANG[parse(st.schutzTag).getDay()]+" deine Serie gerettet."};
+ return{an:false,t:"Schutztag frei",l:"Diese Woche darf ein Schultag ohne Lernzeit fehlen, ohne dass die Serie reißt."}}
+function abzeichenHTML(st){const L=abzeichenStand(st),n=L.filter(a=>a.erreicht).length;
+ return `<section class="sec abzsec" aria-labelledby="abzH"><h2 id="abzH">Abzeichen <span class="sub">${n} von ${L.length}</span></h2>
+ <ul class="abz">${L.map(a=>`<li class="abzt${a.erreicht?" on":""}" data-abz="${a.id}"><span class="abzi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ABZ_ICO[a.ico]}</svg></span>
+  <b>${esc(a.name)}</b><span class="abzx">${esc(a.text)}</span>
+  ${a.erreicht?`<span class="abzd">${a.datum===ymd(new Date())?"Erreicht heute":a.datum?"Erreicht am "+parse(a.datum).getDate()+"."+(parse(a.datum).getMonth()+1)+"."+(a.datum.slice(0,4)!==String(new Date().getFullYear())?a.datum.slice(0,4):""):"Erreicht"}</span>`
+  :`<span class="abzp"><span class="abzbar" role="progressbar" aria-label="Fortschritt ${esc(a.name)}" aria-valuemin="0" aria-valuemax="${a.ziel}" aria-valuenow="${Math.min(a.wert,a.ziel)}"><i style="width:${(a.q*100).toFixed(0)}%"></i></span><span class="abzv">${esc(a.f(Math.min(a.wert,a.ziel),a.ziel))}</span></span>`}</li>`).join("")}</ul></section>`}
 function timerHTML(){
  const ges=T.dauer*60000,v=tVergangen(),rest=Math.max(0,ges-v),q=Math.min(1,v/ges),f=fach(T.fachId),C=2*Math.PI*88;
  const aktiv=T.laeuft||T.vorher>0;
@@ -1613,10 +1742,12 @@ function timerLoop(){clearInterval(tTick);if(!T.laeuft){document.title=document.
   if(el)el.textContent=fmtUhr(rest);if(r){const C=2*Math.PI*88;r.style.strokeDashoffset=(C*(1-Math.min(1,v/ges))).toFixed(1)}
   document.title=fmtUhr(rest)+" · "+document.title.replace(/^\d\d:\d\d · /,"");
   if(rest<=0)timerFertig(true)},1000)}
-function timerFertig(voll){const min=Math.min(T.dauer,tVergangen()/60000),fid=T.fachId;clearInterval(tTick);
+function timerFertig(voll){const min=Math.min(T.dauer,tVergangen()/60000),fid=T.fachId,vorher=lernStats().heute,ziel=tagesziel();clearInterval(tTick);
  T={fachId:fid,dauer:T.dauer,start:0,vorher:0,laeuft:false};tSave();document.title=document.title.replace(/^\d\d:\d\d · /,"");
- if(min>=1){lernLog(min,fid);if(voll){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}toast((voll?"Geschafft: ":"Gespeichert: ")+Math.round(min)+" Min. "+fach(fid).name)}
- if(location.hash==="#lernen"){route();if(voll&&min>=1)feiern(col(fach(fid).farbe))}}
+ if(min>=1){lernLog(min,fid);if(voll){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}toast((voll?"Geschafft: ":"Gespeichert: ")+Math.round(min)+" Min. "+fach(fid).name+(vorher<ziel&&vorher+Math.round(min)>=ziel?". Tagesziel erreicht.":""))}
+ const neu=min>=1?abzeichenPruefen():[];
+ if(location.hash==="#lernen"){const sc=window.scrollY;route();window.scrollTo(0,sc);if(voll&&min>=1)feiern(col(fach(fid).farbe))}
+ abzeichenMelden(neu,2600)}
 function feiern(c){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const b=document.createElement("div");b.className="burst";b.setAttribute("aria-hidden","true");
  b.innerHTML=[...Array(14)].map((_,i)=>`<i style="--a:${i*360/14}deg;--c:${i%3?c:"var(--ink)"}"></i>`).join("");document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}
 
@@ -1847,7 +1978,7 @@ function route(){
  const m=$("#view");m.style.maxWidth=v==="start"?"none":"";m.style.padding=v==="start"?"0":"";
  const neu=route.last!==v;route.last=v;m.classList.toggle("anim",neu);m.dataset.v=v;
  m.innerHTML=(!plain?banner():"")+V[v]();if(neu)countUp(m);
- if(v==="lernen")timerLoop();
+ if(v==="lernen"){timerLoop();abzeichenMelden(abzeichenPruefen())}
  if(v==="setup")bindSetup();if(v==="konto")bindKonto();if(v==="einstellungen")einlLaden();hydrate();
  window.scrollTo(0,0);
 }
@@ -1959,15 +2090,22 @@ plan(){
 lernen(){
  if(!S.faecher.length)return `<h1>Lernen.</h1>${keinFach}`;
  if(!T.fachId||!S.faecher.some(f=>f.id===T.fachId)){T.fachId=fachVorschlag()||S.faecher[0].id;tSave()}
- const st=lernStats(),mx=Math.max(30,...st.tage.map(t=>t.m));
+ const st=lernStats(),mx=Math.max(30,Math.round(st.ziel*1.25),...st.tage.map(t=>t.m)),sz=schutzText(st),rest=Math.max(0,st.ziel-st.heute);
  const decks=S.faecher.map(f=>{const ks=S.karten.filter(k=>k.fachId===f.id);return{f,n:ks.length,due:ks.filter(faellig).length}});
  const allDue=decks.reduce((a,d)=>a+d.due,0);
  const pf=Object.entries(st.proFach).sort((a,b)=>b[1]-a[1]);
  return `<span class="kicker">Lernen</span><h1>${st.serie?`<span data-count="${st.serie}">${st.serie}</span> ${st.serie===1?"Tag":"Tage"} in Folge.`:"Heute ist ein guter Tag zum Anfangen."}</h1>
- <p class="lead">${st.heute?`Heute schon ${st.heute} Minuten gelernt.`:"Ein Fokus-Block reicht, damit deine Serie startet."} Diese Woche: ${st.woche} Minuten.</p>
+ <p class="lead">${st.heute?`Heute schon ${st.heute} Minuten gelernt.`:st.serie?"Ein Fokus-Block heute, und deine Serie wächst weiter.":"Ein Fokus-Block reicht, damit deine Serie startet."} Diese Woche: ${st.woche} Minuten.</p>
  ${timerHTML()}
- <section class="sec"><h2>Diese Woche <span class="sub">${st.woche} Min.</span></h2><div class="week">${st.tage.map((t,i)=>`<div class="wd${i===6?" now":""}"><span class="wv">${t.m?t.m:""}</span><span class="wbar"><i style="height:${Math.max(t.m?6:0,t.m/mx*100).toFixed(0)}%;--i:${i}"></i></span><span class="wl">${i===6?"Heute":TAGLANG[t.d.getDay()].slice(0,2)}</span></div>`).join("")}</div>
+ <section class="sec lziel" aria-labelledby="zielH"><h2 id="zielH">Tagesziel <span class="sub">${st.ziel} Min. pro Tag</span></h2>
+ <div class="zband">${zielRing(st)}<div class="grow"><b class="zstat">${rest?`Noch ${rest} ${rest===1?"Minute":"Minuten"}`:"Tagesziel geschafft"}</b><p class="sub">${rest?(st.heute?"Du bist auf dem Weg.":"Ein Fokus-Block bringt dich hin."):"Alles darüber ist Bonus."}</p>
+ <div class="zpills"><span class="zpill"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/></svg>Serie ${st.serie} ${st.serie===1?"Tag":"Tage"}</span><span class="zpill schutz${sz.an?" weg":""}" title="${esc(sz.l)}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/>${sz.an?"":`<path d="m9 12 2 2 4-4" stroke-linecap="round"/>`}</svg>${sz.t}</span></div>
+ </div></div>
+ <p class="sub zhint">${esc(sz.l)} Wochenenden ohne Lernzeit sind Pause und zählen nicht gegen dich.${st.beste>st.serie?` Deine beste Serie: ${st.beste} Tage.`:""}</p>
+ ${zielChips(st.ziel)}
+ <h3 class="zwh">Diese Woche <span class="sub">${st.woche} Min.</span></h3><div class="week">${st.tage.map((t,i)=>`<div class="wd${i===6?" now":""}${t.m>=st.ziel?" voll":""}"><span class="wv">${t.m?t.m:""}</span><span class="wbar"><i style="height:${Math.max(t.m?6:0,t.m/mx*100).toFixed(0)}%;--i:${i}"></i><b class="wz" style="bottom:${(st.ziel/mx*100).toFixed(0)}%" aria-hidden="true"></b></span><span class="wl">${i===6?"Heute":TAGLANG[t.d.getDay()].slice(0,2)}</span></div>`).join("")}</div>
  ${pf.length?`<div style="margin-top:14px">${pf.map(([fid,m])=>{const f=fach(fid);return`<div class="row"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${(m/pf[0][1]*100).toFixed(0)}%;background:${col(f.farbe)};border-radius:3px"></div></div></div><span class="sub" style="white-space:nowrap">${m} Min.</span></div>`}).join("")}</div>`:""}</section>
+ ${abzeichenHTML(st)}
  <section class="sec"><h2>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h2>
  ${allDue?`<button class="pri wide" data-abfrage="" style="margin:14px 0 6px">Alle fälligen Karten lernen (${allDue})</button>`:""}
  ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div>${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div>`).join("")}
@@ -2015,6 +2153,7 @@ einstellungen(){
  ${mode==="db"&&EINL?`<div class="box" id="einlBox" hidden></div>`:""}
  <div class="box"><h2>Begrüßung beim Öffnen</h2><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
  <div class="box"><h2>Akzentfarbe</h2><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k?" on":""}" role="radio" aria-checked="${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
+ <div class="box"><h2>Tagesziel</h2><p class="sub" style="margin-bottom:12px">So viele Minuten willst du pro Tag lernen. Den Fortschritt siehst du unter Lernen.</p>${zielChips(tagesziel())}</div>
  <div class="box"><h2>Fächer</h2><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
  <div class="box"><h2>Schule und Klasse</h2><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
  <div class="box"><h2>A/B-Wochen</h2><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
@@ -2504,6 +2643,9 @@ function importPruefen(o){
  if(typeof pr.akzent==="string"&&/^[a-z]{1,30}$/.test(pr.akzent))profil.akzent=pr.akzent;
  if(pr.abParitaet===0||pr.abParitaet===1)profil.abParitaet=pr.abParitaet;
  if(sc){profil.schule={name:str(sc.name,300),ort:str(sc.ort,120),land:str(sc.land,60)};if(sc.plz!=null)profil.schule.plz=str(sc.plz,10);if(sc.schulform!=null)profil.schule.schulform=str(sc.schulform,60);if(sc.eigene===true)profil.schule.eigene=true}
+ if(ZIELE.includes(pr.tagesziel))profil.tagesziel=pr.tagesziel;
+ if(isO(pr.abzeichen)){const ab={};ABZ.forEach(a=>{if(dat(pr.abzeichen[a.id]))ab[a.id]=pr.abzeichen[a.id]});if(Object.keys(ab).length)profil.abzeichen=ab}
+ if(isO(pr.zaehl)){const z={};Object.keys(pr.zaehl).slice(0,50).forEach(k=>{if(/^[a-z]{1,20}$/.test(k)){const v=num(pr.zaehl[k],0,1e7,0);if(v)z[k]=Math.round(v)}});if(Object.keys(z).length)profil.zaehl=z}
  if(Array.isArray(pr.lern))profil.lern=pr.lern.filter(isO).slice(-600).map(e=>({d:dat(e.d),m:Math.round(num(e.m,0,1440,0)),f:ref(e.f,fM)})).filter(e=>e.d&&e.m>0);
  const faecher=faecherIn.map((f,i)=>{const x={id:fIds[i],name:str(f.name,200)||"Fach",lehrer:str(f.lehrer,200),farbe:/^#[0-9a-fA-F]{6}$/.test(f.farbe||"")?f.farbe:FARBEN[i%FARBEN.length],gewichtung:Math.round(num(f.gewichtung,1,3,1))};
   if(isO(f.gw)&&f.gw.modus==="bereiche")x.gw={modus:"bereiche",s:Math.round(num(f.gw.s,0,100,50))};return x});
@@ -2596,6 +2738,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.abfrageP){const p=S.pruefungen.find(x=>x.id===d.abfrageP);return p&&abfrage(p.fachId,p.id)}
  if("tfach" in d){T.fachId=d.tfach;tSave();return route()}
  if(d.tdauer){T.dauer=+d.tdauer;tSave();return route()}
+ if(d.tagesziel){const z=+d.tagesziel;if(!ZIELE.includes(z))return;S.profil.tagesziel=z;save("profil");const sc=window.scrollY;route();window.scrollTo(0,sc);$(`[data-tagesziel="${z}"]`)?.focus({preventScroll:true});return toast("Tagesziel: "+z+" Minuten")}
  if("abfrage" in d)return abfrage(d.abfrage);
  if(d.deck)return deckSheet(d.deck);
  if(d.neuekarte)return karteSheet(null,d.neuekarte);

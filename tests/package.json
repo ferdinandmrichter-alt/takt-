@@ -1,0 +1,12 @@
+{
+  "name": "takt-tests",
+  "private": true,
+  "description": "End-to-End-Tests für Takt (Playwright)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0"
+  }
+}

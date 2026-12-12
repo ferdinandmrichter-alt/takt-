@@ -1027,6 +1027,59 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 .akzw{padding:12px 6px 10px;font-size:13px}
 .akzw i{width:40px;height:40px}
 @media(min-width:1000px){.shell.app main[data-v=einstellungen]>.box:has(.akz){grid-column:span 2}}
+
+/* ---------- Prüfung: Material anhängen, Prompt für Claude, Lernzettel ---------- */
+.mwahl{display:flex;align-items:center;gap:12px;padding:11px 10px;margin:0 -10px;border-radius:var(--r-s);border-bottom:1px solid var(--dline);cursor:pointer;font-size:15px}
+.mwahl:last-child{border-bottom:0}
+.mwahl:hover{background:rgba(255,255,255,.045)}
+.mwahl input{width:22px;height:22px;min-height:22px;flex:none;margin:0}
+.mwahl .grow,.drow .grow{min-width:0}
+.mwahl b,.drow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.mwahl img,.drow img{width:40px;height:40px;object-fit:cover;flex:none}
+.mtyp{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:var(--r-s);background:rgba(255,255,255,.06);border:1px solid var(--dline2);font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--grey)}
+.mlist{max-height:300px;overflow:auto;margin:4px 0 6px;padding:0 10px}
+.drow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--dline);font-size:15px}
+.drow:last-child{border-bottom:0}
+.drow button{min-height:36px;padding:4px 14px;flex:none}
+.mknopf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.mknopf button{flex:1;min-width:90px}
+.ziel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ziel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:74px;padding:12px 10px;border-radius:var(--r-l)!important;font-size:17px;font-weight:600}
+.ziel small{font-size:12.5px;font-weight:500;opacity:.62}
+.zettel{font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.zettel h1{font-size:26px;line-height:1.2;margin:4px 0 12px;letter-spacing:-.02em}
+.zettel h2{font-size:20px;line-height:1.25;margin:26px 0 8px;letter-spacing:-.01em}
+.zettel h3{font-size:17px;margin:18px 0 6px}
+.zettel p{margin:8px 0}
+.zettel ul,.zettel ol{padding-left:22px;margin:6px 0}
+.zettel li{margin:3px 0}
+.zettel blockquote{margin:12px 0;padding:12px 16px;border-radius:var(--r-m);background:rgba(var(--koralle-rgb),.1);border:1px solid rgba(var(--koralle-rgb),.28);font-weight:500}
+.zettel .tabw{overflow-x:auto;margin:10px 0}
+.zettel table{border-collapse:collapse;width:100%;font-size:15px}
+.zettel th,.zettel td{border:1px solid var(--dline2);padding:7px 10px;text-align:left;vertical-align:top}
+.zettel th{background:rgba(255,255,255,.05);font-weight:600}
+.zettel code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+.zettel hr{border:0;border-top:1px solid var(--dline2);margin:20px 0}
+.zbox{max-height:none}
+#druck{display:none}
+@media print{
+ html,body.drucken{background:#fff!important}
+ body.drucken::before,body.drucken::after{display:none!important}
+ body.drucken>*:not(#druck){display:none!important}
+ body.drucken #druck{display:block;color:#111;font-family:"Instrument Sans",system-ui,sans-serif}
+ #druck .kopf{font-size:11px;color:#666;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+ #druck .zettel{font-size:12pt;line-height:1.45}
+ #druck .zettel h1{font-size:20pt;color:#000}
+ #druck .zettel h2{font-size:14.5pt;color:#000;border-bottom:1px solid #ccc;padding-bottom:3px}
+ #druck .zettel h3{font-size:12.5pt;color:#000}
+ #druck .zettel blockquote{background:#f1f3f5;border:1px solid #c9ced3;color:#000}
+ #druck .zettel th,#druck .zettel td{border-color:#aaa}
+ #druck .zettel th{background:#f1f3f5}
+ #druck .zettel code{background:#f1f3f5}
+ #druck .zettel h1,#druck .zettel h2,#druck .zettel h3{break-after:avoid}
+ #druck .zettel blockquote,#druck .zettel tr,#druck .zettel li{break-inside:avoid}
+ @page{margin:15mm}
+}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1053,6 +1106,7 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileFoto" accept="image/*" capture="environment" hidden>
 <input type="file" id="filePdf" accept="application/pdf" hidden>
+<div id="druck" aria-hidden="true"></div>
 
 <script>
 {
@@ -1159,7 +1213,7 @@ const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clea
 const tageText=t=>t===0?"heute":t===1?"morgen":t<0?"vorbei":"in "+t+" Tagen";
 
 /* ---------- Zustand ---------- */
-const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]};
+const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]};
 const KEYS=["profil","faecher","stunden","pruefungen","noten","aufgaben"];
 let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false;
 const CFG=window.TAKT_CONFIG||{};
@@ -1213,14 +1267,14 @@ async function loadAccount(){
  const tm=new Promise(r=>setTimeout(()=>r("timeout"),12000));
  const res=await Promise.race([Promise.all([sb.from("eintraege").select("key,value"),sb.from("material").select("data")]),tm]);
  if(res==="timeout"||res[0].error||res[1].error)throw new Error("load");
- Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
  res[0].data.forEach(r=>{if(KEYS.includes(r.key))S[r.key]=r.value||(r.key==="profil"?{}:[])});
- const rows=res[1].data.map(r=>r.data).filter(Boolean);S.karten=rows.filter(x=>x.typ==="karte");S.material=rows.filter(x=>x.typ!=="karte").sort((a,b)=>b.erstellt-a.erstellt);
+ const rows=res[1].data.map(r=>r.data).filter(Boolean);S.karten=rows.filter(x=>x.typ==="karte");S.zettel=rows.filter(x=>x.typ==="lernzettel");S.material=rows.filter(x=>x.typ!=="karte"&&x.typ!=="lernzettel").sort((a,b)=>b.erstellt-a.erstellt);
 }
 async function load(){
  let local=null;
  try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
- mode="local";me=null;assets=null;BETR=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
+ mode="local";me=null;assets=null;BETR=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
  if(sb){
   let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
   if(ses){
@@ -1230,7 +1284,7 @@ async function load(){
     /* Was vorher nur auf diesem Gerät lag, ins Konto übernehmen, wenn das Konto noch leer ist */
     if(!hasData(S)&&hasData(local)){
      KEYS.forEach(k=>{S[k]=local[k]||(k==="profil"?{}:[])});S.material=local.material||[];
-     S.karten=local.karten||[];KEYS.forEach(save);for(const m of [...S.material,...S.karten])await saveMat(m);
+     S.karten=local.karten||[];S.zettel=local.zettel||[];KEYS.forEach(save);for(const m of [...S.material,...S.karten,...S.zettel])await saveMat(m);
      try{localStorage.removeItem(LS)}catch(e){}
      setTimeout(()=>toast("Deine Daten von diesem Gerät liegen jetzt in deinem Konto"),400);
     }
@@ -1239,7 +1293,7 @@ async function load(){
   }
  }
  if(mode==="local"&&local)Object.assign(S,local);
- if(!Array.isArray(S.karten))S.karten=[];if(!Array.isArray(S.aufgaben))S.aufgaben=[];
+ if(!Array.isArray(S.karten))S.karten=[];if(!Array.isArray(S.zettel))S.zettel=[];if(!Array.isArray(S.aufgaben))S.aufgaben=[];
  /* Datensparsamkeit: altes Geburtsjahr nicht weiter speichern */
  if("geburtsjahr" in S.profil){const y=+S.profil.geburtsjahr;delete S.profil.geburtsjahr;S.profil.ab16=y?new Date().getFullYear()-y>=16:S.profil.ab16;if(mode!=="fehler")save("profil")}
  /* Akzentfarben ohne Pink/Lila: alte Wahl (Dämmerung, Rosé, Flieder) auf den neuen Standard umstellen */
@@ -1372,7 +1426,7 @@ function parseNote(v){v=String(v).trim().replace(",",".");if(punkte())return par
 
 function lernPrompt(p){
  const f=fach(p.fachId),t=daysUntil(p.datum);
- const mat=S.material.filter(m=>m.pruefungId===p.id||(m.fachId===p.fachId&&!m.pruefungId)).slice(0,15);
+ const mat=pMat(p).slice(0,15);
  const noten=S.noten.filter(n=>n.fachId===p.fachId);
  const sys=punkte()?"Punkte 0 bis 15":"Noten 1 bis 6";
  let s=`Hilf mir, mich auf eine Prüfung vorzubereiten. Ich bin Schüler in Klasse ${S.profil.klasse||"?"} (${S.profil.schule?.land||"Deutschland"}).\n\n`;
@@ -1505,15 +1559,16 @@ function karteSheet(k,fid){k=k||{fachId:fid};
  $("#kSave").onclick=()=>store(false);if($("#kSaveNext"))$("#kSaveNext").onclick=()=>store(true);
  if(k.id)$("#kDel").onclick=async()=>{await karteDel(k.id);deckSheet(k.fachId)};
 }
-function kImportSheet(fid){sheet("Karten einfügen",`<p class="sub" style="margin-top:0">Füg hier ein, was Claude dir geschrieben hat. Eine Karte pro Zeile: <b>Frage | Antwort</b></p>
+function kImportSheet(fid,pid){sheet("Karten einfügen",`<p class="sub" style="margin-top:0">Füg hier ein, was Claude dir geschrieben hat. Eine Karte pro Zeile: <b>Frage | Antwort</b></p>
  <textarea id="ki" style="min-height:220px;font-size:15px" placeholder="Was ist die Steigung? | Wie steil eine Gerade ist: m = Δy / Δx"></textarea><p class="sub" id="kiN">0 Karten erkannt</p>
- <div class="actions"><button class="pri" id="kiGo" disabled>Übernehmen</button><button class="ghost" data-deck="${esc(fid)}">Zurück</button></div>`);
+ <div class="actions"><button class="pri" id="kiGo" disabled>Übernehmen</button>${pid?`<button class="ghost" data-open-pruefung="${esc(pid)}">Zurück</button>`:`<button class="ghost" data-deck="${esc(fid)}">Zurück</button>`}</div>`);
  const upd=()=>{const n=parseKarten($("#ki").value).length;$("#kiN").textContent=n+(n===1?" Karte":" Karten")+" erkannt";$("#kiGo").disabled=!n};$("#ki").oninput=upd;
  $("#kiGo").onclick=async()=>{const l=parseKarten($("#ki").value).slice(0,200);$("#kiGo").disabled=true;$("#kiGo").textContent="Wird gespeichert …";const heute=ymd(new Date());
-  for(const k of l)await karteSave({id:uid(),typ:"karte",fachId:fid,vorne:k.vorne.slice(0,400),hinten:k.hinten.slice(0,800),box:1,faellig:heute,erstellt:Date.now()});
-  deckSheet(fid);toast(l.length+" Karten übernommen")}}
+  for(const k of l)await karteSave({id:uid(),typ:"karte",fachId:fid,...(pid?{pruefungId:pid}:{}),vorne:k.vorne.slice(0,400),hinten:k.hinten.slice(0,800),box:1,faellig:heute,erstellt:Date.now()});
+  pid?pruefungDetail(pid):deckSheet(fid);toast(l.length+" Karten übernommen")}}
 let Q=null;
-function abfrage(fid){const ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&faellig(k));
+function abfrage(fid,pid){let ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&(!pid||k.pruefungId===pid)&&faellig(k));
+ if(pid&&!ks.length)ks=S.karten.filter(k=>k.pruefungId===pid);
  if(!ks.length){toast("Heute ist nichts fällig");return}
  Q={fid,liste:ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),i:0,ok:0,nochmal:0,wieder:new Set()};abfrageZeigen()}
 function abfrageZeigen(){if(!Q)return;
@@ -1824,7 +1879,8 @@ lernen(){
  <section class="sec"><h3>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h3>
  ${allDue?`<button class="pri wide" data-abfrage="" style="margin:14px 0 6px">Alle fälligen Karten lernen (${allDue})</button>`:""}
  ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div>${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div>`).join("")}
- <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein.</p></section>`;
+ <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein.</p></section>
+ ${zettelSektion()}`;
 },
 aufgaben(){
  if(!S.faecher.length)return `<h1>Hausaufgaben.</h1>${keinFach}`;
@@ -1925,7 +1981,7 @@ function mRow(m){const f=fach(m.fachId),d=new Date(m.erstellt),src=matSrc(m);
 
 /* ---------- Sheets ---------- */
 let lastFocus=null;
-function sheet(title,html){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
+function sheet(title,html){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
 function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 
 function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%FARBEN.length]);
@@ -1943,7 +1999,7 @@ function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%F
   const obj={...f,id:f.id||uid(),name,lehrer:$("#fl").value.trim(),farbe:c,gewichtung:+$("#fg").value,gw:gwRead()};if(!obj.gw)delete obj.gw;
   const i=S.faecher.findIndex(x=>x.id===obj.id);i>=0?S.faecher[i]=obj:S.faecher.push(obj);save("faecher");close();route()};
  if(f.id)$("#fDel").onclick=()=>{askDelete(`${f.name} löschen? Stunden, Prüfungen, Noten, Hausaufgaben und Material dieses Fachs werden mit gelöscht.`,()=>{
-  S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);S.aufgaben=S.aufgaben.filter(x=>x.fachId!==f.id);S.karten.filter(k=>k.fachId===f.id).forEach(k=>delMat(k.id));S.karten=S.karten.filter(k=>k.fachId!==f.id);
+  S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);S.aufgaben=S.aufgaben.filter(x=>x.fachId!==f.id);S.karten.filter(k=>k.fachId===f.id).forEach(k=>delMat(k.id));S.karten=S.karten.filter(k=>k.fachId!==f.id);S.zettel.filter(z=>z.fachId===f.id).forEach(z=>delMat(z.id));S.zettel=S.zettel.filter(z=>z.fachId!==f.id);
   const weg=S.material.filter(m=>m.fachId===f.id);S.material=S.material.filter(m=>m.fachId!==f.id);weg.forEach(m=>{delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{})});
   ["faecher","stunden","pruefungen","noten","aufgaben"].forEach(save);close();route()})};
 }
@@ -1978,27 +2034,244 @@ function stundeSheet(s){s=s||{tag:planTag,beginn:"08:00",ende:"08:45",woche:"all
  if(s.id)$("#sDel").onclick=()=>{S.stunden=S.stunden.filter(x=>x.id!==s.id);save("stunden");close();route()};
 }
 
+/* ---------- Prüfung: Material anhängen, Prompt für Claude (Karteikarten oder Lernzettel) ---------- */
+/* Material einer Prüfung: neu angehängt (pruefungId) oder ausgewählt (p.matIds). Alte Prüfungen ohne Auswahl: wie bisher alles Fach-Material ohne Prüfung */
+function pMat(p){if(Array.isArray(p.matIds)){const ids=new Set(p.matIds);return S.material.filter(m=>m.pruefungId===p.id||ids.has(m.id))}return S.material.filter(m=>m.pruefungId===p.id||(m.fachId===p.fachId&&!m.pruefungId))}
+const matArt=m=>m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz";
+const matTitel=m=>m.typ==="pdf"?(m.name||"PDF"):m.typ==="foto"?(m.text||"Foto"):(String(m.text||"").split("\n")[0].slice(0,70)||"Notiz");
+const matIcon=m=>m.typ==="foto"?(imgTag(m,"width:40px;height:40px;object-fit:cover;flex:none")||`<span class="mtyp">FOTO</span>`):`<span class="mtyp">${m.typ==="pdf"?"PDF":"TEXT"}</span>`;
+const MAT_MAX=30000,MAT_EINZEL=12000,LINK_MAX=12000;
+function fachTyp(n){n=String(n).toLowerCase();
+ if(/mathe|physik|chemie|informatik|technik|nwt|naturwiss|nawi/.test(n))return"formel";
+ if(/englisch|franz|latein|spanisch|italien|russisch|griech|polnisch|türk|chines|japan|niederl|portug|fremdsprache/.test(n))return"sprache";
+ if(/bio/.test(n))return"bio";
+ if(/geschicht|politik|sozial|gemeinschaft|gesellschaft|wirtschaft|recht|geo|erdkunde|ethik|relig|philos|pgw|gwk/.test(n))return"gesell";
+ if(/deutsch/.test(n))return"deutsch";return""}
+const HINWEIS_ZETTEL={
+ formel:"Schreib jede wichtige Formel mit Bedeutung der Zeichen und Einheiten auf und rechne je ein kurzes Beispiel vor. Formeln bitte ohne LaTeX, in einfacher Schreibweise wie a² + b² = c², √x, π, ·, ≤.",
+ sprache:"Mach eine Vokabeltabelle (Wort | Übersetzung | Beispielsatz), fass die Grammatikregeln mit je einem Beispielsatz zusammen und nenne typische Fehler.",
+ bio:"Erklär die Fachbegriffe in einer Tabelle (Begriff | Bedeutung) und beschreib Abläufe als nummerierte Schritte.",
+ gesell:"Mach, wo es passt, eine Zeitleiste oder Tabelle mit Jahreszahlen, Personen und Fachbegriffen und nenne Ursachen und Folgen.",
+ deutsch:"Nenn Fachbegriffe, Merkmale und den Aufbau der Textsorten mit kurzen Beispielen und gib eine Checkliste für die Prüfung."};
+const HINWEIS_KARTEN={
+ formel:"Mach auch Karten zu Formeln und Einheiten (z. B. Wie berechnet man …? | Formel mit Bedeutung der Zeichen). Formeln ohne LaTeX, z. B. a² + b² = c², √x, π.",
+ sprache:"Mach auch Vokabelkarten (deutsches Wort | Wort in der Fremdsprache) und Karten zu Grammatikregeln mit Beispiel.",
+ bio:"Mach auch Karten zu Fachbegriffen und Abläufen.",
+ gesell:"Mach auch Karten zu Jahreszahlen, Personen und Fachbegriffen.",
+ deutsch:"Mach auch Karten zu Fachbegriffen, Stilmitteln und Merkmalen der Textsorten."};
+
+function promptBauen(p,art){
+ const f=fach(p.fachId),t=daysUntil(p.datum),pr=S.profil,sc=pr.schule||{},typ=fachTyp(f.name),mat=pMat(p);
+ const info={gekuerzt:[],ohneText:[],weg:[],mat};
+ const ich=[pr.klasse?"Klasse "+pr.klasse:"",sc.schulform||"",sc.land||pr.land||""].filter(Boolean);
+ let s=art==="karten"?"Erstelle mir Karteikarten für eine Prüfung.\n\n":"Erstelle mir einen Lernzettel für eine Prüfung.\n\n";
+ s+=`ÜBER MICH\n- ${ich.length?ich.join(", "):"Schule in Deutschland"}\n- Notensystem: ${punkte()?"Punkte 0 bis 15":"Noten 1 bis 6"}\n\n`;
+ s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art}\n- Datum: ${fmtDate(p.datum)}${parse(p.datum).getFullYear()} (${tageText(t)})\n- Themen: ${p.themen||"nicht angegeben, bitte aus dem Material ableiten"}\n`;
+ if(p.minuten&&t>0)s+=`- Meine Lernzeit: etwa ${p.minuten} Minuten pro Tag, bis zur Prüfung also rund ${p.minuten*t} Minuten\n`;
+ s+=`\nMEIN MATERIAL\n`;
+ if(!mat.length)s+="Kein Material angehängt. Nimm die Themen und den üblichen Stoff meiner Klassenstufe.\n";
+ let rest=MAT_MAX,n=0;
+ mat.forEach(m=>{n++;const d=new Date(m.erstellt);
+  const kopf=`[${n}] ${matArt(m)}${m.typ==="pdf"&&m.name?" „"+m.name+"“":""} vom ${d.getDate()}.${d.getMonth()+1}.`;
+  const notiz=m.typ!=="text"&&m.text?m.text:"";
+  let inhalt=String(m.typ==="text"?m.text||"":m.inhalt||"").replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  if(!inhalt){s+=`${kopf}${notiz?": "+notiz:""}\n(${m.typ==="foto"?"Foto":"PDF ohne lesbaren Text"}, hänge ich dir separat an)\n\n`;info.ohneText.push(m);return}
+  const max=Math.min(MAT_EINZEL,rest);
+  if(max<300){s+=`${kopf}${notiz?": "+notiz:""}\n(aus Platzgründen nicht mitgeschickt)\n\n`;info.weg.push(m);return}
+  let teil=inhalt.slice(0,max);if(teil.length<inhalt.length){const cut=Math.max(teil.lastIndexOf("\n"),teil.lastIndexOf(". "));if(cut>max*.8)teil=teil.slice(0,cut+1)}
+  rest-=teil.length;
+  s+=`${kopf}${notiz?" ("+notiz+")":""}:\n"""\n${teil.trim()}\n"""\n`;
+  if(teil.length<inhalt.length){s+=`(gekürzt: die ersten ${teil.length.toLocaleString("de-DE")} von ${inhalt.length.toLocaleString("de-DE")} Zeichen)\n`;info.gekuerzt.push({m,von:inhalt.length,bis:teil.length})}
+  s+="\n"});
+ s+="\nAUFGABE\n";
+ const bald=t>=0&&t<=2?"- Die Prüfung ist sehr bald: konzentrier dich auf das Wichtigste.\n":"";
+ if(art==="karten"){
+  s+=`- Mach 20 bis 40 Karteikarten, die alle Themen abdecken (weniger, wenn das Material wenig hergibt).\n${bald}- Frage kurz und eindeutig, Antwort höchstens zwei Sätze.\n- Halte dich an mein Material und die Themen. Was du ergänzt, muss zum Stoff meiner Klassenstufe passen.\n`;
+  if(HINWEIS_KARTEN[typ])s+=`- ${HINWEIS_KARTEN[typ]}\n`;
+  s+=`\nFORMAT (wichtig, damit ich die Karten in meine Lern-App einfügen kann)\n- Jede Karte steht in genau einer Zeile: Frage | Antwort\n- Das Zeichen | nur als Trenner, sonst nirgends.\n- Keine Nummern, keine Überschriften, keine Tabelle.\n- Gib nur die Karten in einem einzigen Codeblock aus, ohne Text davor oder danach.`;
+ }else{
+  s+=`- Schreib einen Lernzettel, der auf höchstens zwei DIN-A4-Seiten passt, in einfachen Worten für meine Klassenstufe.\n${bald}- Halte dich an mein Material und die Themen. Was nicht aus dem Material stammt, markier mit (ergänzt).\n`;
+  if(HINWEIS_ZETTEL[typ])s+=`- ${HINWEIS_ZETTEL[typ]}\n`;
+  s+=`- Am Ende: „## Prüfungsfragen“ mit 5 typischen Fragen und kurzen Lösungen`+(t>0?`, danach „## Lernplan“ mit einem kurzen Plan bis zur Prüfung${p.minuten?" passend zu meiner Lernzeit":""}.`:".")+"\n";
+  s+=`\nFORMAT (Markdown, damit meine Lern-App den Zettel schön anzeigt)\n- # Titel, ## für jedes Thema, ### für Unterpunkte\n- Stichpunkte mit „- “, wichtige Begriffe **fett**\n- Merksätze als eigene Zeile, die mit „> “ beginnt\n- Tabellen im Format | Spalte | Spalte |\n- Kein Text davor oder danach, nur der Lernzettel. Schreib ihn direkt in den Chat, nicht als Datei, Artefakt oder Codeblock.`;
+ }
+ return{text:s,info};
+}
+
+function promptSheet(pid,art){const p=S.pruefungen.find(x=>x.id===pid);if(!p)return;
+ if(p.ziel!==art){p.ziel=art;save("pruefungen")}
+ const f=fach(p.fachId),r=promptBauen(p,art),k=art==="karten",i=r.info;
+ const hin=[];
+ if(i.gekuerzt.length)hin.push(`<b>Gekürzt</b>, damit der Prompt nicht zu lang wird: ${i.gekuerzt.map(g=>"„"+esc(matTitel(g.m).slice(0,50))+"“ ("+g.bis.toLocaleString("de-DE")+" von "+g.von.toLocaleString("de-DE")+" Zeichen)").join(", ")}. Wenn Claude alles sehen soll, häng die Datei dort zusätzlich an.`);
+ if(i.weg.length)hin.push(`<b>Nicht mehr mitgeschickt</b>, weil der Platz voll ist: ${i.weg.map(m=>"„"+esc(matTitel(m).slice(0,50))+"“").join(", ")}. Häng das in Claude selbst an.`);
+ if(i.ohneText.length)hin.push(`${i.ohneText.length} ${i.ohneText.length===1?"Datei hat":"Dateien haben"} keinen lesbaren Text (Fotos oder Handschrift). Die kannst du in Claude zusätzlich anhängen.`);
+ sheet(k?"Karteikarten mit Claude":"Lernzettel mit Claude",`<p class="sub" style="margin-top:0">${esc(f.name)} · ${esc(p.art)} · ${fmtDate(p.datum)} · ${i.mat.length} Material</p>
+ <div class="chips" id="pArt" style="margin-top:12px"><button class="chip${k?" on":""}" data-part="karten" aria-pressed="${k}">Karteikarten</button><button class="chip${k?"":" on"}" data-part="zettel" aria-pressed="${!k}">Lernzettel</button></div>
+ ${hin.map(h=>`<div class="note">${h}</div>`).join("")}
+ <label class="f" for="cp">Dein Prompt (du kannst ihn noch ändern)</label><textarea id="cp" style="min-height:230px;font-size:14px">${esc(r.text)}</textarea>
+ <p class="sub" id="cpLen" style="margin:8px 0 0"></p>
+ <div class="actions"><button class="pri" id="cCopy">Prompt kopieren</button><a class="btn hib" id="cGo" target="_blank" rel="noopener" href="https://claude.ai/new">In Claude öffnen</a></div>
+ <div class="note" style="margin-top:18px"><b>So geht's:</b> 1. Prompt in Claude senden. 2. Die Antwort von Claude kopieren. 3. Hier einfügen.</div>
+ <div class="actions" style="margin-top:4px"><button class="hib" data-antwort-${k?"k":"z"}="${esc(p.id)}">Antwort von Claude einfügen</button><button class="ghost" data-open-pruefung="${esc(p.id)}">Zur Prüfung</button></div>
+ <p class="sub" style="margin-top:16px">Datenschutz: Takt schickt nichts an Claude. Dein Material geht erst an Claude (Anthropic), wenn du den Prompt dort selbst einfügst oder den Link öffnest. Lass Namen und private Daten von anderen weg.</p>`);
+ $("#pArt").onclick=e=>{const b=e.target.closest("[data-part]");if(b&&b.dataset.part!==art)promptSheet(pid,b.dataset.part)};
+ const upd=()=>{const v=$("#cp").value,u="https://claude.ai/new?q="+encodeURIComponent(v),ok=v.length<=LINK_MAX&&u.length<=32000,a=$("#cGo");
+  a.href=ok?u:"https://claude.ai/new";a.textContent=ok?"In Claude öffnen":"Kopieren und Claude öffnen";a.dataset.lang=ok?"":"1";
+  $("#cpLen").textContent=v.length.toLocaleString("de-DE")+" Zeichen"+(ok?". „In Claude öffnen“ trägt den Prompt dort schon ein, du musst nur noch senden.":". Zu lang für den direkten Link: kopieren, in Claude einfügen und senden.")};
+ upd();$("#cp").oninput=upd;
+ $("#cCopy").onclick=()=>copy($("#cp").value,$("#cp"));
+ $("#cGo").onclick=()=>{if($("#cGo").dataset.lang)copy($("#cp").value,$("#cp"))};
+}
+
+/* Prüfungsformular mit Material-Anhang */
+let pDraft=null;
 function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
+ const draft={files:[],sel:new Set(p.id?pMat(p).map(m=>m.id):[])};pDraft=draft;
+ const MIN=[15,20,30,45,60,90,120];
  sheet(p.id?"Prüfung bearbeiten":"Neue Prüfung",`<label class="f" for="pf">Fach</label><select id="pf">${fachOpts(p.fachId)}</select>
  <div class="two"><div><label class="f" for="pd">Datum</label><input id="pd" type="date" value="${esc(p.datum||ymd(d))}"></div><div><label class="f" for="pa">Art</label><select id="pa">${artOpts(ARTEN,p.art)}</select></div></div>
  <label class="f" for="pt">Themen</label><textarea id="pt" placeholder="z. B. Lineare Funktionen, Steigung, Schnittpunkte" maxlength="2000">${esc(p.themen||"")}</textarea>
- <div class="actions"><button class="pri" id="pSave">Speichern</button>${p.id?`<button class="danger" id="pDel">Löschen</button>`:""}</div>`);
- $("#pSave").onclick=()=>{if(!$("#pd").value){$("#pd").focus();return}const obj={id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};
-  const i=S.pruefungen.findIndex(x=>x.id===obj.id);i>=0?S.pruefungen[i]=obj:S.pruefungen.push(obj);save("pruefungen");close();route();toast("Gespeichert")};
- if(p.id)$("#pDel").onclick=()=>askDelete("Diese Prüfung löschen?",()=>{S.pruefungen=S.pruefungen.filter(x=>x.id!==p.id);
+ <label class="f" for="pmin">Lernzeit pro Tag (optional)</label><select id="pmin"><option value="">Keine Angabe</option>${MIN.map(m=>`<option value="${m}"${+p.minuten===m?" selected":""}>${m} Minuten</option>`).join("")}</select>
+ <section class="sec" style="margin-top:22px"><h3>Material <span class="sub" id="pmN"></span></h3>
+ <p class="sub" style="margin:0">Häng an, was zur Prüfung gehört: Fotos von Heft und Tafel, PDFs oder Text. Daraus macht Claude deine Karteikarten oder deinen Lernzettel.</p>
+ <div class="mknopf"><button id="pmFoto">+ Foto</button><button id="pmPdf">+ PDF</button><button id="pmText">+ Text</button></div>
+ <input type="file" id="pmFotoIn" accept="image/*" multiple hidden><input type="file" id="pmPdfIn" accept="application/pdf" multiple hidden>
+ <div id="pmNeu"></div>
+ <div id="pmTextBox" hidden><label class="f" for="pmx">Text einfügen</label><textarea id="pmx" maxlength="30000" placeholder="z. B. Hefteintrag, Merkblatt oder Text aus einem Arbeitsblatt"></textarea></div>
+ <div id="pmAltBox"></div></section>
+ <p style="margin:6px 0 0;font-weight:600">Was soll Claude daraus machen?</p>
+ <div class="ziel"><button class="hib" id="pKarten">Karteikarten<small>speichern und Prompt holen</small></button><button class="hib" id="pZettel">Lernzettel<small>speichern und Prompt holen</small></button></div>
+ <div class="actions"><button class="pri" id="pSave">Nur speichern</button>${p.id?`<button class="danger" id="pDel">Löschen</button>`:""}</div>`);
+ const zaehl=()=>{const n=draft.sel.size+draft.files.filter(x=>!x.fehler).length+(($("#pmx")?.value||"").trim()?1:0);$("#pmN").textContent=n?n+" ausgewählt":""};
+ const zeigAlt=()=>{const fid=$("#pf").value,l=S.material.filter(m=>m.fachId===fid||draft.sel.has(m.id));const box=$("#pmAltBox");
+  if(!l.length){box.innerHTML="";zaehl();return}
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin:18px 0 4px"><b style="font-size:15px">Schon in Takt</b><span class="sub">${esc(fach(fid).name)}</span><button class="ghost" id="pmAlle" style="margin-left:auto;min-height:0;padding:0">${l.every(m=>draft.sel.has(m.id))?"Keins":"Alle"} auswählen</button></div>
+  <div class="mlist">${l.map(m=>{const dt=new Date(m.erstellt);return`<label class="mwahl"><input type="checkbox" data-mid="${esc(m.id)}"${draft.sel.has(m.id)?" checked":""}>${matIcon(m)}<span class="grow"><b>${esc(matTitel(m))}</b><span class="sub">${matArt(m)} · ${dt.getDate()}.${dt.getMonth()+1}.${m.typ==="pdf"?(m.inhalt?" · "+m.inhalt.length.toLocaleString("de-DE")+" Zeichen Text":" · ohne Text"):""}</span></span></label>`}).join("")}</div>`;
+  hydrate();box.querySelectorAll("[data-mid]").forEach(c=>c.onchange=()=>{c.checked?draft.sel.add(c.dataset.mid):draft.sel.delete(c.dataset.mid);zaehl();const a=$("#pmAlle");if(a)a.textContent=(l.every(m=>draft.sel.has(m.id))?"Keins":"Alle")+" auswählen"});
+  $("#pmAlle").onclick=()=>{const alle=l.every(m=>draft.sel.has(m.id));l.forEach(m=>alle?draft.sel.delete(m.id):draft.sel.add(m.id));zeigAlt()};zaehl()};
+ const zeigNeu=()=>{if(pDraft!==draft||!$("#pmNeu"))return;$("#pmNeu").innerHTML=draft.files.map(x=>`<div class="drow">${x.vorschau?`<img src="${esc(x.vorschau)}" alt="">`:`<span class="mtyp">${x.typ==="foto"?"FOTO":"PDF"}</span>`}<div class="grow"><b>${esc(x.name||"Foto")}</b><div class="sub${x.fehler?" risk":""}">${x.busy?(x.typ==="pdf"?"Text wird gelesen …":"Wird vorbereitet …"):x.fehler?esc(x.fehler):x.typ==="pdf"?(x.inhalt?x.seiten+" Seite"+(x.seiten>1?"n":"")+" · "+x.inhalt.length.toLocaleString("de-DE")+" Zeichen Text":"kein Text gefunden (Handschrift?), in Claude anhängen"):"Foto, in Claude anhängen"}</div></div><button data-weg="${esc(x.key)}" aria-label="Entfernen">✕</button></div>`).join("");zaehl()};
+ $("#pmNeu").onclick=e=>{const b=e.target.closest("[data-weg]");if(!b)return;draft.files=draft.files.filter(x=>x.key!==b.dataset.weg);zeigNeu()};
+ const addFiles=async(list,typ)=>{for(const file of list){if(draft.files.length>=12){toast("Höchstens 12 Dateien auf einmal");break}
+  const x={key:uid(),typ,name:file.name||"",blob:null,data:null,vorschau:"",inhalt:"",seiten:0,busy:true,fehler:""};draft.files.push(x);zeigNeu();
+  try{if(typ==="foto"){const big=await shrink(file,1800,.82);x.blob=big.blob;x.vorschau=(await shrink(file,160,.6)).data;if(!assets)x.data=(await shrink(file,1000,.6)).data;if(!x.name||/^image\.\w+$/i.test(x.name))x.name="Foto"}
+   else if(file.size>20*1024*1024)x.fehler="Größer als 20 MB, wird nicht gespeichert";
+   else{x.blob=file;try{const r=await pdfText(file);x.inhalt=r.text;x.seiten=r.seiten}catch(e){console.warn(e)}if(!assets&&!x.inhalt)x.fehler="Kein Text gefunden. Ohne Konto kann nur der Text einer PDF gespeichert werden"}}
+  catch(e){x.fehler="Foto konnte nicht gelesen werden"}
+  x.busy=false;zeigNeu()}};
+ $("#pmFoto").onclick=()=>$("#pmFotoIn").click();$("#pmPdf").onclick=()=>$("#pmPdfIn").click();
+ $("#pmText").onclick=()=>{$("#pmTextBox").hidden=false;$("#pmx").focus()};$("#pmx").oninput=zaehl;
+ $("#pmFotoIn").onchange=e=>{const l=[...e.target.files];e.target.value="";addFiles(l,"foto")};
+ $("#pmPdfIn").onchange=e=>{const l=[...e.target.files];e.target.value="";addFiles(l,"pdf")};
+ $("#pf").onchange=()=>{const fid=$("#pf").value;[...draft.sel].forEach(id=>{const m=S.material.find(x=>x.id===id);if(m&&m.fachId!==fid)draft.sel.delete(id)});zeigAlt()};
+ zeigAlt();
+ const knoepfe=["#pSave","#pKarten","#pZettel","#pDel"].map(q=>$(q)).filter(Boolean);
+ const speichern=async ziel=>{if(!$("#pd").value){$("#pd").focus();return}
+  if(draft.files.some(x=>x.busy)){toast("Einen Moment, die Dateien werden noch gelesen");return}
+  knoepfe.forEach(b=>b.disabled=true);const lab=$("#pSave").textContent;
+  const obj={...p,id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};
+  const mn=+$("#pmin").value;if(mn)obj.minuten=mn;else delete obj.minuten;
+  const neu=draft.files.filter(x=>!x.fehler),txt=$("#pmx").value.trim();if(txt)neu.unshift({typ:"text",text:txt});
+  const neuIds=[];let fehl=0;
+  if(neu.length)$("#pSave").textContent="Material wird gespeichert …";
+  for(const x of neu){const it=await matAusEntwurf(x,obj.fachId,obj.id);it?neuIds.push(it.id):fehl++}
+  obj.matIds=[...[...draft.sel].filter(id=>S.material.some(m=>m.id===id)),...neuIds];
+  S.material.forEach(m=>{if(m.pruefungId===obj.id&&!obj.matIds.includes(m.id)){m.pruefungId=null;saveMat(m)}});
+  const i=S.pruefungen.findIndex(x=>x.id===obj.id);i>=0?S.pruefungen[i]=obj:S.pruefungen.push(obj);save("pruefungen");pDraft=null;
+  if(fehl)toast(fehl===1?"Eine Datei konnte nicht gespeichert werden":fehl+" Dateien konnten nicht gespeichert werden");
+  route();if(ziel)promptSheet(obj.id,ziel);else{close();if(!fehl)toast("Gespeichert")}
+  $("#pSave")&&($("#pSave").textContent=lab)};
+ $("#pSave").onclick=()=>speichern(null);$("#pKarten").onclick=()=>speichern("karten");$("#pZettel").onclick=()=>speichern("zettel");
+ if(p.id)$("#pDel").onclick=()=>askDelete("Diese Prüfung löschen? Material, Karten und Lernzettel bleiben im Fach erhalten.",()=>{S.pruefungen=S.pruefungen.filter(x=>x.id!==p.id);
   let ch=false;S.noten.forEach(n=>{if(n.pruefungId===p.id){n.pruefungId=null;ch=true}});if(ch)save("noten");
   S.material.forEach(m=>{if(m.pruefungId===p.id){m.pruefungId=null;saveMat(m)}});
+  [...S.zettel,...S.karten].forEach(m=>{if(m.pruefungId===p.id){m.pruefungId=null;saveMat(m)}});
   save("pruefungen");close();route()});
 }
+/* Neues Material aus dem Prüfungsformular speichern (wie „Material einschicken“) */
+async function matAusEntwurf(x,fachId,pid){
+ const item={id:uid(),fachId,pruefungId:pid,typ:x.typ,text:x.typ==="text"?x.text:"",name:x.typ==="pdf"?x.name||"":"",erstellt:Date.now()};if(x.inhalt)item.inhalt=x.inhalt;
+ if(x.typ!=="text"){
+  try{if(assets){const r=await assets.upload(x.blob,item.id);item.assetId=r.id}else if(x.typ==="foto"){if(!x.data)return null;item.data=x.data}}
+  catch(e){console.warn(e);if(x.typ==="foto"&&x.data)item.data=x.data;else if(!(x.typ==="pdf"&&x.inhalt))return null}
+ }
+ S.material.unshift(item);
+ if(!await saveMat(item)){S.material=S.material.filter(m=>m.id!==item.id);if(item.assetId&&assets)assets.delete(item.assetId).catch(()=>{});return null}
+ return item}
+
 function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return;const f=fach(p.fachId),t=daysUntil(p.datum);
- const mat=S.material.filter(m=>m.pruefungId===p.id||(m.fachId===p.fachId&&!m.pruefungId));
- const fotos=mat.filter(m=>m.typ==="foto");
- sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}</p>
+ const mat=pMat(p),fotos=mat.filter(m=>m.typ==="foto"||(m.typ==="pdf"&&!m.inhalt));
+ const zs=S.zettel.filter(z=>z.pruefungId===p.id).sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt)),ks=S.karten.filter(k=>k.pruefungId===p.id),kd=ks.filter(faellig).length;
+ sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${p.minuten?" · "+p.minuten+" Min. pro Tag":""}</p>
  <section class="sec"><h3>Themen</h3><p style="white-space:pre-wrap">${esc(p.themen||"Noch keine Themen eingetragen.")}</p></section>
- <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join(""):`<p class="empty">Noch nichts eingeschickt.</p>`}</section>
- <div class="actions"><button class="hib" data-claude="${esc(p.id)}">Mit Claude lernen</button>${sample?`<button data-plan="${esc(p.id)}">Lernplan hier erstellen</button>`:""}<button data-edit-pruefung="${esc(p.id)}">Bearbeiten</button></div>
- ${fotos.length?`<p class="sub">${fotos.length} Foto${fotos.length>1?"s":""} gehören dazu. Die kannst du in Claude zusätzlich anhängen.</p>`:""}`);
+ <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join("")+(mat.length>8?`<p class="sub">und ${mat.length-8} weitere</p>`:""):`<p class="empty">Noch nichts angehängt. Tipp auf „Bearbeiten“, um Fotos, PDFs oder Text anzuhängen.</p>`}</section>
+ <section class="sec"><h3>Lernzettel und Karteikarten</h3>
+ ${zs.map(zRow).join("")}
+ ${ks.length?`<div class="row"><span class="mtyp" style="width:34px;height:34px">${ks.length}</span><div class="grow"><b>${ks.length===1?"1 Karteikarte":ks.length+" Karteikarten"}</b><div class="sub">${kd?kd+" heute fällig":"heute nichts fällig, du kannst trotzdem üben"}</div></div><button data-abfrage-p="${esc(p.id)}">${kd?"Lernen":"Üben"}</button></div>`:""}
+ ${!zs.length&&!ks.length?`<p class="empty">Noch nichts. Wähl unten, was du willst. Du bekommst einen fertigen Prompt für Claude.</p>`:""}
+ <div class="ziel" style="margin:14px 0 16px"><button class="hib" data-prompt-k="${esc(p.id)}">Karteikarten<small>Prompt für Claude</small></button><button class="hib" data-prompt-z="${esc(p.id)}">Lernzettel<small>Prompt für Claude</small></button></div></section>
+ <div class="actions"><button data-claude="${esc(p.id)}">Lernplan mit Claude</button>${sample?`<button data-plan="${esc(p.id)}">Lernplan hier erstellen</button>`:""}<button data-edit-pruefung="${esc(p.id)}">Bearbeiten</button></div>
+ ${fotos.length?`<p class="sub">${fotos.length} Foto${fotos.length>1?"s oder PDFs":" oder PDF"} ohne Text gehör${fotos.length>1?"en":"t"} dazu. Die kannst du in Claude zusätzlich anhängen.</p>`:""}`);
 }
+
+/* ---------- Lernzettel (material-Zeilen mit typ "lernzettel", kein neues Datenbankschema) ---------- */
+function zRow(z){const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),d=new Date(z.geaendert||z.erstellt);
+ return`<div class="row" data-zettel="${esc(z.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(z.titel||"Lernzettel")}</b><div class="sub">${esc(f.name)}${p?" · "+esc(p.art)+" "+fmtDate(p.datum):""} · ${d.getDate()}.${d.getMonth()+1}.</div></div><span class="sub" aria-hidden="true">›</span></div>`}
+function zettelSektion(){const zs=[...S.zettel].sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt));
+ return`<section class="sec"><h3>Lernzettel <span class="sub">${zs.length||""}</span></h3>${zs.length?zs.slice(0,30).map(zRow).join(""):`<p class="empty">Noch keine Lernzettel. Öffne eine Prüfung und tipp auf „Lernzettel“: Du bekommst einen fertigen Prompt für Claude und fügst die Antwort hier ein.</p>`}</section>`}
+async function zettelSave(z){const i=S.zettel.findIndex(x=>x.id===z.id);i>=0?S.zettel[i]=z:S.zettel.unshift(z);return saveMat(z)}
+function zettelEdit(z){z=z||{};const prs=[...S.pruefungen].sort((a,b)=>b.datum.localeCompare(a.datum));
+ sheet(z.id?"Lernzettel bearbeiten":"Lernzettel einfügen",`${z.id?"":`<p class="sub" style="margin-top:0">Füg hier die Antwort von Claude ein. Überschriften (#), Stichpunkte (-), **fett**, Merksätze (&gt;) und Tabellen werden schön angezeigt.</p>`}
+ <label class="f" for="zt">Titel</label><input id="zt" maxlength="120" value="${esc(z.titel||"")}" placeholder="Wird sonst aus der ersten Überschrift genommen">
+ <div class="two"><div><label class="f" for="zf">Fach</label><select id="zf">${fachOpts(z.fachId)}</select></div><div><label class="f" for="zp">Prüfung</label><select id="zp"><option value="">Keine</option>${prs.map(p=>`<option value="${esc(p.id)}"${p.id===z.pruefungId?" selected":""}>${esc(fach(p.fachId).name)} · ${esc(p.art)} · ${fmtDate(p.datum)}</option>`).join("")}</select></div></div>
+ <label class="f" for="zm">Inhalt</label><textarea id="zm" style="min-height:320px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace" maxlength="100000" placeholder="# Lineare Funktionen&#10;&#10;## Steigung&#10;- **m** = Δy / Δx&#10;&gt; Merksatz: …">${esc(z.md||"")}</textarea>
+ <div class="actions"><button class="pri" id="zSave">Speichern</button>${z.id?`<button class="danger" id="zDel">Löschen</button>`:""}<button class="ghost" id="zBack">Zurück</button></div>`);
+ $("#zp").onchange=()=>{const p=S.pruefungen.find(x=>x.id===$("#zp").value);if(p)$("#zf").value=p.fachId};
+ $("#zBack").onclick=()=>z.id?zettelView(z.id):z.pruefungId?pruefungDetail(z.pruefungId):close();
+ $("#zSave").onclick=async()=>{const m=String($("#zm").value).replace(/\r/g,"").replace(/^\s*```[a-z]*\s*\n([\s\S]*?)\n\s*```\s*$/i,"$1").trim();if(!m){$("#zm").focus();return}
+  const h=(m.match(/^#{1,2}\s+(.+)$/m)||[])[1];const titel=($("#zt").value.trim()||(h||"").replace(/[*_`#]/g,"").trim()||"Lernzettel "+fach($("#zf").value).name).slice(0,120);
+  const obj={...z,id:z.id||uid(),typ:"lernzettel",fachId:$("#zf").value,pruefungId:$("#zp").value||null,titel,md:m.slice(0,100000),erstellt:z.erstellt||Date.now(),geaendert:Date.now()};
+  $("#zSave").disabled=true;if(await zettelSave(obj)===false){$("#zSave").disabled=false;return}
+  if(location.hash==="#lernen")route();zettelView(obj.id);toast("Lernzettel gespeichert")};
+ if(z.id)$("#zDel").onclick=()=>askDelete("Diesen Lernzettel löschen?",async()=>{S.zettel=S.zettel.filter(x=>x.id!==z.id);await delMat(z.id);if(location.hash==="#lernen")route();z.pruefungId&&S.pruefungen.some(p=>p.id===z.pruefungId)?pruefungDetail(z.pruefungId):close();toast("Gelöscht")});
+}
+function zettelView(id){const z=S.zettel.find(x=>x.id===id);if(!z)return;const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId);
+ sheet(z.titel||"Lernzettel",`<p class="sub" style="margin-top:0"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(f.farbe)};margin-right:6px"></span>${esc(f.name)}${p?" · "+esc(p.art)+" am "+fmtDate(p.datum)+" ("+tageText(daysUntil(p.datum))+")":""}</p>
+ <div class="actions" style="margin-top:10px"><button class="pri" data-zdruck="${esc(z.id)}">Drucken oder als PDF</button><button data-zedit="${esc(z.id)}">Bearbeiten</button>${p?`<button class="ghost" data-open-pruefung="${esc(p.id)}">Zur Prüfung</button>`:""}</div>
+ <article class="box zettel" style="margin-top:18px">${mdZettel(z.md)}</article>`);
+}
+function zettelDruck(id){const z=S.zettel.find(x=>x.id===id);if(!z)return;const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),el=$("#druck");
+ el.innerHTML=`<p class="kopf">${esc(f.name)}${p?" · "+esc(p.art)+" am "+fmtDate(p.datum):""} · Takt</p><article class="zettel">${/^#\s/m.test(z.md)?"":`<h1>${esc(z.titel||"Lernzettel")}</h1>`}${mdZettel(z.md)}</article>`;
+ document.body.classList.add("drucken");const alt=document.title;document.title=(z.titel||"Lernzettel").replace(/[\\/:*?"<>|]/g,"");
+ const fertig=()=>{document.body.classList.remove("drucken");el.innerHTML="";document.title=alt;window.removeEventListener("afterprint",fertig)};
+ window.addEventListener("afterprint",fertig);setTimeout(()=>{try{window.print()}catch(e){fertig()}},60)}
+/* Markdown für Lernzettel: Überschriften, Listen (auch verschachtelt), Merksätze, Tabellen, fett/kursiv/Code, Trennlinie. Alles wird vorher escaped. */
+function mdInline(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/__(.+?)__/g,"<b>$1</b>").replace(/(^|[^*\w])\*(?![\s*])(.+?)\*(?!\w)/g,"$1<i>$2</i>").replace(/(^|[^_\w])_(?![\s_])(.+?)_(?!\w)/g,"$1<i>$2</i>")}
+function mdZettel(src){
+ const L=String(src||"").replace(/\r/g,"").split("\n").filter(l=>!/^\s*```/.test(l));let h="",i=0;
+ const HR=/^\s*([-*_])(\s*\1){2,}\s*$/,LI=/^(\s*)([-*+•]|\d+[.)])\s+(.*)$/,TAB=l=>/^\s*\|.*\|\s*$/.test(l),H=/^(#{1,6})\s+(.*)$/;
+ while(i<L.length){const l=L[i];let m;
+  if(!l.trim()){i++;continue}
+  if(m=l.match(H)){const n=Math.min(3,m[1].length);h+=`<h${n}>${mdInline(m[2].replace(/\s+#+\s*$/,""))}</h${n}>`;i++;continue}
+  if(HR.test(l)){h+="<hr>";i++;continue}
+  if(/^\s*>/.test(l)){const q=[];while(i<L.length&&/^\s*>/.test(L[i])){q.push(L[i].replace(/^\s*>\s?/,""));i++}h+=`<blockquote>${q.map(mdInline).join("<br>")}</blockquote>`;continue}
+  if(TAB(l)){const rows=[];while(i<L.length&&TAB(L[i])){rows.push(L[i]);i++}
+   const cells=r=>r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim()),isSep=r=>/^[\s|:\-]+$/.test(r);
+   const head=rows.length>1&&isSep(rows[1])?cells(rows[0]):null,body=rows.slice(head?2:0).filter(r=>!isSep(r));
+   h+=`<div class="tabw"><table>${head?`<thead><tr>${head.map(c=>`<th>${mdInline(c)}</th>`).join("")}</tr></thead>`:""}<tbody>${body.map(r=>`<tr>${cells(r).map(c=>`<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;continue}
+  if(LI.test(l)){let out="";const st=[];
+   while(i<L.length){const x=L[i];
+    if(!x.trim()){if(i+1<L.length&&LI.test(L[i+1])){i++;continue}break}
+    const mm=x.match(LI);
+    if(!mm){if(st.length&&/^\s{2,}\S/.test(x)){out+="<br>"+mdInline(x.trim());i++;continue}break}
+    const ind=mm[1].replace(/\t/g,"    ").length,tag=/\d/.test(mm[2])?"ol":"ul";
+    while(st.length&&ind<st[st.length-1].ind)out+=`</li></${st.pop().tag}>`;
+    if(!st.length||ind>st[st.length-1].ind){out+=`<${tag}><li>`;st.push({ind,tag})}else out+="</li><li>";
+    out+=mdInline(mm[3]);i++}
+   while(st.length)out+=`</li></${st.pop().tag}>`;h+=out;continue}
+  const p=[];while(i<L.length&&L[i].trim()&&!H.test(L[i])&&!HR.test(L[i])&&!/^\s*>/.test(L[i])&&!TAB(L[i])&&!LI.test(L[i])){p.push(L[i].trim());i++}
+  if(!p.length){h+=`<p>${mdInline(l)}</p>`;i++;continue}
+  h+=`<p>${p.map(mdInline).join("<br>")}</p>`}
+ return h}
 
 function noteSheet(n,fid){n=n||{fachId:fid,art:"Klassenarbeit",datum:ymd(new Date())};
  const pr=S.pruefungen.filter(p=>daysUntil(p.datum)<=0).sort((a,b)=>b.datum.localeCompare(a.datum));
@@ -2112,10 +2385,10 @@ function importSheet(){sheet("Daten einfügen",`<p class="sub" style="margin-top
  $("#imGo").onclick=async()=>{let o;try{o=JSON.parse($("#im").value)}catch(e){o=null}
   const ok=o&&o.app==="takt"&&typeof o.profil==="object"&&["faecher","stunden","pruefungen","noten","aufgaben","material"].every(k=>Array.isArray(o[k]||[]));
   if(!ok){const e=$("#imErr");e.hidden=false;e.textContent="Das ist kein gültiger Takt-Text.";return}
-  const old=[...S.material,...S.karten].map(m=>m.id);
-  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId||m.inhalt)).map(m=>({...m,data:undefined}));S.karten=(Array.isArray(o.karten)?o.karten:[]).filter(k=>k&&k.id&&k.vorne&&k.hinten).map(k=>({...k,typ:"karte"}));
+  const old=[...S.material,...S.karten,...S.zettel].map(m=>m.id);
+  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId||m.inhalt)).map(m=>({...m,data:undefined}));S.karten=(Array.isArray(o.karten)?o.karten:[]).filter(k=>k&&k.id&&k.vorne&&k.hinten).map(k=>({...k,typ:"karte"}));S.zettel=(Array.isArray(o.zettel)?o.zettel:[]).filter(z=>z&&z.id&&z.md).map(z=>({...z,typ:"lernzettel"}));
   if(S.profil&&"geburtsjahr" in S.profil)delete S.profil.geburtsjahr;
-  KEYS.forEach(save);if(mode==="db"){for(const id of old)if(![...S.material,...S.karten].some(m=>m.id===id))await delMat(id);for(const m of [...S.material,...S.karten])await saveMat(m)}else lsSave();
+  KEYS.forEach(save);if(mode==="db"){for(const id of old)if(![...S.material,...S.karten,...S.zettel].some(m=>m.id===id))await delMat(id);for(const m of [...S.material,...S.karten,...S.zettel])await saveMat(m)}else lsSave();
   close();location.hash=S.profil.setupDone?"#morgen":"#setup";route();toast("Daten übernommen")}}
 
 async function allesLoeschen(){
@@ -2129,7 +2402,7 @@ async function allesLoeschen(){
   }catch(e){console.warn(e);toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
   try{await sb.auth.signOut({scope:"local"})}catch(e){}
  }
- Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
+ Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
  try{localStorage.removeItem(LS);localStorage.removeItem(LOKAL)}catch(e){}
  await load();location.hash="#start";route();toast(wasDb?"Konto und Daten gelöscht":"Alles gelöscht");
 }
@@ -2166,7 +2439,16 @@ function bindSetup(){
 }
 
 /* ---------- Ereignisse ---------- */
-document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note],[data-edit-aufgabe],[data-deck],[data-editkarte]");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-edit-stunde],[data-fachnoten],[data-edit-note],[data-edit-aufgabe],[data-deck],[data-editkarte],[data-zettel]");if(!t)return;const d=t.dataset;
+ if(d.zettel)return zettelView(d.zettel);
+ if(d.zedit){const z=S.zettel.find(x=>x.id===d.zedit);return z&&zettelEdit({...z})}
+ if(d.zdruck)return zettelDruck(d.zdruck);
+ if(d.znew)return zettelEdit({fachId:d.znew,pruefungId:d.zp||null});
+ if(d.promptK)return promptSheet(d.promptK,"karten");
+ if(d.promptZ)return promptSheet(d.promptZ,"zettel");
+ if(d.antwortK){const p=S.pruefungen.find(x=>x.id===d.antwortK);return p&&kImportSheet(p.fachId,p.id)}
+ if(d.antwortZ){const p=S.pruefungen.find(x=>x.id===d.antwortZ);return p&&zettelEdit({fachId:p.fachId,pruefungId:p.id})}
+ if(d.abfrageP){const p=S.pruefungen.find(x=>x.id===d.abfrageP);return p&&abfrage(p.fachId,p.id)}
  if("tfach" in d){T.fachId=d.tfach;tSave();return route()}
  if(d.tdauer){T.dauer=+d.tdauer;tSave();return route()}
  if("abfrage" in d)return abfrage(d.abfrage);

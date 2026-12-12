@@ -34,3 +34,9 @@ Ohne Supabase-Angaben läuft Takt im Modus „nur dieses Gerät“.
 - Kein Tracking, keine Cookies von Dritten, Schriften und Skripte kommen von der eigenen Domain.
 - Fotos werden im Browser neu gezeichnet, dabei fallen EXIF-Daten wie der Aufnahmeort weg.
 - „Konto löschen“ entfernt Dateien, Einträge und das Konto selbst.
+
+## Prüfung → Karteikarten oder Lernzettel
+
+Beim Anlegen einer Prüfung kann man Material anhängen (Fotos, PDFs, Text) oder vorhandenes Material des Fachs auswählen. Danach erzeugt Takt einen Prompt für Claude (Karteikarten im Format `Frage | Antwort` oder einen Lernzettel in Markdown). Takt selbst schickt nichts an Claude: der Prompt wird kopiert oder per `claude.ai/new?q=` geöffnet (nur bis 12.000 Zeichen). Material wird auf 30.000 Zeichen begrenzt (höchstens 12.000 pro Datei), Kürzungen werden angezeigt.
+
+Daten: keine Schemaänderung. Lernzettel sind Zeilen in `material` mit `data.typ = "lernzettel"` (Felder `titel`, `md`, `fachId`, `pruefungId`), Karten bekommen optional `pruefungId`, Prüfungen optional `matIds` (ausgewähltes Material) und `minuten` (Lernzeit pro Tag).

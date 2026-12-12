@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Takt – Schulplaner für Stundenplan, Prüfungen und Noten</title>
 <meta name="description" content="Takt ist ein kostenloser Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen mit Countdown, Noten mit Schnitt und Material von der Tafel an einem Ort. Mit Lernplan per Claude.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website"><meta property="og:title" content="Takt – Schule im Takt"><meta property="og:description" content="Stundenplan, Prüfungen, Noten und Material von der Tafel an einem Ort. Kostenlos, privat, für Schüler in Deutschland."><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Takt">
 <meta name="theme-color" content="#070a0e">
 <style>
 @font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-400.woff2) format("woff2")}
@@ -2517,6 +2517,8 @@ if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
 const fromMail=/access_token|error_description|type=recovery/.test(location.hash);
 load().then(()=>{if(fromMail){const err=/error_description=([^&]+)/.exec(location.hash);history.replaceState(null,"",location.pathname);if(err&&!recovery){location.hash="#konto";setTimeout(()=>toast("Der Link ist abgelaufen. Fordere einen neuen an."),300)}else if(!recovery)location.hash=mode==="db"?(S.profil.setupDone?"#morgen":"#setup"):"#konto";else route()}if(!fromMail)vielleichtIntro()});
 }
+/* Offline: Service Worker (sw.js), nur über https oder localhost */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{}));
 </script>
 </body>
 </html>

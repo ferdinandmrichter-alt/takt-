@@ -1235,7 +1235,7 @@ const tageText=t=>t===0?"heute":t===1?"morgen":t<0?"vorbei":"in "+t+" Tagen";
 /* ---------- Zustand ---------- */
 const S={profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]};
 const KEYS=["profil","faecher","stunden","pruefungen","noten","aufgaben"];
-let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false;
+let mode="local",sb=null,me=null,assets=null,authEmail="",recovery=false,offline=false;
 const CFG=window.TAKT_CONFIG||{};
 /* Registrierung nur, wenn freigeschaltet UND Impressum-Angaben vollständig sind */
 const BETR_OK=(()=>{const b=CFG.betreiber||{};return !!(String(b.name||"").trim()&&String(b.anschrift||"").trim()&&String(b.email||"").trim())})();
@@ -1258,17 +1258,24 @@ const queue={};
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Speicher auf diesem Gerät ist voll")}}
 function save(key){
  if(mode!=="db"){lsSave();return}
+ kopieMerken();
  const value=key==="profil"?S.profil:S[key],wer=me;
+ /* Ohne Netz sofort vormerken: Anfragen können sonst lange hängen (Sitzung wird erneuert) */
+ if(offline||!navigator.onLine){ausstehend(wer,o=>{o.e[key]=value});return Promise.resolve()}
  return queue[key]=(queue[key]||Promise.resolve()).then(async()=>{let r;try{r=await sb.from("eintraege").upsert({user_id:wer,key,value,updated_at:new Date().toISOString()})}catch(e){r={error:e,status:0}}
   if(!r.error)return ausstehend(wer,o=>{delete o.e[key]});
   console.warn(r.error);if(netzFehler(r))ausstehend(wer,o=>{o.e[key]=value});else toast("Speichern fehlgeschlagen. Bist du online?")});
 }
 async function saveMat(item){if(mode!=="db"){lsSave();return true}
+ kopieMerken();
+ if(offline||!navigator.onLine){ausstehend(me,o=>{o.m[item.id]={d:item}});return true}
  const wer=me;let r;try{r=await sb.from("material").upsert({user_id:wer,id:item.id,data:item})}catch(e){r={error:e,status:0}}
  if(!r.error){ausstehend(wer,o=>{delete o.m[item.id]});return true}
  console.warn(r.error);if(netzFehler(r)){ausstehend(wer,o=>{o.m[item.id]={d:item}});return true}
  toast("Material konnte nicht gespeichert werden");return false}
 async function delMat(id){if(mode!=="db"){lsSave();return}
+ kopieMerken();
+ if(offline||!navigator.onLine){ausstehend(me,o=>{o.m[id]={del:1}});return}
  const wer=me;let r;try{r=await sb.from("material").delete().eq("id",id)}catch(e){r={error:e,status:0}}
  if(!r.error)ausstehend(wer,o=>{delete o.m[id]});else if(netzFehler(r))ausstehend(wer,o=>{o.m[id]={del:1}})}
 /* Ausstehend: was ohne Netz nicht ankam, pro Konto auf diesem Gerät merken und später senden */
@@ -1280,7 +1287,7 @@ function ausstehend(wer,fn){if(!wer)return;const o=offenLesen(wer),vorher=Object
  try{n?localStorage.setItem(AUS+wer,JSON.stringify(o)):localStorage.removeItem(AUS+wer)}catch(e){toast("Speicher auf diesem Gerät ist voll")}
  if(n&&!vorher&&wer===me)toast("Nicht gespeichert. Wird gesendet, sobald du online bist.");
  if(wer===me){offenAnzeigen();if(n)nachsendenPlanen();else nachsenden.warte=0}}
-function offenAnzeigen(){const a=$("#acct");if(!a||mode!=="db")return;const n=offenZahl(me);a.classList.toggle("on",!n);a.lastChild.textContent=n?"Nicht gespeichert":"Angemeldet";
+function offenAnzeigen(){const a=$("#acct");if(!a||mode!=="db")return;const n=offenZahl(me);a.classList.toggle("on",!n);a.lastChild.textContent=n?"Nicht gespeichert":offline?"Offline":"Angemeldet";
  if(n)a.title="Nicht gespeichert, wird gesendet, sobald du online bist";else a.removeAttribute("title")}
 /* Nach dem Laden aus der Datenbank: lokale Änderungen gewinnen */
 function offenAnwenden(){const o=offenLesen(me);
@@ -1288,15 +1295,18 @@ function offenAnwenden(){const o=offenLesen(me);
  for(const id in o.m){for(const l of ["material","karten","zettel"])S[l]=S[l].filter(x=>x.id!==id);const d=o.m[id].d;
   if(d)(d.typ==="karte"?S.karten:d.typ==="lernzettel"?S.zettel:S.material).push(d)}
  S.material.sort((a,b)=>b.erstellt-a.erstellt)}
-async function nachsenden(){if(mode!=="db"||!me||nachsenden.laeuft)return;const wer=me,o=offenLesen(wer);if(!Object.keys(o.e).length&&!Object.keys(o.m).length)return;
+async function nachsenden(){if(mode!=="db"||!me||nachsenden.laeuft)return;
+ /* Offline gestartet: sobald wieder Netz da ist, neu laden (das sendet auch) */
+ if(offline){if(navigator.onLine)load();else nachsendenPlanen();return}
+const wer=me,o=offenLesen(wer);if(!Object.keys(o.e).length&&!Object.keys(o.m).length)return;
  nachsenden.laeuft=true;try{
   await Promise.all(Object.keys(o.e).filter(k=>KEYS.includes(k)).map(k=>save(k)));
   for(const id in o.m){if(me!==wer)break;const x=o.m[id];if(x.del)await delMat(id);else await saveMat([...S.material,...S.karten,...S.zettel].find(m=>m.id===id)||x.d)}
  }finally{nachsenden.laeuft=false}
  if(me===wer&&offenZahl(wer))nachsendenPlanen();else nachsenden.warte=0}
-function nachsendenPlanen(){if(nachsenden.t||mode!=="db")return;const w=nachsenden.warte=Math.min((nachsenden.warte||2500)*2,300000);
+function nachsendenPlanen(){if(nachsenden.t||mode!=="db"&&!offline)return;const w=nachsenden.warte=Math.min((nachsenden.warte||2500)*2,300000);
  nachsenden.t=setTimeout(()=>{nachsenden.t=0;nachsenden()},w)}
-window.addEventListener("online",()=>{nachsenden.warte=0;clearTimeout(nachsenden.t);nachsenden.t=0;nachsenden()});
+window.addEventListener("online",()=>{if(offline||mode==="fehler"){load();return}nachsenden.warte=0;clearTimeout(nachsenden.t);nachsenden.t=0;nachsenden()});
 window.addEventListener("beforeunload",e=>{if(mode==="db"&&me&&offenZahl(me)){e.preventDefault();e.returnValue=""}});
 const hasData=o=>o&&(o.profil?.setupDone||(o.faecher||[]).length);
 
@@ -1317,19 +1327,36 @@ async function hydrate(){
 const imgTag=(m,style)=>m.assetId?`<img data-path="${esc(m.assetId)}" alt="" style="background:var(--card);${style}">`:(matSrc(m)?`<img src="${esc(matSrc(m))}" alt="" style="${style}">`:"");
 
 async function loadAccount(){
- const tm=new Promise(r=>setTimeout(()=>r("timeout"),12000));
+ /* Ohne Netz gar nicht erst warten (supabase-js wiederholt Anfragen sonst mehrere Sekunden); mit gespeichertem Stand kürzer warten */
+ if(!navigator.onLine)throw new Error("offline");
+ const tm=new Promise(r=>setTimeout(()=>r("timeout"),kopieLesen(me)?6000:12000));
  const res=await Promise.race([Promise.all([sb.from("eintraege").select("key,value"),sb.from("material").select("data")]),tm]);
  if(res==="timeout"||res[0].error||res[1].error)throw new Error("load");
  Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
  res[0].data.forEach(r=>{if(KEYS.includes(r.key))S[r.key]=r.value||(r.key==="profil"?{}:[])});
  const rows=res[1].data.map(r=>r.data).filter(Boolean);S.karten=rows.filter(x=>x.typ==="karte");S.zettel=rows.filter(x=>x.typ==="lernzettel");S.material=rows.filter(x=>x.typ!=="karte"&&x.typ!=="lernzettel").sort((a,b)=>b.erstellt-a.erstellt);
 }
+/* Offline: letzten Stand des Kontos auf diesem Gerät behalten, damit Takt auch ohne Netz startet. Abmelden und Konto löschen entfernen ihn. */
+const KOPIE="takt-kopie:",LETZT="takt-letztes-konto";
+function kopieSpeichern(){if(mode!=="db"||!me)return;const o={};for(const k of [...KEYS,"karten","zettel","material"])o[k]=S[k];
+ try{localStorage.setItem(KOPIE+me,JSON.stringify(o))}catch(e){try{o.material=S.material.map(m=>{const x={...m};delete x.inhalt;return x});localStorage.setItem(KOPIE+me,JSON.stringify(o))}catch(e2){}}
+ try{localStorage.setItem(LETZT,JSON.stringify({id:me,email:authEmail}))}catch(e){}}
+function kopieMerken(){clearTimeout(kopieMerken.t);kopieMerken.t=setTimeout(kopieSpeichern,400)}
+function kopieLesen(id){try{const o=JSON.parse(localStorage.getItem(KOPIE+id)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
+function letztesKonto(){try{const l=JSON.parse(localStorage.getItem(LETZT)||"null");return l&&typeof l.id==="string"?l:null}catch(e){return null}}
+function kopieWeg(id){clearTimeout(kopieMerken.t);try{localStorage.removeItem(KOPIE+id);const l=letztesKonto();if(!l||l.id===id)localStorage.removeItem(LETZT)}catch(e){}}
 async function load(){
  let local=null;
  try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
- mode="local";me=null;assets=null;BETR=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
+ mode="local";me=null;assets=null;BETR=null;offline=false;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
  if(sb){
-  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  let ses=null,sesFehler=false;
+  /* Eine abgelaufene Sitzung will supabase-js erneuern und wartet ohne Netz lange: mit gespeichertem Stand nicht ewig warten */
+  const warte=letztesKonto()?(navigator.onLine?8000:1500):0;
+  try{const gs=sb.auth.getSession(),r=warte?await Promise.race([gs,new Promise(res=>setTimeout(()=>res(null),warte))]):await gs;
+   if(!r)sesFehler=true;else{ses=r.data.session;if(r.error)sesFehler=true}}catch(e){sesFehler=true}
+  /* Ohne Netz kann die Sitzung nicht erneuert werden: dann mit dem zuletzt angemeldeten Konto und seinem gespeicherten Stand weiter */
+  if(!ses&&(sesFehler||!navigator.onLine)){const l=letztesKonto();if(l&&kopieLesen(l.id))ses={user:{id:l.id,email:l.email||""}}}
   if(ses){
    me=ses.user.id;authEmail=ses.user.email||"";
    try{
@@ -1342,7 +1369,13 @@ async function load(){
      setTimeout(()=>toast("Deine Daten von diesem Gerät liegen jetzt in deinem Konto"),400);
     }
     try{localStorage.removeItem(LOKAL)}catch(e){}
-   }catch(e){mode="fehler"}
+    kopieSpeichern();
+   }catch(e){const k=kopieLesen(me);
+    if(k){Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
+     for(const x of [...KEYS,"karten","zettel","material"])if(k[x]!=null)S[x]=k[x];
+     mode="db";offline=true;assets=makeAssets();offenAnwenden();
+     nachsendenPlanen();setTimeout(()=>toast("Offline. Du siehst deinen letzten Stand, Änderungen gehen raus, sobald du online bist."),400)}
+    else mode="fehler"}
   }
  }
  if(mode==="local"&&local)Object.assign(S,local);
@@ -1352,8 +1385,8 @@ async function load(){
  /* Akzentfarben ohne Pink/Lila: alte Wahl (Dämmerung, Rosé, Flieder) auf den neuen Standard umstellen */
  if(S.profil.akzent&&!AKZENTE[S.profil.akzent]){delete S.profil.akzent;if(mode!=="fehler")save("profil")}
  if(S.profil.akzent||mode==="db")akzentSetzen(S.profil.akzent);
- const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";a.removeAttribute("title");
- offenAnzeigen();route();if(mode==="db"){nachsenden.warte=0;nachsenden()}
+ const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?(offline?"Offline":"Angemeldet"):mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";a.removeAttribute("title");
+ offenAnzeigen();route();if(mode==="db"&&!offline){nachsenden.warte=0;nachsenden()}
 }
 
 /* ---------- Konto: Anmelden, Registrieren, Passwort ---------- */
@@ -1407,7 +1440,7 @@ async function abmelden(b){b=b&&b.currentTarget||b;
  /* Noch nicht gesendet: erst versuchen, sonst nachfragen. Die Änderungen bleiben auf diesem Gerät und gehen bei der nächsten Anmeldung raus. */
  if(mode==="db"&&offenZahl(me)&&!(b&&b.dataset&&b.dataset.sure)){await nachsenden();
   if(offenZahl(me)){if(b&&b.dataset){b.dataset.sure="1";b.textContent="Nicht alles gesendet. Trotzdem abmelden?"}toast("Nicht alles gespeichert. Es wird gesendet, wenn du dich wieder anmeldest.");return}}
- kontoTab="login";try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
+ kontoTab="login";if(me)kopieWeg(me);try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
 
 /* ---------- Einladungen (nur Betreiber) ---------- */
 const einlStatus=e=>e.benutzt_am?"benutzt":e.widerrufen_am?"widerrufen":new Date(e.gueltig_bis)<=new Date()?"abgelaufen":"offen";
@@ -1993,7 +2026,7 @@ datenschutz(){
  return `<span class="kicker">Datenschutz</span><h1>Was mit deinen Daten passiert.</h1><p class="lead">Kurz und ehrlich, damit du entscheiden kannst. Stand: ${esc(CFG.stand||"Dezember 2026")}.</p>
  <section class="sec"><h2>Wer verantwortlich ist</h2><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
  <section class="sec"><h2>Was Takt speichert</h2><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p>${EINL&&!OFFEN?`<p>Registrieren geht nur mit einem Einladungscode. Takt speichert dazu, wann welcher Code von welcher E-Mail-Adresse benutzt wurde, damit jeder Code nur einmal gilt. Das sieht nur die Person, die den Code erzeugt hat. Löschst du dein Konto, wird auch dieser Vermerk gelöscht. Der Code ersetzt die Bestätigungs-Mail. Wenn du dein Passwort zurücksetzt, bekommst du eine E-Mail mit einem Link, die Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck verschickt.</p>`:`<p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p>`}</section>
- <section class="sec"><h2>Wo es liegt</h2><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
+ <section class="sec"><h2>Wo es liegt</h2><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts. Mit Konto behält Takt eine Kopie deines letzten Stands im Browser des Geräts, damit es auch ohne Internet startet. Beim Abmelden und beim Löschen des Kontos wird sie entfernt.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
  <section class="sec"><h2>Cookies</h2><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
  <section class="sec"><h2>Schulliste</h2><p>Die Schulsuche nutzt eine Liste aller Schulen aus den Schulverzeichnissen der 16 Länder, zusammengeführt von <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Open Knowledge Foundation Deutschland), Stand ${SCHUL_STAND}. Die Liste liegt bei Takt selbst und wird erst geladen, wenn du suchst. Deine Suche verlässt Takt nicht.</p></section>
  <section class="sec"><h2>Claude</h2><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
@@ -2511,7 +2544,7 @@ async function allesLoeschen(){
    if(a.error||b.error)throw a.error||b.error;
    const{error}=await sb.rpc("delete_my_account");if(error)throw error;
   }catch(e){console.warn(e);nachsenden.laeuft=false;toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
-  try{localStorage.removeItem(AUS+me)}catch(e){}nachsenden.laeuft=false;
+  try{localStorage.removeItem(AUS+me)}catch(e){}kopieWeg(me);nachsenden.laeuft=false;
   try{await sb.auth.signOut({scope:"local"})}catch(e){}
  }
  Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});

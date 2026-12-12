@@ -14,7 +14,7 @@ Prüfskript `waechter/pruefen.cjs` im Repo (ferdinandmrichter-alt/takt-):
 
 ## Wie oft
 - Alle 3 Stunden: GitHub Action "Wächter". Bei Problemen öffnet sie das Issue "Wächter: Seite gestört" (GitHub schickt Ferdinand eine Mail), ist alles wieder gut, schließt sie es.
-- Täglich um 5:47 Uhr (deutsche Zeit): Claude-Wächter (geplante Aufgabe "Takt-Wächter"). Er prüft selbst, liest das Issue und kümmert sich um Reparaturen.
+- Täglich kurz vor 6 Uhr (deutsche Zeit): Claude-Wächter (geplante Aufgabe "Takt-Wächter"). Jeder Lauf startet einen eigenen Thread im Projekt "Webside". Er prüft selbst, liest das Issue und kümmert sich um Reparaturen.
 
 ## Regeln
 1. Pro Problem ein eigener Helfer. Der Helfer untersucht die Ursache und öffnet einen kleinen, gezielten Pull Request, Titel beginnt mit "Wächter:", Titel und Beschreibung auf Deutsch.

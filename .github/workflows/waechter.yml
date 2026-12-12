@@ -1,0 +1,42 @@
+# Takt-Wächter: prüft die Live-Seite alle 3 Stunden.
+# Bei einem Problem öffnet er ein Issue "Wächter: Seite gestört" (GitHub schickt dir dazu eine Mail).
+# Ist alles wieder gut, schließt er das Issue selbst. Die Reparatur übernimmt der tägliche Wächter-Lauf.
+name: Wächter
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright installieren
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Seite prüfen
+        id: check
+        run: |
+          set +e
+          node waechter/pruefen.cjs > ergebnis.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat ergebnis.json
+      - name: Issue öffnen, aktualisieren oder schließen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITEL="Wächter: Seite gestört"
+          NR=$(gh issue list --state open --search "\"$TITEL\" in:title" --json number --jq '.[0].number')
+          if [ "${{ steps.check.outputs.code }}" != "0" ]; then
+            BODY=$(printf 'Der Wächter hat Probleme auf der Live-Seite gefunden:\n\n```json\n%s\n```\n\nDer tägliche Wächter-Lauf kümmert sich darum.' "$(cat ergebnis.json)")
+            if [ -z "$NR" ]; then gh issue create --title "$TITEL" --body "$BODY" --label waechter || gh issue create --title "$TITEL" --body "$BODY"
+            else gh issue comment "$NR" --body "$BODY"; fi
+          elif [ -n "$NR" ]; then
+            gh issue close "$NR" --comment "Alles wieder in Ordnung."
+          fi

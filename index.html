@@ -510,13 +510,20 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 .acct.on i{background:var(--minze);box-shadow:0 0 10px var(--minze)}
 ::selection{background:rgba(var(--koralle-rgb),.35)}
 .aura{opacity:.32}.band .aura{opacity:.5}
+/* Akzentfarbe-Auswahl */
+.akz{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.akzw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 10px;border-radius:18px;min-height:0;font-size:14px;font-weight:500}
+.akzw i{display:block;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -6px rgba(0,0,0,.8);transition:transform .2s}
+.akzw.on{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.08)}
+.akzw.on i{transform:scale(1.08);outline:2px solid var(--kreide);outline-offset:3px}
+.akzw:active i{transform:scale(.94)}
 </style>
 <script src="config.js?v=5"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 </head>
 <body>
 <header class="top">
- <a class="brand" href="#start" aria-label="Takt, zur Startseite"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset=".55" stop-color="#ff6f91"/><stop offset="1" stop-color="#a07bff"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lgw)"/><rect x="5" y="17" width="20" height="7" rx="2" fill="#fff"/><path d="M8 17v-3M11.5 17v-5M15 17v-3M18.5 17v-5M22 17v-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Takt</a>
+ <a class="brand" href="#start" aria-label="Takt, zur Startseite"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--bernstein)"/><stop offset=".55" style="stop-color:var(--koralle)"/><stop offset="1" style="stop-color:var(--flieder)"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lgw)"/><rect x="5" y="17" width="20" height="7" rx="2" fill="#fff"/><path d="M8 17v-3M11.5 17v-5M15 17v-3M18.5 17v-5M22 17v-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Takt</a>
  <span class="acct" id="acct" hidden><i></i><span></span></span>
  <button class="ghost" id="btnSettings">Einstellungen</button>
 </header>
@@ -539,6 +546,25 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 
 <script>
 {
+/* ---------- Akzentfarbe (Einstellungen): färbt Hauptknöpfe, Heute-Marke, Fortschritt und Glühen um. Fächerfarben bleiben. ---------- */
+const AKZENTE={
+ abendglut:{name:"Abendglut",a:"#ffb27a",b:"#ff6f91",c:"#a07bff",glow:"255,122,72",link:"#ffc09a",on:"#1a0a0c"},
+ koralle:{name:"Koralle",a:"#ffa48a",b:"#ff6b6b",c:"#ff5fa8",glow:"255,107,107",link:"#ffb4a3",on:"#1a0808"},
+ flieder:{name:"Flieder",a:"#d2b8ff",b:"#a68aff",c:"#7f8cff",glow:"150,120,255",link:"#cdb8ff",on:"#0f0a1f"},
+ mint:{name:"Mint",a:"#b6f7d2",b:"#5fdda0",c:"#3fc1c9",glow:"70,210,160",link:"#9ff0c6",on:"#04140d"},
+ himmel:{name:"Himmelblau",a:"#a8e0ff",b:"#62b3ff",c:"#8a8cff",glow:"90,170,255",link:"#a8d8ff",on:"#06101c"},
+ kreide:{name:"Kreide",a:"#ffffff",b:"#e8e2da",c:"#b8b0c8",glow:"235,228,220",link:"#f1ebe4",on:"#0b0a0f"}};
+const AKZ_LS="takt-akzent";
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",");
+function akzentSetzen(key){
+ const k=AKZENTE[key]?key:"abendglut",p=AKZENTE[k],st=document.documentElement.style;
+ if(k==="abendglut")["--bernstein","--koralle","--flieder","--pfirsich","--bernstein-rgb","--koralle-rgb","--flieder-rgb","--glut-rgb","--onglut"].forEach(v=>st.removeProperty(v));
+ else Object.entries({"--bernstein":p.a,"--koralle":p.b,"--flieder":p.c,"--pfirsich":p.link,"--bernstein-rgb":rgb(p.a),"--koralle-rgb":rgb(p.b),"--flieder-rgb":rgb(p.c),"--glut-rgb":p.glow,"--onglut":p.on}).forEach(([n,v])=>st.setProperty(n,v));
+ document.documentElement.dataset.akzent=k;
+ try{k==="abendglut"?localStorage.removeItem(AKZ_LS):localStorage.setItem(AKZ_LS,k)}catch(e){}
+ return k;
+}
+try{akzentSetzen(localStorage.getItem(AKZ_LS))}catch(e){}
 /* ---------- Testliste Schulen (echte Schuldaten kommen später) ---------- */
 const SCHULEN=[
 ["Goethe-Gymnasium","Frankfurt am Main","Hessen"],["Schiller-Gymnasium","Berlin","Berlin"],["Humboldt-Gymnasium","Köln","Nordrhein-Westfalen"],
@@ -649,6 +675,7 @@ async function load(){
  if(!Array.isArray(S.karten))S.karten=[];if(!Array.isArray(S.aufgaben))S.aufgaben=[];
  /* Datensparsamkeit: altes Geburtsjahr nicht weiter speichern */
  if("geburtsjahr" in S.profil){const y=+S.profil.geburtsjahr;delete S.profil.geburtsjahr;S.profil.ab16=y?new Date().getFullYear()-y>=16:S.profil.ab16;if(mode!=="fehler")save("profil")}
+ if(S.profil.akzent||mode==="db")akzentSetzen(S.profil.akzent);
  const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";
  route();
 }
@@ -1008,7 +1035,7 @@ start(){
  ["Fokus-Timer und Lern-Serie","Lernblöcke mit 15, 25 oder 45 Minuten. Takt zählt deine Lernzeit pro Fach und wie viele Tage du dranbleibst."],
  ["Karteikarten, die sich merken","Was du weißt, kommt seltener wieder, was du nicht weißt, öfter. Claude macht dir Karten aus deinem Material."],
  ["Hausaufgaben und Kalender","Aufgaben abhaken, und Prüfungen mit Erinnerung in den Handy-Kalender übernehmen."]];
- return `<section class="band">${aura(["#ffb27a","#ff6f91","#a07bff"])}<div class="in"><div><span class="kicker">Der Schulplaner, der mitmisst</span><h1>${wsplit("Schule im Takt.")}</h1>
+ return `<section class="band">${aura(["var(--bernstein)","var(--koralle)","var(--flieder)"])}<div class="in"><div><span class="kicker">Der Schulplaner, der mitmisst</span><h1>${wsplit("Schule im Takt.")}</h1>
  <p class="lead">Stundenplan, Prüfungen, Noten und alles von der Tafel an einem Ort. Und jeden Tag weißt du genau, <span class="mk-hi">was morgen dran ist</span>.</p>
  <div class="actions"><button class="pri go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button><button class="go" data-scroll="wie" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">So funktioniert's</button></div></div>
  <div class="demo" aria-label="Beispiel"><h3>Die nächsten 14 Tage</h3><p class="sub" style="margin:0 0 6px">Beispiel</p>${ruler(DEMO_P,{fixed:true})}<h3 style="margin-bottom:12px">Morgen, Dienstag</h3>${timeline(DEMO_S,{fixed:true,k:.7})}</div></div></section>
@@ -1132,6 +1159,7 @@ einstellungen(){
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
  <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
  <div class="box"><h3>Begrüßung beim Öffnen</h3><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
+ <div class="box"><h3>Akzentfarbe</h3><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent||"abendglut")===k?" on":""}" role="radio" aria-checked="${(p.akzent||"abendglut")===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
  <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
  <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
  <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
@@ -1420,6 +1448,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.ck){const a=S.aufgaben.find(x=>x.id===d.ck);if(a){a.erledigt=!a.erledigt;save("aufgaben");const sc=window.scrollY;route();window.scrollTo(0,sc);if(a.erledigt)toast("Erledigt")}return}
  if(d.editAufgabe){const a=S.aufgaben.find(x=>x.id===d.editAufgabe);return a&&aufgabeSheet({...a})}
  if("close" in d)return close();
+ if(d.akzent){const k=akzentSetzen(d.akzent);S.profil.akzent=k==="abendglut"?undefined:k;if(!S.profil.akzent)delete S.profil.akzent;save("profil");document.querySelectorAll("[data-akzent]").forEach(x=>{const on=x.dataset.akzent===k;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});return}
+ if("akzprobe" in d)return;
  if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}
  if("introjetzt" in d)return zeigeIntro();
  if("los" in d){if(mode!=="db"&&!lokalOk()&&CFG.nurEinladung===false)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Takt – Schulplaner für Stundenplan, Prüfungen und Noten</title>
 <meta name="description" content="Takt ist ein kostenloser Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen mit Countdown, Noten mit Schnitt und Material von der Tafel an einem Ort. Mit Lernplan per Claude.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'none'; object-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website"><meta property="og:title" content="Takt – Schule im Takt"><meta property="og:description" content="Stundenplan, Prüfungen, Noten und Material von der Tafel an einem Ort. Kostenlos, privat, für Schüler in Deutschland."><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
@@ -1552,6 +1552,7 @@ function feiern(c){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
 
 /* ---------- Karteikarten (Wiederholung nach Leitner: Fach 1 bis 5) ---------- */
 const ABSTAND=[0,1,2,4,8,16];
+const kBox=k=>Math.max(1,Math.min(5,Math.round(+k.box)||1));
 const faellig=k=>!k.faellig||k.faellig<=ymd(new Date());
 async function karteSave(k){const i=S.karten.findIndex(x=>x.id===k.id);i>=0?S.karten[i]=k:S.karten.push(k);return saveMat(k)}
 async function karteDel(id){S.karten=S.karten.filter(x=>x.id!==id);return delMat(id)}
@@ -1568,7 +1569,7 @@ function parseKarten(t){return String(t).split(/\r?\n/).map(l=>l.replace(/^\s*(?
 function deckSheet(fid){const f=fach(fid),ks=S.karten.filter(k=>k.fachId===fid).sort((a,b)=>a.box-b.box||b.erstellt-a.erstellt);
  sheet("Karteikarten "+f.name,`<p class="sub" style="margin-top:0">${ks.length} Karte${ks.length===1?"":"n"} · ${ks.filter(faellig).length} heute fällig. Karten, die du weißt, kommen seltener wieder.</p>
  <div class="actions" style="margin-top:12px"><button class="pri" data-neuekarte="${esc(fid)}">Karte schreiben</button><button class="hib" data-kclaude="${esc(fid)}">Mit Claude erstellen</button><button data-kimport="${esc(fid)}">Karten einfügen</button></div>
- <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${k.box}">${"●".repeat(k.box)}${"○".repeat(5-k.box)}</span><div class="grow"><b>${esc(k.vorne)}</b><div class="sub">${esc(k.hinten.slice(0,80))}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
+ <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${kBox(k)}">${"●".repeat(kBox(k))}${"○".repeat(5-kBox(k))}</span><div class="grow"><b>${esc(k.vorne)}</b><div class="sub">${esc(k.hinten.slice(0,80))}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
 function karteSheet(k,fid){k=k||{fachId:fid};
  sheet(k.id?"Karte bearbeiten":"Neue Karte",`<label class="f" for="kv">Vorderseite (Frage)</label><textarea id="kv" style="min-height:80px" maxlength="400">${esc(k.vorne||"")}</textarea>
  <label class="f" for="kh">Rückseite (Antwort)</label><textarea id="kh" style="min-height:80px" maxlength="800">${esc(k.hinten||"")}</textarea>
@@ -1926,7 +1927,7 @@ noten(){
  const g=gesamt(),lo=punkte()?0:1,hi=punkte()?15:6;
  const bar=a=>{if(a==null)return"";const q=punkte()?a/15:(6-a)/5;return`<div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.max(4,Math.min(100,q*100)).toFixed(0)}%;background:${risiko(a)?"var(--red)":"var(--glut)"};border-radius:3px"></div></div>`};
  return `<span class="kicker">Gesamtschnitt</span><h1 style="font-size:clamp(56px,14vw,88px)"${g!=null?` data-count="${fmtN(g).replace(",",".")}"`:""}>${fmtN(g)}</h1><p class="lead">${punkte()?"Punkte, ":""}gewichtet nach Fach und Art der Note. Skala ${lo} bis ${hi}.</p>
- <section class="sec"><h2>Fächer</h2>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(fmtNote).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
+ <section class="sec"><h2>Fächer</h2>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(x=>esc(fmtNote(x))).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
  <div class="actions" style="margin-top:0"><button class="pri" id="neueNote" style="flex:1">Note eintragen</button><a class="btn" href="#faecher">Fächer</a></div>`;
 },
 faecher(){
@@ -1980,7 +1981,7 @@ konto(){
  const up=kontoTab==="signup";
  return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?(mitCode?"Mit deinem Einladungscode. Sonst nur E-Mail und Passwort.":"Kostenlos. Nur E-Mail und Passwort, sonst nichts."):"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
  ${privat?`<p class="note" style="max-width:520px">Takt ist privat. Ein Konto bekommst du nur mit Einladung.</p>`:mitCode&&!up?`<p class="note" style="max-width:520px">Takt ist privat. Neu hier? Mit einem Einladungscode kannst du dich unter „Registrieren“ anmelden.</p>`:""}<div class="days" role="tablist" style="max-width:420px"${privat?" hidden":""}><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
- <form onsubmit="return false" style="max-width:520px">
+ <form style="max-width:520px">
  ${up&&mitCode?`<label class="f" for="kCode">Einladungscode</label><input id="kCode" class="ecode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345" value="${esc(einlCode.length>4?codeZeigen(einlCode):einlCode)}">`:""}
  <label class="f" for="kMail">E-Mail</label><input id="kMail" type="email" autocomplete="email" inputmode="email" placeholder="du@beispiel.de">
  <label class="f" for="kPw">Passwort</label><input id="kPw" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" placeholder="mindestens 8 Zeichen">
@@ -2166,7 +2167,7 @@ function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
  const zeigAlt=()=>{const fid=$("#pf").value,l=S.material.filter(m=>m.fachId===fid||draft.sel.has(m.id));const box=$("#pmAltBox");
   if(!l.length){box.innerHTML="";zaehl();return}
   box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin:18px 0 4px"><b style="font-size:15px">Schon in Takt</b><span class="sub">${esc(fach(fid).name)}</span><button class="ghost" id="pmAlle" style="margin-left:auto;min-height:0;padding:0">${l.every(m=>draft.sel.has(m.id))?"Keins":"Alle"} auswählen</button></div>
-  <div class="mlist">${l.map(m=>{const dt=new Date(m.erstellt);return`<label class="mwahl"><input type="checkbox" data-mid="${esc(m.id)}"${draft.sel.has(m.id)?" checked":""}>${matIcon(m)}<span class="grow"><b>${esc(matTitel(m))}</b><span class="sub">${matArt(m)} · ${dt.getDate()}.${dt.getMonth()+1}.${m.typ==="pdf"?(m.inhalt?" · "+m.inhalt.length.toLocaleString("de-DE")+" Zeichen Text":" · ohne Text"):""}</span></span></label>`}).join("")}</div>`;
+  <div class="mlist">${l.map(m=>{const dt=new Date(m.erstellt);return`<label class="mwahl"><input type="checkbox" data-mid="${esc(m.id)}"${draft.sel.has(m.id)?" checked":""}>${matIcon(m)}<span class="grow"><b>${esc(matTitel(m))}</b><span class="sub">${matArt(m)} · ${dt.getDate()}.${dt.getMonth()+1}.${m.typ==="pdf"?(m.inhalt?" · "+String(m.inhalt).length.toLocaleString("de-DE")+" Zeichen Text":" · ohne Text"):""}</span></span></label>`}).join("")}</div>`;
   hydrate();box.querySelectorAll("[data-mid]").forEach(c=>c.onchange=()=>{c.checked?draft.sel.add(c.dataset.mid):draft.sel.delete(c.dataset.mid);zaehl();const a=$("#pmAlle");if(a)a.textContent=(l.every(m=>draft.sel.has(m.id))?"Keins":"Alle")+" auswählen"});
   $("#pmAlle").onclick=()=>{const alle=l.every(m=>draft.sel.has(m.id));l.forEach(m=>alle?draft.sel.delete(m.id):draft.sel.add(m.id));zeigAlt()};zaehl()};
  const zeigNeu=()=>{if(pDraft!==draft||!$("#pmNeu"))return;$("#pmNeu").innerHTML=draft.files.map(x=>`<div class="drow">${x.vorschau?`<img src="${esc(x.vorschau)}" alt="">`:`<span class="mtyp">${x.typ==="foto"?"FOTO":"PDF"}</span>`}<div class="grow"><b>${esc(x.name||"Foto")}</b><div class="sub${x.fehler?" risk":""}">${x.busy?(x.typ==="pdf"?"Text wird gelesen …":"Wird vorbereitet …"):x.fehler?esc(x.fehler):x.typ==="pdf"?(x.inhalt?x.seiten+" Seite"+(x.seiten>1?"n":"")+" · "+x.inhalt.length.toLocaleString("de-DE")+" Zeichen Text":"kein Text gefunden (Handschrift?), in Claude anhängen"):"Foto, in Claude anhängen"}</div></div><button data-weg="${esc(x.key)}" aria-label="Entfernen">✕</button></div>`).join("");zaehl()};
@@ -2221,7 +2222,7 @@ async function matAusEntwurf(x,fachId,pid){
 function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return;const f=fach(p.fachId),t=daysUntil(p.datum);
  const mat=pMat(p),fotos=mat.filter(m=>m.typ==="foto"||(m.typ==="pdf"&&!m.inhalt));
  const zs=S.zettel.filter(z=>z.pruefungId===p.id).sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt)),ks=S.karten.filter(k=>k.pruefungId===p.id),kd=ks.filter(faellig).length;
- sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${p.minuten?" · "+p.minuten+" Min. pro Tag":""}</p>
+ sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${+p.minuten?" · "+(+p.minuten)+" Min. pro Tag":""}</p>
  <section class="sec"><h3>Themen</h3><p style="white-space:pre-wrap">${esc(p.themen||"Noch keine Themen eingetragen.")}</p></section>
  <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join("")+(mat.length>8?`<p class="sub">und ${mat.length-8} weitere</p>`:""):`<p class="empty">Noch nichts angehängt. Tipp auf „Bearbeiten“, um Fotos, PDFs oder Text anzuhängen.</p>`}</section>
  <section class="sec"><h3>Lernzettel und Karteikarten</h3>
@@ -2374,7 +2375,7 @@ function matDetail(id){const m=S.material.find(x=>x.id===id);if(!m)return;const 
  sheet(fach(m.fachId).name,`<p class="sub">${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()} um ${pad(d.getHours())}:${pad(d.getMinutes())}</p>
  ${m.typ==="foto"?imgTag(m,"width:100%;min-height:120px;border-radius:16px;margin:8px 0"):""}
  ${m.typ==="pdf"?`<p>${m.assetId?`<a data-path="${esc(m.assetId)}" href="#" target="_blank" rel="noopener">${esc(m.name||"PDF öffnen")}</a>`:esc(m.name||"PDF")}</p>`:""}
- ${m.inhalt?`<details class="box"><summary style="cursor:pointer;font-weight:600">Text aus der PDF (${m.inhalt.length.toLocaleString("de-DE")} Zeichen, geht in den Claude-Text)</summary><p style="white-space:pre-wrap;font-size:14px;margin-top:10px">${esc(m.inhalt)}</p></details>`:m.typ==="pdf"?`<p class="sub">Kein lesbarer Text in dieser PDF, zum Beispiel weil sie handschriftlich ist. Häng sie bei Claude direkt an.</p>`:""}
+ ${m.inhalt?`<details class="box"><summary style="cursor:pointer;font-weight:600">Text aus der PDF (${String(m.inhalt).length.toLocaleString("de-DE")} Zeichen, geht in den Claude-Text)</summary><p style="white-space:pre-wrap;font-size:14px;margin-top:10px">${esc(m.inhalt)}</p></details>`:m.typ==="pdf"?`<p class="sub">Kein lesbarer Text in dieser PDF, zum Beispiel weil sie handschriftlich ist. Häng sie bei Claude direkt an.</p>`:""}
  ${m.text?`<div class="box"><p style="margin:0;white-space:pre-wrap">${esc(m.text)}</p></div>`:""}
  <div class="actions"><button class="danger" id="mDel">Löschen</button></div>`);
  $("#mDel").onclick=()=>askDelete("Dieses Material löschen?",()=>{S.material=S.material.filter(x=>x.id!==m.id);delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{});close();route()});
@@ -2397,17 +2398,68 @@ async function planHier(id){const p=S.pruefungen.find(x=>x.id===id);if(!p||!samp
   if(ctrl!==my)return;const o=$("#pOut");if(o)o.innerHTML=md(r.text);const a=$("#sheet .actions");if(a)a.innerHTML=`<button class="hib" data-claude="${esc(p.id)}">In Claude weitermachen</button>`;ctrl=null}
  catch(e){if(ctrl!==my)return;ctrl=null;const o=$("#pOut");if(o)o.innerHTML=`<p class="note warn">${e&&e.code==="rate_limited"?"Gerade zu viele Anfragen. Versuch es gleich nochmal.":e&&e.name==="AbortError"?"Abgebrochen.":"Das hat nicht geklappt. Nutze „Mit Claude lernen“."}</p>`;const a=$("#sheet .actions");if(a)a.innerHTML=`<button class="hib" data-claude="${esc(p.id)}">Mit Claude lernen</button>`}}
 
+/* Formulare nie absenden (kein Inline-Handler, CSP script-src-attr 'none') */
+document.addEventListener("submit",e=>e.preventDefault());
+
 /* ---------- Export / Import ---------- */
 function exportSheet(){const data=JSON.stringify({app:"takt",v:1,...S,material:S.material.map(m=>({...m,data:undefined}))},null,1);
  sheet("Daten kopieren",`<p class="sub" style="margin-top:0">Alle Einträge als Text. Fotos und PDFs sind nicht dabei.</p><textarea id="ex" readonly style="min-height:220px;font-size:13px">${esc(data)}</textarea><div class="actions"><button class="pri" id="exCopy">Kopieren</button></div>`);
  $("#exCopy").onclick=()=>copy($("#ex").value,$("#ex"))}
+/* Import prüfen: eine fremde Sicherung ist nicht vertrauenswürdig. Nur bekannte Felder mit passendem Typ übernehmen,
+   IDs auf sicheres Muster beschränken (sonst neu vergeben), Längen begrenzen. Gibt null zurück, wenn die Struktur nicht passt. */
+const IMPORT_MAX=20e6;
+function importPruefen(o){
+ const isO=v=>!!v&&typeof v==="object"&&!Array.isArray(v),arr=(v,n)=>Array.isArray(v)?v.filter(isO).slice(0,n):[];
+ if(!isO(o)||o.app!=="takt"||!isO(o.profil))return null;
+ if(["faecher","stunden","pruefungen","noten","aufgaben","material","karten","zettel"].some(k=>o[k]!=null&&!Array.isArray(o[k])))return null;
+ const ID=/^[A-Za-z0-9_-]{1,64}$/,DAT=/^\d{4}-\d{2}-\d{2}$/,UHR=/^\d{1,2}:\d{2}$/;
+ const str=(v,n)=>typeof v==="string"?v.slice(0,n):typeof v==="number"&&isFinite(v)?String(v).slice(0,n):"";
+ const num=(v,lo,hi,d)=>{const x=typeof v==="number"||typeof v==="string"&&v.trim()!==""?+v:NaN;return isFinite(x)&&x>=lo&&x<=hi?x:d};
+ const dat=v=>typeof v==="string"&&DAT.test(v)?v:"";
+ const zeit=v=>typeof v==="number"&&isFinite(v)&&v>0?v:Date.now();
+ const vergeben=new Set(),neueId=(v,map)=>{let id=typeof v==="string"&&ID.test(v)&&!vergeben.has(v)?v:uid();while(vergeben.has(id))id=uid();vergeben.add(id);if(map&&typeof v==="string")map.set(v,id);return id};
+ const ref=(v,map)=>typeof v==="string"?(map.has(v)?map.get(v):ID.test(v)?v:""):"";
+ const fM=new Map(),pM=new Map(),mM=new Map();
+ /* zuerst alle IDs vergeben, damit Verweise (fachId, pruefungId, matIds) neu zugeordnet werden können */
+ const faecherIn=arr(o.faecher,200),pruefIn=arr(o.pruefungen,2000),matIn=arr(o.material,5000).filter(m=>m.id&&(m.typ==="text"||m.assetId||m.inhalt)),
+  kartenIn=arr(o.karten,20000).filter(k=>k.id&&k.vorne&&k.hinten),zettelIn=arr(o.zettel,2000).filter(z=>z.id&&z.md);
+ const fIds=faecherIn.map(f=>neueId(f.id,fM)),pIds=pruefIn.map(p=>neueId(p.id,pM)),mIds=matIn.map(m=>neueId(m.id,mM)),kIds=kartenIn.map(k=>neueId(k.id)),zIds=zettelIn.map(z=>neueId(z.id));
+ const pr=o.profil,sc=isO(pr.schule)?pr.schule:null,profil={};
+ ["setupDone","introAus","abAktiv","elternOk"].forEach(k=>{if(typeof pr[k]==="boolean")profil[k]=pr[k]});
+ if(typeof pr.ab16==="boolean"||pr.ab16===null)profil.ab16=pr.ab16;
+ if(pr.klasse!=null){const k=num(pr.klasse,1,13,null);if(k!=null)profil.klasse=Math.round(k)}
+ if(typeof pr.land==="string")profil.land=str(pr.land,60);
+ if(pr.notensystem==="punkte_0_15"||pr.notensystem==="noten_1_6")profil.notensystem=pr.notensystem;
+ if(typeof pr.akzent==="string"&&/^[a-z]{1,30}$/.test(pr.akzent))profil.akzent=pr.akzent;
+ if(pr.abParitaet===0||pr.abParitaet===1)profil.abParitaet=pr.abParitaet;
+ if(sc){profil.schule={name:str(sc.name,300),ort:str(sc.ort,120),land:str(sc.land,60)};if(sc.plz!=null)profil.schule.plz=str(sc.plz,10);if(sc.schulform!=null)profil.schule.schulform=str(sc.schulform,60);if(sc.eigene===true)profil.schule.eigene=true}
+ if(Array.isArray(pr.lern))profil.lern=pr.lern.filter(isO).slice(-600).map(e=>({d:dat(e.d),m:Math.round(num(e.m,0,1440,0)),f:ref(e.f,fM)})).filter(e=>e.d&&e.m>0);
+ const faecher=faecherIn.map((f,i)=>{const x={id:fIds[i],name:str(f.name,200)||"Fach",lehrer:str(f.lehrer,200),farbe:/^#[0-9a-fA-F]{6}$/.test(f.farbe||"")?f.farbe:FARBEN[i%FARBEN.length],gewichtung:Math.round(num(f.gewichtung,1,3,1))};
+  if(isO(f.gw)&&f.gw.modus==="bereiche")x.gw={modus:"bereiche",s:Math.round(num(f.gw.s,0,100,50))};return x});
+ const stunden=arr(o.stunden,500).map(s=>{const t=Math.round(num(s.tag,1,5,0));if(!t)return null;const x={id:neueId(s.id),fachId:ref(s.fachId,fM),tag:t,beginn:UHR.test(s.beginn||"")?s.beginn:"08:00",ende:UHR.test(s.ende||"")?s.ende:"08:45",woche:["alle","A","B"].includes(s.woche)?s.woche:"alle"};
+  if(typeof s.raum==="string")x.raum=str(s.raum,60);return x}).filter(Boolean);
+ const pruefungen=pruefIn.map((p,i)=>{const d=dat(p.datum);if(!d)return null;const x={id:pIds[i],fachId:ref(p.fachId,fM),datum:d,art:str(p.art,120),themen:str(p.themen,5000)};
+  const mn=num(p.minuten,1,600,0);if(mn)x.minuten=Math.round(mn);if(Array.isArray(p.matIds))x.matIds=p.matIds.slice(0,500).map(v=>ref(v,mM)).filter(Boolean);if(typeof p.ziel==="string")x.ziel=str(p.ziel,30);return x}).filter(Boolean);
+ const noten=arr(o.noten,5000).map(n=>{const w=num(n.wert,0,15,null);if(w==null)return null;
+  const x={id:neueId(n.id),fachId:ref(n.fachId,fM),wert:w,txt:typeof n.txt==="string"&&/^[1-6][+-]$/.test(n.txt)?n.txt:null,art:str(n.art,120),datum:dat(n.datum)||ymd(new Date()),pruefungId:ref(n.pruefungId,pM)||null};
+  const g=num(n.gewicht,0.1,10,0);if(g)x.gewicht=g;return x}).filter(Boolean);
+ const aufgaben=arr(o.aufgaben,5000).map(a=>({id:neueId(a.id),text:str(a.text,2000),fachId:ref(a.fachId,fM),bis:dat(a.bis),erledigt:a.erledigt===true,erstellt:zeit(a.erstellt)}));
+ const material=matIn.map((m,i)=>{const x={id:mIds[i],fachId:ref(m.fachId,fM),pruefungId:ref(m.pruefungId,pM)||null,typ:["text","foto","pdf"].includes(m.typ)?m.typ:"text",text:str(m.text,40000),name:str(m.name,300),erstellt:zeit(m.erstellt)};
+  if(typeof m.inhalt==="string"&&m.inhalt)x.inhalt=m.inhalt.slice(0,200000);if(typeof m.assetId==="string"&&/^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,64}\.(jpg|pdf)$/.test(m.assetId))x.assetId=m.assetId;
+  return x}).filter(m=>m.typ==="text"||m.assetId||m.inhalt);
+ const karten=kartenIn.map((k,i)=>{const x={id:kIds[i],typ:"karte",fachId:ref(k.fachId,fM),vorne:str(k.vorne,2000),hinten:str(k.hinten,4000),box:Math.round(num(k.box,1,5,1)),erstellt:zeit(k.erstellt)};
+  const pid=ref(k.pruefungId,pM);if(pid)x.pruefungId=pid;if(dat(k.faellig))x.faellig=k.faellig;return x}).filter(k=>k.vorne&&k.hinten);
+ const zettel=zettelIn.map((z,i)=>{const x={id:zIds[i],typ:"lernzettel",fachId:ref(z.fachId,fM),pruefungId:ref(z.pruefungId,pM)||null,titel:str(z.titel,300),md:str(z.md,100000),erstellt:zeit(z.erstellt)};
+  if(typeof z.geaendert==="number"&&isFinite(z.geaendert))x.geaendert=z.geaendert;return x}).filter(z=>z.md);
+ return{profil,faecher,stunden,pruefungen,noten,aufgaben,material,karten,zettel};
+}
 function importSheet(){sheet("Daten einfügen",`<p class="sub" style="margin-top:0">Füge den Text ein, den du mit „Daten kopieren“ gesichert hast. Deine jetzigen Einträge werden dabei ersetzt.</p><textarea id="im" style="min-height:200px;font-size:13px" placeholder="Hier einfügen"></textarea><div class="note warn" id="imErr" hidden></div><div class="actions"><button class="pri" id="imGo">Ersetzen und übernehmen</button></div>`);
- $("#imGo").onclick=async()=>{let o;try{o=JSON.parse($("#im").value)}catch(e){o=null}
-  const ok=o&&o.app==="takt"&&typeof o.profil==="object"&&["faecher","stunden","pruefungen","noten","aufgaben","material"].every(k=>Array.isArray(o[k]||[]));
-  if(!ok){const e=$("#imErr");e.hidden=false;e.textContent="Das ist kein gültiger Takt-Text.";return}
+ $("#imGo").onclick=async()=>{const t=$("#im").value,fehler=m=>{const e=$("#imErr");e.hidden=false;e.textContent=m};
+  if(t.length>IMPORT_MAX)return fehler("Der Text ist zu groß. Eine Takt-Sicherung hat höchstens 20 MB.");
+  let o;try{o=importPruefen(JSON.parse(t))}catch(e){o=null}
+  if(!o)return fehler("Das ist kein gültiger Takt-Text. Kopier die Sicherung nochmal vollständig und füg sie hier ein.");
   const old=[...S.material,...S.karten,...S.zettel].map(m=>m.id);
-  KEYS.forEach(k=>{S[k]=o[k]||(k==="profil"?{}:[])});S.material=(o.material||[]).filter(m=>m&&m.id&&(m.typ==="text"||m.assetId||m.inhalt)).map(m=>({...m,data:undefined}));S.karten=(Array.isArray(o.karten)?o.karten:[]).filter(k=>k&&k.id&&k.vorne&&k.hinten).map(k=>({...k,typ:"karte"}));S.zettel=(Array.isArray(o.zettel)?o.zettel:[]).filter(z=>z&&z.id&&z.md).map(z=>({...z,typ:"lernzettel"}));
-  if(S.profil&&"geburtsjahr" in S.profil)delete S.profil.geburtsjahr;
+  KEYS.forEach(k=>{S[k]=o[k]});S.material=o.material;S.karten=o.karten;S.zettel=o.zettel;
   KEYS.forEach(save);if(mode==="db"){for(const id of old)if(![...S.material,...S.karten,...S.zettel].some(m=>m.id===id))await delMat(id);for(const m of [...S.material,...S.karten,...S.zettel])await saveMat(m)}else lsSave();
   close();location.hash=S.profil.setupDone?"#morgen":"#setup";route();toast("Daten übernommen")}}
 

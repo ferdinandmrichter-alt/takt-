@@ -10,6 +10,10 @@ window.TAKT_CONFIG = {
   nurEinladung: true,
   /* Die Registrierung geht erst auf, wenn nurEinladung false ist UND name, anschrift und email unten ausgefüllt sind. */
 
+  /* true = Registrieren nur mit Einladungscode. Codes erzeugst du in Takt unter Einstellungen > Freunde einladen.
+     Die Datenbank lehnt jedes neue Konto ohne gültigen Code ab (supabase/update-2026-12-einladungen.sql). */
+  einladungen: true,
+
   /* Angaben für Datenschutz (und Impressum, falls die Seite öffentlich wird) */
   betreiber: {
     name: "",

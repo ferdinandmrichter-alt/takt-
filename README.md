@@ -18,6 +18,14 @@ Takt ist ein kostenloser Schulplaner für Schüler in Deutschland: Stundenplan, 
 4. Project Settings > API: Project URL und `anon public` Key in `config.js` eintragen. Betreiber-Angaben ergänzen.
 5. GitHub Pages: Settings > Pages > Deploy from branch `main`, Ordner `/`.
 
+## Freunde einladen (Registrierung mit Code)
+
+1. Im SQL Editor `supabase/update-2026-12-einladungen.sql` ausführen und unten die eigene E-Mail als Betreiber eintragen.
+2. Authentication > Sign In / Providers: „Allow new users to sign up“ an, „Confirm email“ aus, Anonymous Sign-Ins aus, Passwort mindestens 8 Zeichen.
+3. In Takt unter Einstellungen > Freunde einladen einen Code erzeugen und den Text samt Link verschicken.
+
+Die Datenbank lehnt jedes neue Konto ohne gültigen, unbenutzten Code ab (Trigger auf `auth.users`), auch bei direkten API-Aufrufen und bei „Add user“ im Dashboard. Codes haben 8 Zeichen (31^8 Möglichkeiten), gelten 7 Tage und einmal; Supabase begrenzt Registrierungsversuche pro IP.
+
 Ohne Supabase-Angaben läuft Takt im Modus „nur dieses Gerät“.
 
 ## Datenschutz

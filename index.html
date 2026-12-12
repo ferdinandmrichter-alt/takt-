@@ -93,6 +93,12 @@ main{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) calc(110px + env(s
 .big.warn{color:var(--red)}
 .empty{color:var(--grey);padding:18px 0}
 .risk{color:var(--red);font-weight:700}
+.ecode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:1.5px;font-size:17px}
+.estat{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--soft);white-space:nowrap;flex:none}
+.estat.offen{background:var(--cobalt);color:#fff}
+.erow .actions{margin:0;flex:none;gap:6px}
+.erow .actions button{min-height:38px;padding:6px 12px;font-size:14px}
+@media(max-width:560px){.erow{flex-wrap:wrap}.erow .actions{width:100%}}
 .ck{width:30px;height:30px;min-height:30px;padding:0;border-radius:9px;border:2px solid var(--ink);background:var(--bg);flex:none;display:grid;place-items:center;font-size:17px;line-height:1}
 .ck.on{background:var(--ink);color:var(--bg)}
 .row.done .grow{opacity:.5;text-decoration:line-through}
@@ -1022,7 +1028,7 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 .akzw i{width:40px;height:40px}
 @media(min-width:1000px){.shell.app main[data-v=einstellungen]>.box:has(.akz){grid-column:span 2}}
 </style>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 </head>
 <body>
@@ -1160,6 +1166,11 @@ const CFG=window.TAKT_CONFIG||{};
 /* Registrierung nur, wenn freigeschaltet UND Impressum-Angaben vollständig sind */
 const BETR_OK=(()=>{const b=CFG.betreiber||{};return !!(String(b.name||"").trim()&&String(b.anschrift||"").trim()&&String(b.email||"").trim())})();
 const OFFEN=CFG.nurEinladung===false&&BETR_OK;
+/* Registrieren mit Einladungscode: die Datenbank lässt neue Konten nur mit gültigem Code zu (supabase/update-2026-12-einladungen.sql) */
+const EINL=CFG.einladungen===true;
+const codeNorm=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+const codeZeigen=c=>c.slice(0,4)+"-"+c.slice(4);
+let einlCode="",BETR=null;
 const LOKAL="takt-lokal";
 const lokalOk=()=>{try{return localStorage.getItem(LOKAL)==="1"}catch(e){return false}};
 const URLS={};
@@ -1209,7 +1220,7 @@ async function loadAccount(){
 async function load(){
  let local=null;
  try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
- mode="local";me=null;assets=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
+ mode="local";me=null;assets=null;BETR=null;Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],material:[]});
  if(sb){
   let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
   if(ses){
@@ -1246,9 +1257,13 @@ const AUTHMSG=e=>{const m=String(e&&(e.message||e.code)||"").toLowerCase();
  if(m.includes("rate limit")||m.includes("too many"))return"Gerade zu viele Versuche. Bitte warte ein paar Minuten.";
  if(m.includes("password")&&(m.includes("short")||m.includes("weak")||m.includes("least")))return"Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.";
  if(m.includes("email")&&m.includes("invalid"))return"Diese E-Mail-Adresse sieht nicht richtig aus.";
+ if(m.includes("database error saving new user")||m.includes("takt_einladung"))return"Der Einladungscode stimmt nicht, ist schon benutzt, widerrufen oder abgelaufen. Frag nach einem neuen.";
+ if(m.includes("signups not allowed")||m.includes("signup is disabled"))return"Registrieren ist gerade ausgeschaltet. Frag die Person, die dich eingeladen hat.";
  if(m.includes("fetch")||m.includes("network"))return"Keine Verbindung. Bist du online?";
  return"Das hat nicht geklappt. Versuch es nochmal.";};
 let kontoTab="login";
+/* Einladungslink: ...?code=ABCD2345#konto öffnet direkt das Registrieren mit Code */
+try{const q=new URLSearchParams(location.search).get("code");if(q&&EINL){einlCode=codeNorm(q);kontoTab="signup";history.replaceState(null,"",location.pathname+"#konto")}}catch(e){}
 function bindKonto(){
  const err=m=>{const e=$("#kErr");if(!e)return;e.hidden=!m;e.className="note warn";e.textContent=m||""};
  const ok=m=>{const e=$("#kErr");if(!e)return;e.hidden=false;e.className="note";e.textContent=m};
@@ -1258,11 +1273,13 @@ function bindKonto(){
   const email=$("#kMail").value.trim(),pw=$("#kPw").value,btn=$("#kGo");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Bitte gib deine E-Mail-Adresse ein.");
   if(pw.length<8)return err("Das Passwort braucht mindestens 8 Zeichen.");
+  const code=$("#kCode")?codeNorm($("#kCode").value):"";
+  if(kontoTab==="signup"&&$("#kCode")&&code.length!==8)return err("Bitte gib deinen Einladungscode ein (8 Zeichen).");
   if(kontoTab==="signup"&&!$("#kDs").checked)return err("Bitte bestätige, dass du die Datenschutzhinweise gelesen hast.");
   btn.disabled=true;const t=btn.textContent;btn.textContent="Einen Moment …";
   try{
    if(kontoTab==="signup"){
-    const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect}});if(error)throw error;
+    const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect,data:code?{einladung:code}:undefined}});if(error)throw error;einlCode="";
     if(data.session){await load();location.hash=S.profil.setupDone?"#morgen":"#setup";return}
     if(data.user&&data.user.identities&&data.user.identities.length===0)throw{message:"already registered"};
     kontoTab="login";route();ok("Fast geschafft: Wir haben dir eine E-Mail geschickt. Tipp auf den Link darin, dann kannst du dich anmelden.");return;
@@ -1271,6 +1288,7 @@ function bindKonto(){
    await load();location.hash=S.profil.setupDone?"#morgen":"#setup";
   }catch(e){err(AUTHMSG(e))}finally{if(document.contains(btn)){btn.disabled=false;btn.textContent=t}}
  };
+ if($("#kCode"))$("#kCode").oninput=e=>{const c=codeNorm(e.target.value);einlCode=c;const v=c.length>4?codeZeigen(c):c;if(e.target.value!==v)e.target.value=v};
  if($("#kForgot"))$("#kForgot").onclick=async()=>{const email=$("#kMail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Gib oben deine E-Mail ein, dann schicken wir dir einen Link.");
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)return err(AUTHMSG(error));ok("Wenn es ein Konto mit dieser E-Mail gibt, kommt gleich ein Link zum Zurücksetzen.")};
  if($("#kNewGo"))$("#kNewGo").onclick=async()=>{const pw=$("#kNew").value;if(pw.length<8)return err("Das Passwort braucht mindestens 8 Zeichen.");
@@ -1279,6 +1297,48 @@ function bindKonto(){
  if($("#kOut"))$("#kOut").onclick=abmelden;
 }
 async function abmelden(){kontoTab="login";try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
+
+/* ---------- Einladungen (nur Betreiber) ---------- */
+const einlStatus=e=>e.benutzt_am?"benutzt":e.widerrufen_am?"widerrufen":new Date(e.gueltig_bis)<=new Date()?"abgelaufen":"offen";
+const dmy=s=>{const d=new Date(s);return d.getDate()+"."+(d.getMonth()+1)+"."};
+const einlLink=c=>location.origin+location.pathname+"?code="+c+"#konto";
+let EINL_L=[];
+async function einlLaden(){
+ const box=$("#einlBox");if(!box||mode!=="db"||!sb)return;
+ if(BETR===null){try{const{data,error}=await sb.rpc("ist_betreiber");BETR=!error&&data===true}catch(e){BETR=false}}
+ if(!BETR||!document.contains(box)){box.hidden=true;return}
+ const{data,error}=await sb.from("einladungen").select("code,erstellt_am,gueltig_bis,notiz,benutzt_am,benutzt_email,widerrufen_am").order("erstellt_am",{ascending:false}).limit(30);
+ EINL_L=error?[]:data||[];einlZeichnen();
+}
+function einlZeichnen(){
+ const box=$("#einlBox");if(!box)return;box.hidden=false;
+ const offen=EINL_L.filter(e=>einlStatus(e)==="offen").length;
+ box.innerHTML=`<h3>Freunde einladen</h3><p class="sub">Erzeuge einen Code und schick ihn einer Person. Jeder Code gilt 7 Tage und nur für ein Konto. Nur du siehst diese Liste.</p>
+ <label class="f" for="einlNotiz">Für wen? (optional, nur für dich)</label><input id="einlNotiz" maxlength="40" placeholder="z. B. Jonas">
+ <div class="actions" style="margin-top:12px"><button class="pri" data-einl-neu${offen>=20?" disabled":""}>Code erzeugen</button></div>
+ ${offen>=20?`<p class="sub">Du hast 20 offene Codes. Widerruf einen oder warte, bis einer benutzt ist.</p>`:""}
+ ${EINL_L.length?`<div style="margin-top:10px">${EINL_L.map(e=>{const st=einlStatus(e);
+  const info=st==="benutzt"?"Benutzt am "+dmy(e.benutzt_am)+(e.benutzt_email?" von "+esc(e.benutzt_email):""):st==="widerrufen"?"Widerrufen am "+dmy(e.widerrufen_am):st==="abgelaufen"?"Abgelaufen am "+dmy(e.gueltig_bis):"Gilt bis "+dmy(e.gueltig_bis);
+  return`<div class="row erow"><div class="grow"><b class="ecode">${codeZeigen(esc(e.code))}</b>${e.notiz?" · "+esc(e.notiz):""}<div class="sub">${info}</div></div><span class="estat ${st}">${st[0].toUpperCase()+st.slice(1)}</span>${st==="offen"?`<div class="actions"><button data-einl-teilen="${esc(e.code)}">Teilen</button><button class="danger" data-einl-weg="${esc(e.code)}">Widerrufen</button></div>`:""}</div>`}).join("")}</div>`:`<p class="sub" style="margin-top:10px">Noch keine Codes.</p>`}`;
+}
+async function einlNeu(btn){
+ btn.disabled=true;const notiz=($("#einlNotiz")?.value||"").trim();
+ const{data,error}=await sb.rpc("einladung_erzeugen",{p_notiz:notiz||null});
+ if(error){btn.disabled=false;return toast(/viele/i.test(error.message||"")?"Zu viele offene Codes":"Code konnte nicht erzeugt werden")}
+ const e=Array.isArray(data)?data[0]:data;EINL_L.unshift(e);einlZeichnen();einlTeilen(e.code);
+}
+function einlTeilen(c){
+ const e=EINL_L.find(x=>x.code===c);const bis=e?" (gilt bis "+dmy(e.gueltig_bis)+", nur einmal)":"";
+ const text=`Ich lade dich zu Takt ein, meinem Schulplaner. Dein Einladungscode: ${codeZeigen(c)}${bis}. Registrieren: ${einlLink(c)}`;
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"Einladung zu Takt",text}).catch(()=>{});return}
+ sheet("Einladung teilen",`<p class="sub">Schick diesen Text per Nachricht an deine Freundin oder deinen Freund.</p><textarea id="einlText" rows="5" readonly>${esc(text)}</textarea><div class="actions"><button class="pri" data-einl-kopie>Text kopieren</button></div>`);
+}
+async function einlWeg(btn,c){
+ if(btn.dataset.sicher!=="1"){btn.dataset.sicher="1";btn.textContent="Wirklich?";setTimeout(()=>{if(document.contains(btn)){btn.dataset.sicher="";btn.textContent="Widerrufen"}},4000);return}
+ btn.disabled=true;const{error}=await sb.rpc("einladung_widerrufen",{p_code:c});
+ if(error){btn.disabled=false;return toast("Widerrufen hat nicht geklappt")}
+ const e=EINL_L.find(x=>x.code===c);if(e)e.widerrufen_am=new Date().toISOString();einlZeichnen();toast("Code widerrufen");
+}
 
 /* ---------- Logik ---------- */
 function wocheJetzt(d){if(!S.profil.abAktiv)return"alle";return(isoWeek(d)%2)===S.profil.abParitaet?"A":"B"}
@@ -1641,7 +1701,7 @@ function route(){
  const neu=route.last!==v;route.last=v;m.classList.toggle("anim",neu);m.dataset.v=v;
  m.innerHTML=(!plain?banner():"")+V[v]();if(neu)countUp(m);
  if(v==="lernen")timerLoop();
- if(v==="setup")bindSetup();if(v==="konto")bindKonto();hydrate();
+ if(v==="setup")bindSetup();if(v==="konto")bindKonto();if(v==="einstellungen")einlLaden();hydrate();
  window.scrollTo(0,0);
 }
 function banner(){return mode==="db"?"":`<div class="banner"><div class="grow"><b>Gerade nur auf diesem Gerät gespeichert.</b>Mit einem kostenlosen Konto sind deine Daten auf allen Geräten da und gehen nicht verloren, wenn du den Browser leerst.</div>${sb?`<a class="btn pri" href="#konto">Konto erstellen</a>`:""}</div>`}
@@ -1804,6 +1864,7 @@ einstellungen(){
  const p=S.profil;
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
  <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
+ ${mode==="db"&&EINL?`<div class="box" id="einlBox" hidden></div>`:""}
  <div class="box"><h3>Begrüßung beim Öffnen</h3><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
  <div class="box"><h3>Akzentfarbe</h3><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k?" on":""}" role="radio" aria-checked="${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
  <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
@@ -1816,7 +1877,7 @@ datenschutz(){
  const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
  return `<span class="kicker">Datenschutz</span><h1>Was mit deinen Daten passiert.</h1><p class="lead">Kurz und ehrlich, damit du entscheiden kannst. Stand: ${esc(CFG.stand||"Dezember 2026")}.</p>
  <section class="sec"><h3>Wer verantwortlich ist</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
- <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p><p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p></section>
+ <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p>${EINL&&!OFFEN?`<p>Registrieren geht nur mit einem Einladungscode. Takt speichert dazu, wann welcher Code von welcher E-Mail-Adresse benutzt wurde, damit jeder Code nur einmal gilt. Das sieht nur die Person, die den Code erzeugt hat. Löschst du dein Konto, wird auch dieser Vermerk gelöscht. Der Code ersetzt die Bestätigungs-Mail. Wenn du dein Passwort zurücksetzt, bekommst du eine E-Mail mit einem Link, die Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck verschickt.</p>`:`<p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p>`}</section>
  <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
  <section class="sec"><h3>Cookies</h3><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
  <section class="sec"><h3>Schulliste</h3><p>Die Schulsuche nutzt eine Liste aller Schulen aus den Schulverzeichnissen der 16 Länder, zusammengeführt von <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Open Knowledge Foundation Deutschland), Stand ${SCHUL_STAND}. Die Liste liegt bei Takt selbst und wird erst geladen, wenn du suchst. Deine Suche verlässt Takt nicht.</p></section>
@@ -1839,11 +1900,12 @@ konto(){
   <div class="note warn" id="kErr" hidden></div><div class="actions"><button class="pri go" id="kNewGo" style="flex:1">Speichern</button></div>`;
  if(mode==="db")return `<span class="kicker">Konto</span><h1>Du bist angemeldet.</h1><p class="lead">Als ${esc(authEmail)}.</p><div class="actions"><a class="btn pri go" href="#morgen">Weiter zu deinem Plan</a><button class="go" id="kOut">Abmelden</button></div>`;
  if(!sb)return `<span class="kicker">Konto</span><h1>Konten kommen bald.</h1><p class="lead">Die Anmeldung ist auf dieser Seite noch nicht eingerichtet. Du kannst Takt schon ausprobieren, dann wird nur auf diesem Gerät gespeichert.</p><div class="actions"><button class="pri go" id="kLokal">Ohne Konto ausprobieren</button></div>`;
- const privat=!OFFEN;if(privat)kontoTab="login";
+ const privat=!OFFEN&&!EINL;if(privat)kontoTab="login";const mitCode=EINL&&!OFFEN;
  const up=kontoTab==="signup";
- return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?"Kostenlos. Nur E-Mail und Passwort, sonst nichts.":"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
- ${privat?`<p class="note" style="max-width:520px">Takt ist privat. Ein Konto bekommst du nur mit Einladung.</p>`:""}<div class="days" role="tablist" style="max-width:420px"${privat?" hidden":""}><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
+ return `<span class="kicker">Konto</span><h1>${up?"Konto erstellen.":"Willkommen zurück."}</h1><p class="lead">${up?(mitCode?"Mit deinem Einladungscode. Sonst nur E-Mail und Passwort.":"Kostenlos. Nur E-Mail und Passwort, sonst nichts."):"Melde dich an, um deinen Plan auf jedem Gerät zu sehen."}</p>
+ ${privat?`<p class="note" style="max-width:520px">Takt ist privat. Ein Konto bekommst du nur mit Einladung.</p>`:mitCode&&!up?`<p class="note" style="max-width:520px">Takt ist privat. Neu hier? Mit einem Einladungscode kannst du dich unter „Registrieren“ anmelden.</p>`:""}<div class="days" role="tablist" style="max-width:420px"${privat?" hidden":""}><button class="${up?"":"on"}" data-ktab="login" role="tab" aria-selected="${!up}">Anmelden</button><button class="${up?"on":""}" data-ktab="signup" role="tab" aria-selected="${up}">Registrieren</button></div>
  <form onsubmit="return false" style="max-width:520px">
+ ${up&&mitCode?`<label class="f" for="kCode">Einladungscode</label><input id="kCode" class="ecode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345" value="${esc(einlCode.length>4?codeZeigen(einlCode):einlCode)}">`:""}
  <label class="f" for="kMail">E-Mail</label><input id="kMail" type="email" autocomplete="email" inputmode="email" placeholder="du@beispiel.de">
  <label class="f" for="kPw">Passwort</label><input id="kPw" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" placeholder="mindestens 8 Zeichen">
  ${up?`<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px"><input type="checkbox" id="kDs" style="width:24px;min-height:24px;flex:none;margin-top:1px"> <span>Ich habe die <a href="#datenschutz">Datenschutzhinweise</a> gelesen. Wenn ich jünger als 16 bin, ist ein Elternteil einverstanden.</span></label>`:""}
@@ -2116,6 +2178,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.ck){const a=S.aufgaben.find(x=>x.id===d.ck);if(a){a.erledigt=!a.erledigt;save("aufgaben");const sc=window.scrollY;route();window.scrollTo(0,sc);if(a.erledigt){document.querySelectorAll(`[data-ck="${CSS.escape(a.id)}"]`).forEach(b=>{b.classList.add("hakt");b.closest(".row")?.classList.add("hakt")});toast("Erledigt")}}return}
  if(d.editAufgabe){const a=S.aufgaben.find(x=>x.id===d.editAufgabe);return a&&aufgabeSheet({...a})}
  if("close" in d)return close();
+ if("einlNeu" in d)return einlNeu(t);
+ if(d.einlTeilen)return einlTeilen(d.einlTeilen);
+ if(d.einlWeg)return einlWeg(t,d.einlWeg);
+ if("einlKopie" in d)return copy($("#einlText").value,$("#einlText"));
  if(d.akzent){const k=akzentSetzen(d.akzent);S.profil.akzent=k===AKZ_STD?undefined:k;if(!S.profil.akzent)delete S.profil.akzent;save("profil");document.querySelectorAll("[data-akzent]").forEach(x=>{const on=x.dataset.akzent===k;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});return}
  if("akzprobe" in d)return;
  if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}

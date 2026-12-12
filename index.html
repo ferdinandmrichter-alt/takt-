@@ -1258,13 +1258,46 @@ const queue={};
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Speicher auf diesem Gerät ist voll")}}
 function save(key){
  if(mode!=="db"){lsSave();return}
- const value=key==="profil"?S.profil:S[key];
- queue[key]=(queue[key]||Promise.resolve()).then(async()=>{const{error}=await sb.from("eintraege").upsert({user_id:me,key,value,updated_at:new Date().toISOString()});if(error)throw error})
-  .catch(e=>{console.warn(e);toast("Speichern fehlgeschlagen. Bist du online?")});
+ const value=key==="profil"?S.profil:S[key],wer=me;
+ return queue[key]=(queue[key]||Promise.resolve()).then(async()=>{let r;try{r=await sb.from("eintraege").upsert({user_id:wer,key,value,updated_at:new Date().toISOString()})}catch(e){r={error:e,status:0}}
+  if(!r.error)return ausstehend(wer,o=>{delete o.e[key]});
+  console.warn(r.error);if(netzFehler(r))ausstehend(wer,o=>{o.e[key]=value});else toast("Speichern fehlgeschlagen. Bist du online?")});
 }
 async function saveMat(item){if(mode!=="db"){lsSave();return true}
- const{error}=await sb.from("material").upsert({user_id:me,id:item.id,data:item});if(error){console.warn(error);toast("Material konnte nicht gespeichert werden");return false}return true}
-async function delMat(id){if(mode!=="db"){lsSave();return}try{await sb.from("material").delete().eq("id",id)}catch(e){}}
+ const wer=me;let r;try{r=await sb.from("material").upsert({user_id:wer,id:item.id,data:item})}catch(e){r={error:e,status:0}}
+ if(!r.error){ausstehend(wer,o=>{delete o.m[item.id]});return true}
+ console.warn(r.error);if(netzFehler(r)){ausstehend(wer,o=>{o.m[item.id]={d:item}});return true}
+ toast("Material konnte nicht gespeichert werden");return false}
+async function delMat(id){if(mode!=="db"){lsSave();return}
+ const wer=me;let r;try{r=await sb.from("material").delete().eq("id",id)}catch(e){r={error:e,status:0}}
+ if(!r.error)ausstehend(wer,o=>{delete o.m[id]});else if(netzFehler(r))ausstehend(wer,o=>{o.m[id]={del:1}})}
+/* Ausstehend: was ohne Netz nicht ankam, pro Konto auf diesem Gerät merken und später senden */
+const AUS="takt-ausstehend:";
+const netzFehler=r=>!navigator.onLine||!r.status||r.status===401||r.status===408||r.status===429||r.status>=500;
+function offenLesen(wer){try{const o=JSON.parse(localStorage.getItem(AUS+wer)||"null");if(o&&o.e&&o.m)return o}catch(e){}return{e:{},m:{}}}
+const offenZahl=wer=>{const o=offenLesen(wer);return Object.keys(o.e).length+Object.keys(o.m).length};
+function ausstehend(wer,fn){if(!wer)return;const o=offenLesen(wer),vorher=Object.keys(o.e).length+Object.keys(o.m).length;fn(o);const n=Object.keys(o.e).length+Object.keys(o.m).length;
+ try{n?localStorage.setItem(AUS+wer,JSON.stringify(o)):localStorage.removeItem(AUS+wer)}catch(e){toast("Speicher auf diesem Gerät ist voll")}
+ if(n&&!vorher&&wer===me)toast("Nicht gespeichert. Wird gesendet, sobald du online bist.");
+ if(wer===me){offenAnzeigen();if(n)nachsendenPlanen();else nachsenden.warte=0}}
+function offenAnzeigen(){const a=$("#acct");if(!a||mode!=="db")return;const n=offenZahl(me);a.classList.toggle("on",!n);a.lastChild.textContent=n?"Nicht gespeichert":"Angemeldet";
+ if(n)a.title="Nicht gespeichert, wird gesendet, sobald du online bist";else a.removeAttribute("title")}
+/* Nach dem Laden aus der Datenbank: lokale Änderungen gewinnen */
+function offenAnwenden(){const o=offenLesen(me);
+ for(const k in o.e)if(KEYS.includes(k))S[k]=o.e[k]||(k==="profil"?{}:[]);
+ for(const id in o.m){for(const l of ["material","karten","zettel"])S[l]=S[l].filter(x=>x.id!==id);const d=o.m[id].d;
+  if(d)(d.typ==="karte"?S.karten:d.typ==="lernzettel"?S.zettel:S.material).push(d)}
+ S.material.sort((a,b)=>b.erstellt-a.erstellt)}
+async function nachsenden(){if(mode!=="db"||!me||nachsenden.laeuft)return;const wer=me,o=offenLesen(wer);if(!Object.keys(o.e).length&&!Object.keys(o.m).length)return;
+ nachsenden.laeuft=true;try{
+  await Promise.all(Object.keys(o.e).filter(k=>KEYS.includes(k)).map(k=>save(k)));
+  for(const id in o.m){if(me!==wer)break;const x=o.m[id];if(x.del)await delMat(id);else await saveMat([...S.material,...S.karten,...S.zettel].find(m=>m.id===id)||x.d)}
+ }finally{nachsenden.laeuft=false}
+ if(me===wer&&offenZahl(wer))nachsendenPlanen();else nachsenden.warte=0}
+function nachsendenPlanen(){if(nachsenden.t||mode!=="db")return;const w=nachsenden.warte=Math.min((nachsenden.warte||2500)*2,300000);
+ nachsenden.t=setTimeout(()=>{nachsenden.t=0;nachsenden()},w)}
+window.addEventListener("online",()=>{nachsenden.warte=0;clearTimeout(nachsenden.t);nachsenden.t=0;nachsenden()});
+window.addEventListener("beforeunload",e=>{if(mode==="db"&&me&&offenZahl(me)){e.preventDefault();e.returnValue=""}});
 const hasData=o=>o&&(o.profil?.setupDone||(o.faecher||[]).length);
 
 /* Fotos und PDFs: privater Speicher, Ordner = eigene Nutzer-ID */
@@ -1300,7 +1333,7 @@ async function load(){
   if(ses){
    me=ses.user.id;authEmail=ses.user.email||"";
    try{
-    await loadAccount();mode="db";assets=makeAssets();
+    await loadAccount();mode="db";assets=makeAssets();offenAnwenden();
     /* Was vorher nur auf diesem Gerät lag, ins Konto übernehmen, wenn das Konto noch leer ist */
     if(!hasData(S)&&hasData(local)){
      KEYS.forEach(k=>{S[k]=local[k]||(k==="profil"?{}:[])});S.material=local.material||[];
@@ -1319,8 +1352,8 @@ async function load(){
  /* Akzentfarben ohne Pink/Lila: alte Wahl (Dämmerung, Rosé, Flieder) auf den neuen Standard umstellen */
  if(S.profil.akzent&&!AKZENTE[S.profil.akzent]){delete S.profil.akzent;if(mode!=="fehler")save("profil")}
  if(S.profil.akzent||mode==="db")akzentSetzen(S.profil.akzent);
- const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";
- route();
+ const a=$("#acct");a.hidden=false;a.classList.toggle("on",mode==="db");a.lastChild.textContent=mode==="db"?"Angemeldet":mode==="fehler"?"Keine Verbindung":lokalOk()?"Nur dieses Gerät":"Nicht angemeldet";a.removeAttribute("title");
+ offenAnzeigen();route();if(mode==="db"){nachsenden.warte=0;nachsenden()}
 }
 
 /* ---------- Konto: Anmelden, Registrieren, Passwort ---------- */
@@ -1370,7 +1403,11 @@ function bindKonto(){
  if($("#kLokal"))$("#kLokal").onclick=()=>{try{localStorage.setItem(LOKAL,"1")}catch(e){}load().then(()=>{location.hash=S.profil.setupDone?"#morgen":"#setup"})};
  if($("#kOut"))$("#kOut").onclick=abmelden;
 }
-async function abmelden(){kontoTab="login";try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
+async function abmelden(b){b=b&&b.currentTarget||b;
+ /* Noch nicht gesendet: erst versuchen, sonst nachfragen. Die Änderungen bleiben auf diesem Gerät und gehen bei der nächsten Anmeldung raus. */
+ if(mode==="db"&&offenZahl(me)&&!(b&&b.dataset&&b.dataset.sure)){await nachsenden();
+  if(offenZahl(me)){if(b&&b.dataset){b.dataset.sure="1";b.textContent="Nicht alles gesendet. Trotzdem abmelden?"}toast("Nicht alles gespeichert. Es wird gesendet, wenn du dich wieder anmeldest.");return}}
+ kontoTab="login";try{await sb.auth.signOut()}catch(e){}for(const k in URLS)delete URLS[k];await load();location.hash="#start";route();toast("Abgemeldet")}
 
 /* ---------- Einladungen (nur Betreiber) ---------- */
 const einlStatus=e=>e.benutzt_am?"benutzt":e.widerrufen_am?"widerrufen":new Date(e.gueltig_bis)<=new Date()?"abgelaufen":"offen";
@@ -2466,12 +2503,14 @@ function importSheet(){sheet("Daten einfügen",`<p class="sub" style="margin-top
 async function allesLoeschen(){
  const wasDb=mode==="db";
  if(mode==="db"){
+  clearTimeout(nachsenden.t);nachsenden.t=0;nachsenden.laeuft=true;
   try{
    if(assets)await assets.removeAll();
    const a=await sb.from("material").delete().eq("user_id",me);const b=await sb.from("eintraege").delete().eq("user_id",me);
    if(a.error||b.error)throw a.error||b.error;
    const{error}=await sb.rpc("delete_my_account");if(error)throw error;
-  }catch(e){console.warn(e);toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
+  }catch(e){console.warn(e);nachsenden.laeuft=false;toast("Löschen hat nicht geklappt. Versuch es nochmal.");route();return}
+  try{localStorage.removeItem(AUS+me)}catch(e){}nachsenden.laeuft=false;
   try{await sb.auth.signOut({scope:"local"})}catch(e){}
  }
  Object.assign(S,{profil:{},faecher:[],stunden:[],pruefungen:[],noten:[],aufgaben:[],karten:[],zettel:[],material:[]});
@@ -2567,7 +2606,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   case"neuesFach":return fachSheet();case"neueStunde":return stundeSheet();case"neuePruefung":return pruefungSheet();case"neueNote":return noteSheet(null,S.faecher[0]?.id);
   case"tagClaude":return claudeSheet(tagesPrompt(),"Tagesplan mit Claude");
   case"setupNeu":setupEdit=true;return route();
-  case"export":return exportSheet();case"kOut2":return abmelden();case"retry":return load();case"import":return importSheet();
+  case"export":return exportSheet();case"kOut2":return abmelden(t);case"retry":return load();case"import":return importSheet();
   case"allesWeg":{if(t.dataset.sure){t.disabled=true;t.textContent="Wird gelöscht …";return allesLoeschen()}t.dataset.sure="1";t.textContent="Wirklich alles löschen? Nochmal tippen";return}
  }
 });

@@ -4,7 +4,7 @@
    - data/schulen/*.json: erst gecacht, wenn sie gebraucht werden.
    - Nur GET auf der eigenen Origin. Supabase, claude.ai und alle anderen fremden Adressen fasst der SW nie an.
    Neue Version: VERSION erhöhen. Der neue SW übernimmt beim nächsten Start (kein skipWaiting). */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "takt-" + VERSION;
 const SCOPE = new URL("./", self.location).href;
 const TIMEOUT = 3000;

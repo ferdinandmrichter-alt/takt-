@@ -8,6 +8,7 @@ window.TAKT_CONFIG = {
   /* true = privat: keine Registrierung, Konten legst nur du in Supabase an (Authentication > Users > Add user).
      Zusätzlich in Supabase "Allow new users to sign up" ausschalten. false = jeder kann sich registrieren. */
   nurEinladung: true,
+  /* Die Registrierung geht erst auf, wenn nurEinladung false ist UND name, anschrift und email unten ausgefüllt sind. */
 
   /* Angaben für Datenschutz (und Impressum, falls die Seite öffentlich wird) */
   betreiber: {
@@ -15,6 +16,8 @@ window.TAKT_CONFIG = {
     anschrift: "",
     email: ""
   },
+  /* Wer die Bestätigungs-Mails verschickt, falls ein eigener Mail-Dienst in Supabase eingetragen ist, z. B. "Brevo (Sendinblue GmbH, Berlin)" */
+  mailversand: "",
   hoster: "GitHub Pages (GitHub Inc., USA)",
   stand: "Dezember 2026"
 };

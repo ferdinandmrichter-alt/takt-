@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#050506">
 <style>
 @font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-400.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:500;font-display:swap;src:url(fonts/instrument-sans-500.woff2) format("woff2")}
@@ -24,14 +24,16 @@
 VOICE: ruhig, präzise, wie ein gutes Messwerkzeug; Ansprache per du, kurz
 IDEA: das Lineal aus dem Mäppchen: Zeit wird gemessen, Prüfungen sind Markierungen darauf
 PICTURE: das 14-Tage-Lineal mit Prüfungsmarken oben auf "Morgen"; der Schultag als senkrechte Zeitleiste mit Stundenblöcken
-COLOUR and TYPE: nur Schwarz und Weiß, Farbe tragen allein die Fächer; Schibsted Grotesk 800 + Instrument Sans
-LAYOUT: Desktop mit Kobalt-Seitenleiste und Inhalt bis 760px, Handy mit Tab-Leiste unten; Inhalte als offene Abschnitte mit Haarlinien statt Kästen
+COLOUR and TYPE (Glas, 2026-12): tiefes Schwarz, durchscheinende Glas-Karten mit feinen hellen Kanten, warmes Glühen Orange/Pink/Violett im Hintergrund; Farbe in Inhalten tragen weiter allein die Fächer. Große schlanke Ziffern (Instrument Sans 400), Überschriften Instrument Sans 500, kleine ruhige Beschriftungen in Versalien
+LAYOUT: Desktop mit Glas-Seitenleiste und Inhalt bis 760px, Handy mit schwebender Glas-Kapsel als Tab-Leiste; runde Pillen-Buttons. Echter Blur nur bei Kopfzeile, Tab-Kapsel, Blättern und Toast (Leistung am iPhone)
 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#686868,#9a9a9a);--line:light-dark(#e6e6e6,#2a2a2a);
---card:light-dark(#f4f4f4,#161616);--cobalt:light-dark(#0b0b0b,#f2f2f2);--band:light-dark(#0b0b0b,#000000);--onband:#ffffff;
---hi:light-dark(#0b0b0b,#f2f2f2);--onhi:light-dark(#ffffff,#0b0b0b);--red:light-dark(#d92c1b,#ff6a5c);--redsoft:light-dark(#fff0ee,#35140f);--soft:light-dark(#f2f2f2,#1a1a1a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#050506;--ink:#f4f1ec;--grey:#a19d97;--line:rgba(255,255,255,.09);
+--card:rgba(255,255,255,.055);--cobalt:#ffb38a;--band:transparent;--onband:#f4f1ec;
+--hi:rgba(255,255,255,.08);--onhi:#f4f1ec;--red:#ff7b6b;--redsoft:rgba(255,107,92,.12);--soft:rgba(255,255,255,.05);
+--glass:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));--edge:rgba(255,255,255,.13);--edge-hi:rgba(255,255,255,.22);
+--warm1:#ffb07a;--warm2:#ff6f91;--warm3:#9b72ff;--onwarm:#1a0906;
+--sheen:inset 0 1px 0 rgba(255,255,255,.09);--lift:0 24px 60px -24px rgba(0,0,0,.9)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -206,7 +208,7 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-size:clamp(19px,5vw,24px);font-weight:600;line-height:1.3;border:2px solid var(--ink);background:var(--bg);color:var(--ink);overflow:auto}
 .face small{font-size:13px;font-weight:500;color:var(--grey)}
 .face.back{transform:rotateY(180deg);background:var(--ink);color:var(--bg)}
-.done{text-align:center;padding:20px 0 6px}.done b{font:800 72px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}.done p{color:var(--grey);margin:8px 0 0}
+.done:not(.row){text-align:center;padding:20px 0 6px}.done:not(.row) b{font:800 72px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}.done p{color:var(--grey);margin:8px 0 0}
 .burst{position:fixed;left:50%;top:45%;width:0;height:0;z-index:80;pointer-events:none}
 .burst i{position:absolute;width:10px;height:10px;border-radius:3px;background:var(--c);animation:burst 1s cubic-bezier(.15,.7,.3,1) forwards}
 @keyframes burst{from{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateY(-140px) scale(.4) rotate(160deg);opacity:0}}
@@ -312,13 +314,181 @@ h1 .w>span{display:inline-block}
 @keyframes wipe{from{clip-path:inset(-400px 100% -40px 0)}to{clip-path:inset(-400px 0 -40px 0)}}
 @keyframes popS{0%{scale:.3;opacity:0}60%{scale:1.25}100%{scale:1}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-22px)}}
+
+/* ================= Glas-Design =================
+   Tiefes Schwarz, Glas-Karten, warmes Glühen. Nur Optik: keine Funktion hängt an diesen Regeln.
+   Blur (backdrop-filter) bewusst nur an wenigen Stellen, damit es am iPhone flüssig bleibt. */
+html{background:#050506;overflow-x:clip}
+body{background:transparent;position:relative;z-index:0;letter-spacing:-.005em}
+/* Hintergrund: feste Glüh-Ebene + feines Punktfeld. Reine Verläufe, kein Blur. */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:
+ radial-gradient(60% 38% at 50% 108%,rgba(255,112,58,.42),transparent 70%),
+ radial-gradient(42% 32% at 82% 96%,rgba(255,80,140,.26),transparent 72%),
+ radial-gradient(40% 30% at 14% 100%,rgba(140,90,255,.22),transparent 72%),
+ radial-gradient(50% 30% at 80% -6%,rgba(155,114,255,.14),transparent 70%),
+ radial-gradient(45% 26% at 10% -4%,rgba(255,140,90,.10),transparent 70%);
+ transform-origin:50% 100%}
+body::after{background-image:radial-gradient(rgba(255,255,255,.5) .6px,transparent 1.1px);background-size:22px 22px;opacity:.13;
+ -webkit-mask-image:radial-gradient(70% 45% at 50% 0%,#000,transparent 75%);mask-image:radial-gradient(70% 45% at 50% 0%,#000,transparent 75%)}
+::selection{background:rgba(255,140,110,.35)}
+
+/* Schrift: Überschriften leichter, Ziffern groß und schlank */
+h1,h2{font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;font-weight:500;letter-spacing:-.045em;line-height:1.02}
+h1{font-size:clamp(34px,7.4vw,52px)}h2{font-size:26px}
+h3{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.015em}
+.kicker{color:var(--grey);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.lead{color:var(--grey);font-size:17px}
+a{color:var(--cobalt);text-decoration-color:rgba(255,179,138,.4);text-underline-offset:3px}
+.big{font:400 36px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big small{font:500 11px "Instrument Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-top:5px}
+.tile b,.rmid b,.done:not(.row) b{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.06em}
+#view[data-v=noten]>h1{font-weight:400;letter-spacing:-.06em}
+
+/* Kopfzeile: Glas */
+.top{background:rgba(5,5,6,.55);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line)}
+.brand{font:600 20px/1 "Instrument Sans",sans-serif;letter-spacing:-.04em}
+.logo{filter:drop-shadow(0 4px 14px rgba(255,111,145,.35))}
+.acct{font-weight:500}.acct.on i{background:#5be08a;box-shadow:0 0 10px #5be08a}
+
+/* Tab-Leiste: schwebende Glas-Kapsel (Handy) */
+.tabs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));margin:0 auto;max-width:640px;
+ background:rgba(24,24,28,.74);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+ border:1px solid var(--edge);border-radius:30px;padding:6px;box-shadow:var(--sheen),0 18px 40px -12px rgba(0,0,0,.8)}
+.tabs a{color:rgba(244,241,236,.62);border-radius:24px;font-weight:500;min-height:52px;margin:0 1px}
+.tabs a.on{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,255,255,.08),0 8px 24px -8px rgba(255,120,90,.55)}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+@media(min-width:900px){
+ .shell.app .tabs{left:auto;right:auto;bottom:auto;margin:0;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:22px 14px}
+ .shell.app .tabs a{border-radius:16px}
+ .shell.app .tabs a:not(.on):hover{background:rgba(255,255,255,.05);color:#fff}
+}
+
+/* Abschnitte und Zeilen */
+.sec>h3{border-bottom:1px solid var(--edge);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);padding-bottom:12px}
+.sec>h3 .sub{text-transform:none;letter-spacing:0;font-size:13px}
+.row{border-bottom:1px solid var(--line)}
+.row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,rgba(255,255,255,.06),transparent)}
+.row .dot,.irow .dot{outline:1px solid rgba(255,255,255,.18);outline-offset:-1px}
+
+/* Glas-Karten (ohne Blur) */
+.box,.tile,.timer,.steps div,.trust,.demo,.banner,.note{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--sheen)}
+.box{border-radius:24px}.tile{border-radius:22px}.timer{border-radius:30px}.banner,.note{border-radius:18px}
+.note.warn{background:var(--redsoft);border-color:rgba(255,107,92,.3)}
+.banner>:first-child{flex:1 1 240px}
+.tile:hover{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.tile span{font-size:12px}.tile b{font-size:40px}
+
+/* Buttons: Pillen */
+button,.btn{border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);font-weight:500;box-shadow:var(--sheen);padding:10px 20px}
+button:hover,.btn:hover{background:rgba(255,255,255,.11)}
+.pri{background:linear-gradient(135deg,var(--warm1),var(--warm2));border-color:transparent;color:var(--onwarm);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px -10px rgba(255,100,110,.7)}
+.pri:hover{background:linear-gradient(135deg,#ffc196,#ff86a2)}
+.hib{background:rgba(255,255,255,.92);border:1px solid transparent;color:#0b0b0d;font-weight:600}.hib:hover{background:#fff}
+.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--cobalt)}
+.ghost:hover{background:rgba(255,255,255,.06)}
+.danger{color:var(--red);border-color:rgba(255,107,92,.35);background:rgba(255,107,92,.06)}.danger:hover{background:var(--redsoft)}
+.chip{border-radius:999px;font-weight:500}
+.chip.on{background:rgba(255,255,255,.92);border-color:transparent;color:#0b0b0d}
+.days button{border-radius:18px}
+.days button.on{background:rgba(255,255,255,.92);color:#0b0b0d;border-color:transparent}
+.ck{border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.04);box-shadow:none;padding:0}
+.ck.on{background:linear-gradient(135deg,var(--warm1),var(--warm2));border-color:transparent;color:var(--onwarm)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--warm1);outline-offset:3px;box-shadow:none}
+
+/* Eingaben */
+input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--edge);border-radius:16px;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:rgba(244,241,236,.38)}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,176,122,.7);background:rgba(255,255,255,.07)}
+select option{background:#151518;color:var(--ink)}
+input[type=checkbox]{accent-color:var(--warm2)}
+label.f{font-weight:500;color:var(--grey);font-size:13px}
+
+/* FAB */
+.fab{border-radius:999px;padding:14px 22px;bottom:calc(88px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 36px -10px rgba(255,100,110,.8)}
+
+/* Lineal als Glas-Kapsel */
+.rtrack{height:46px;border-radius:16px;background-color:rgba(255,255,255,.07);border:1px solid var(--edge);box-shadow:var(--sheen);color:var(--ink);
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,transparent 1px calc(100%/14));background-size:100% 16px}
+.rtrack::after{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px calc(100%/28));opacity:.6;height:8px}
+.rnum{font-weight:500}.rnum.today{opacity:1}
+.rnum.today{background:#f4f1ec;color:#0b0b0d;border-radius:999px;padding:3px 7px;box-shadow:0 0 18px rgba(255,176,122,.6)}
+.mark b{border-radius:999px;padding:4px 10px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px -6px rgba(0,0,0,.8)}
+.mark i{background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.15))}
+
+/* Zeitleiste */
+.tl .h{border-top:0}
+.tl .h::after{content:"";position:absolute;left:52px;right:0;top:0;border-top:1px solid var(--line)}
+.tl .h span{background:none;top:-9px}
+.les{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -14px rgba(0,0,0,.9)}
+.les::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));pointer-events:none}
+.les>*{position:relative}
+.now{background:linear-gradient(90deg,var(--warm1),var(--warm2));height:2px;box-shadow:0 0 12px rgba(255,111,145,.8)}
+.now::before{background:var(--warm1);box-shadow:0 0 12px var(--warm1)}
+
+/* Blätter (Sheets) und Toast: Glas mit Blur */
+.sheetbg{background:rgba(0,0,0,.55)}
+.sheet{background:rgba(22,22,26,.78);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border:1px solid var(--edge);border-bottom:0;box-shadow:var(--sheen),0 -20px 60px -20px rgba(0,0,0,.9);border-radius:32px 32px 0 0}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:-8px auto 12px}
+@media(min-width:700px){.sheet{border-radius:32px!important;border-bottom:1px solid var(--edge)}.sheet::before{display:none}}
+.toast{background:rgba(36,36,40,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--sheen),0 12px 30px -10px rgba(0,0,0,.8);font-weight:500}
+.thumbs img{border-radius:14px;border:1px solid var(--edge)}
+
+/* Startseite */
+.band{background:transparent}
+.band h1{font-size:clamp(46px,8.5vw,84px);font-weight:500;letter-spacing:-.055em}
+.band .lead{color:rgba(244,241,236,.72)}
+.band .kicker{color:rgba(244,241,236,.6)}
+.band .hib{background:rgba(255,255,255,.92);color:#0b0b0d;border-color:transparent}
+.demo{color:var(--ink);border-radius:32px;box-shadow:var(--sheen),var(--lift),0 40px 90px -40px rgba(255,110,90,.45)}
+.feat div{border-top:1px solid var(--edge)}
+.steps div{border-radius:24px}
+.steps div::before{background:linear-gradient(135deg,var(--warm1),var(--warm2));color:var(--onwarm);font-weight:600;box-shadow:0 0 20px -4px rgba(255,111,145,.7)}
+.trust{border-radius:32px}
+.foot{border-top:1px solid var(--line)}
+
+/* Lernen */
+.ring .rbg{stroke:rgba(255,255,255,.08)}
+.ring .rfg{filter:drop-shadow(0 0 6px rgba(255,255,255,.25))}
+.wbar{background:rgba(255,255,255,.05);border-radius:12px}
+.wbar i{background:linear-gradient(0deg,var(--warm3),var(--warm2) 55%,var(--warm1));border-radius:12px 12px 4px 4px;box-shadow:0 0 18px -4px rgba(255,111,145,.7)}
+.qbar{background:rgba(255,255,255,.08)}
+.face{border:1px solid var(--edge);background:linear-gradient(160deg,rgba(40,40,46,.95),rgba(18,18,22,.95));border-radius:30px;box-shadow:var(--sheen),var(--lift)}
+.face.back{background:linear-gradient(140deg,var(--warm1),var(--warm2) 60%,var(--warm3));color:var(--onwarm);border-color:transparent}
+.face.back small{color:rgba(26,9,6,.7)}
+
+/* Begrüßung: tiefes Schwarz mit Glühen */
+.intro{background:radial-gradient(70% 40% at 50% 110%,rgba(255,112,58,.45),transparent 70%),radial-gradient(45% 30% at 85% 100%,rgba(255,80,140,.28),transparent 70%),radial-gradient(45% 30% at 12% 104%,rgba(140,90,255,.25),transparent 70%),#050506}
+.intro .ibars i{background:rgba(255,255,255,.16)}
+.intro button{background:rgba(255,255,255,.08);border:1px solid var(--edge);box-shadow:var(--sheen);font-weight:500}
+.intro button.ghost{background:none;box-shadow:none}
+.intro h2{font-weight:500;letter-spacing:-.05em}
+.intro .inum{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.07em}
+.intro .irow .bign{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.04em}
+.intro .ik{font-size:12px;letter-spacing:.16em}
+
+/* Home-Aura: auf Schwarz kräftiger */
+.aura{opacity:.5}
+.band .aura{opacity:.55}
+
+/* Sanfte Bewegung: Glühen atmet langsam, Karten heben sich weich */
+@media(prefers-reduced-motion:no-preference){
+ body::before{animation:glow 14s ease-in-out infinite alternate}
+ .tabs a{transition:background .35s cubic-bezier(.2,.8,.2,1),color .25s,box-shadow .35s}
+ .box,.steps div{transition:border-color .3s,background .3s}
+ .box:hover{border-color:var(--edge-hi)}
+ .pri:hover{transform:translateY(-1px)}
+ #view.anim .rnum.today{animation:popS .6s cubic-bezier(.2,.9,.3,1.4) both .9s}
+}
+@keyframes glow{from{opacity:.8;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
 </style>
 <script src="config.js?v=5"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 </head>
 <body>
 <header class="top">
- <a class="brand" href="#start" aria-label="Takt, zur Startseite"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0b0b0b"/><rect x="5" y="17" width="20" height="7" rx="2" fill="#fff"/><path d="M8 17v-3M11.5 17v-5M15 17v-3M18.5 17v-5M22 17v-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Takt</a>
+ <a class="brand" href="#start" aria-label="Takt, zur Startseite"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset=".55" stop-color="#ff6f91"/><stop offset="1" stop-color="#9b72ff"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lgw)"/><rect x="5" y="17" width="20" height="7" rx="2" fill="#fff"/><path d="M8 17v-3M11.5 17v-5M15 17v-3M18.5 17v-5M22 17v-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Takt</a>
  <span class="acct" id="acct" hidden><i></i><span></span></span>
  <button class="ghost" id="btnSettings">Einstellungen</button>
 </header>

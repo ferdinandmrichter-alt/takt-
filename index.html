@@ -956,6 +956,65 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 .wd.now::before{display:none}
 .wbar i{border-radius:12px 12px 6px 6px}
 .wd.now .wbar i{background:linear-gradient(0deg,var(--flieder),var(--bernstein))}
+
+/* ===== Stundenplan: ganze Woche ===== */
+.wsec{padding-bottom:18px!important}
+.wplan{display:grid;grid-template-columns:clamp(34px,3.4vw,58px) repeat(5,minmax(0,1fr));gap:0 clamp(4px,.6vw,12px);margin-top:6px;--k:1px}
+@media(min-width:700px){.wplan{--k:1.25px}}
+@media(min-width:1600px){.wplan{--k:1.55px}}
+.whd{height:52px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px 0 10px;border-radius:var(--r-m);margin-bottom:8px}
+.whd span{display:flex;flex-direction:column;line-height:1.1}
+.whd b{font-weight:600;font-size:clamp(14px,1vw,17px)}
+.whd small{font-size:12px;color:rgba(242,246,249,.5)}
+.wcol.td .whd{background:rgba(var(--koralle-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--koralle-rgb),.3)}
+.wcol.td .whd b,.wcol.td .whd small{color:var(--koralle)}
+.wadd{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:rgba(242,246,249,.6);background:transparent;border-color:transparent}
+.wadd:hover{background:rgba(255,255,255,.08);color:#fff}
+.wbody{position:relative;height:calc(var(--min) * var(--k))}
+.wcol .wbody{border-radius:var(--r-m);background:rgba(255,255,255,.02)}
+.wcol.td .wbody{background:rgba(var(--koralle-rgb),.045)}
+.wbody>i{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.055)}
+.wax .wbody span{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:rgba(242,246,249,.45);font-variant-numeric:tabular-nums}
+.wax .wbody span:first-child{transform:none}
+.wl{position:absolute;margin:0;padding:6px 9px;border:0;border-radius:var(--r-s);color:var(--onfach);text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;overflow:hidden;min-height:0;line-height:1.15;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -12px rgba(0,0,0,.9);font-weight:400}
+.wl::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);pointer-events:none}
+.wl>*{position:relative}
+.wl b{font-weight:650;font-size:clamp(12px,.85vw,15px);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.wl span{font-size:12px;opacity:.75}
+.wl em{position:absolute;right:6px;top:5px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.22);border-radius:999px;padding:0 6px}
+.wl.kurz span{display:none}
+.wl.anders{opacity:.38;filter:saturate(.6)}
+.wl.jetzt{box-shadow:0 0 0 2px var(--bernstein),0 0 22px -2px rgba(var(--koralle-rgb),.9)}
+.wl:hover{filter:brightness(1.07)}
+.wnow{position:absolute;left:-3px;right:-3px;height:2px;border-radius:999px;background:var(--bernstein);box-shadow:0 0 12px rgba(var(--koralle-rgb),.9);z-index:2;pointer-events:none}
+.wnow::before{content:"";position:absolute;left:-3px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bernstein)}
+@media(max-width:699px){
+ .wsec{padding-left:12px!important;padding-right:12px!important}
+ .wplan{gap:0 3px}
+ .whd{flex-direction:column;justify-content:center;height:auto;padding:6px 0;gap:2px;text-align:center}
+ .whd span{align-items:center}
+ .wadd{width:26px;height:26px;min-height:26px;font-size:16px}
+ .wl{padding:5px 4px;border-radius:10px}
+ .wl b{font-size:11px;letter-spacing:-.01em}
+ .wl span{display:none}
+ .wl em{right:2px;top:2px;font-size:9px;padding:0 4px}
+ .wax .wbody span{font-size:10px;right:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #view.anim .wl{animation:zellePop .6s var(--feder) both;animation-delay:calc(.15s + var(--i,0)*.025s)}
+ .wnow::before{animation:pulse 2s ease-in-out infinite}
+}
+
+.wl{align-items:flex-start;text-align:left}
+.wl b{overflow-wrap:normal;word-break:normal;max-width:100%}
+@media(max-width:699px){
+ .wsec{padding-left:8px!important;padding-right:8px!important}
+ .wplan{grid-template-columns:28px repeat(5,minmax(0,1fr));gap:0 2px}
+ .whd{height:72px;margin-bottom:6px}
+ .wl{padding:4px 3px}
+ .wl b{font-size:10.5px;letter-spacing:-.015em}
+ .wax .wbody span{font-size:9.5px;right:2px}
+}
 </style>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1386,6 +1445,26 @@ function timeline(list,opts={}){
  return `<div class="tl" style="height:${(b-a)*k+12}px">${hs}${les}${now}</div>`;
 }
 
+/* ---------- Stundenplan als Wochenraster: Mo bis Fr nebeneinander, Zeitachse links ---------- */
+function wochenplan(){
+ const now=new Date(),heute=now.getDay(),nm=now.getHours()*60+now.getMinutes(),ab=!!S.profil.abAktiv,wj=wocheJetzt(now);
+ let a=Math.min(...S.stunden.map(s=>mins(s.beginn))),b=Math.max(...S.stunden.map(s=>mins(s.ende)));
+ a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;if(b<=a)b=a+60;
+ const P=m=>((m-a)/(b-a)*100).toFixed(3);
+ let ax="",ln="";for(let m=a;m<=b;m+=60){ax+=`<span style="top:${P(m)}%">${pad(m/60)}:00</span>`;if(m>a&&m<b)ln+=`<i style="top:${P(m)}%"></i>`}
+ const mo=today0();mo.setDate(mo.getDate()-((mo.getDay()+6)%7));
+ let i=0;
+ const cols=[1,2,3,4,5].map(t=>{const d=new Date(mo);d.setDate(mo.getDate()+t-1);const td=t===heute;
+  const list=S.stunden.filter(s=>s.tag===t).sort((x,y)=>x.beginn.localeCompare(y.beginn));
+  const les=list.map(s=>{const f=fach(s.fachId),dur=mins(s.ende)-mins(s.beginn);
+   const lane=s.woche==="A"?"left:3px;right:calc(50% + 2px)":s.woche==="B"?"left:calc(50% + 2px);right:3px":"left:3px;right:3px";
+   const anders=ab&&s.woche!=="alle"&&s.woche!==wj,jetzt=td&&!anders&&nm>=mins(s.beginn)&&nm<mins(s.ende);
+   return`<button class="wl${dur<40?" kurz":""}${anders?" anders":""}${jetzt?" jetzt":""}" data-edit-stunde="${esc(s.id)}" style="top:${P(mins(s.beginn))}%;height:${(P(mins(s.ende))-P(mins(s.beginn))).toFixed(3)}%;${lane};background:${col(f.farbe)};--i:${i++}" aria-label="${esc(f.name)}, ${TAGLANG[t]} ${esc(s.beginn)} bis ${esc(s.ende)}${s.woche!=="alle"?", nur "+esc(s.woche)+"-Woche":""}, bearbeiten"><b>${esc(f.name)}</b><span>${esc(s.beginn)} bis ${esc(s.ende)}</span>${s.woche!=="alle"?`<em>${esc(s.woche)}</em>`:""}</button>`}).join("");
+  const nl=td&&nm>=a&&nm<=b?`<b class="wnow" style="top:${P(nm)}%" aria-hidden="true"></b>`:"";
+  return`<div class="wcol${td?" td":""}" role="group" aria-label="${TAGLANG[t]}"><div class="whd"><span><b>${TAGE[t]}</b><small>${d.getDate()}.${d.getMonth()+1}.</small></span><button class="wadd" data-neu-tag="${t}" aria-label="Stunde am ${TAGLANG[t]} hinzufügen">+</button></div><div class="wbody">${ln}${les}${nl}</div></div>`}).join("");
+ return`<div class="wplan" style="--min:${b-a}"><div class="wax" aria-hidden="true"><div class="whd"></div><div class="wbody">${ax}</div></div>${cols}</div>`;
+}
+
 /* ---------- Dashboard: Orbit (14 Tage als Ring), Statusliste, Notenvergleich ---------- */
 function uebersicht(d,st,pr){
  const istHeute=daysUntil(ymd(d))===0,wd=TAGLANG[d.getDay()];
@@ -1597,11 +1676,9 @@ morgen(){
 },
 plan(){
  if(!S.faecher.length)return `<h1>Stundenplan.</h1><p class="lead">Einmal eintragen, dann weiß Takt jeden Tag, was dran ist.</p>${keinFach}`;
- const st=S.stunden.filter(s=>s.tag===planTag).sort((a,b)=>a.beginn.localeCompare(b.beginn)||a.woche.localeCompare(b.woche));
- const istHeute=new Date().getDay()===planTag;
- return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?"Diese Woche ist "+wocheJetzt(new Date())+"-Woche. Stunden nur für A oder B stehen nebeneinander.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
- <div class="days" role="group" aria-label="Tag wählen">${[1,2,3,4,5].map(t=>`<button class="${t===planTag?"on":""}" data-tag="${t}" aria-pressed="${t===planTag}">${TAGE[t]}</button>`).join("")}</div>
- <section class="sec"><h3>${TAGLANG[planTag]} <span class="sub">${st.length?st.length+(st.length===1?" Stunde":" Stunden")+" · antippen zum Bearbeiten":""}</span></h3>${st.length?timeline(st,{edit:true,today:istHeute}):`<p class="empty">Am ${TAGLANG[planTag]} ist noch nichts eingetragen.</p>`}</section>
+ const n=S.stunden.length,wj=wocheJetzt(new Date());
+ return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?"Diese Woche ist "+wj+"-Woche. Stunden nur für A oder B stehen nebeneinander, die der anderen Woche sind blasser.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
+ <section class="sec wsec"><h3>Woche <span class="sub">${n?n+(n===1?" Stunde":" Stunden")+" · Stunde antippen zum Bearbeiten":""}</span></h3>${n?wochenplan():`<p class="empty">Noch keine Stunden eingetragen. Fang mit Montag an.</p>`}</section>
  <button class="pri wide" id="neueStunde">Stunde hinzufügen</button>`;
 },
 lernen(){
@@ -1958,6 +2035,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(t.id==="btnSettings"){location.hash="#einstellungen";return}
  if(t.id==="fab")return materialSheet();
  if(d.tag){planTag=+d.tag;return route()}
+ if(d.neuTag){planTag=+d.neuTag;return stundeSheet()}
  if(d.quick){if(S.faecher.some(f=>f.name===d.quick))return;S.faecher.push({id:uid(),name:d.quick,lehrer:"",farbe:FARBEN[S.faecher.length%FARBEN.length],gewichtung:["Mathe","Deutsch","Englisch"].includes(d.quick)?2:1});save("faecher");route();return toast(d.quick+" hinzugefügt")}
  if(d.editFach)return fachSheet(S.faecher.find(f=>f.id===d.editFach));
  if(d.editStunde){const s=S.stunden.find(s=>s.id===d.editStunde);return s&&stundeSheet({...s})}

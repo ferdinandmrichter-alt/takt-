@@ -228,6 +228,17 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-size:clamp(19px,5vw,24px);font-weight:600;line-height:1.3;border:2px solid var(--ink);background:var(--bg);color:var(--ink);overflow:auto}
 .face small{font-size:13px;font-weight:500;color:var(--grey)}
 .face.back{transform:rotateY(180deg);background:var(--ink);color:var(--bg)}
+.qopts{margin:0 0 14px}.qopts .chip{font-size:14px;min-height:40px;padding:6px 14px}
+.qact{flex-wrap:nowrap}.qact .qb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 6px;font-size:17px}
+.qb small{font-size:12px;font-weight:500;opacity:.78;line-height:1.2;text-align:center}
+.qb.vorschlag{outline:3px solid var(--ink);outline-offset:3px}
+.flip.klein{height:min(220px,30vh)}.qtipp{margin:16px 0 0}.qin-row{display:flex;gap:8px}.qin-row input{flex:1;min-width:0}.qin-row button{flex:none}
+.qres{margin:10px 0 0;font-weight:600;min-height:1.4em;color:var(--ink)}.qres:empty{display:none}.qres span{display:block;font-weight:500;color:var(--grey);font-size:14px;margin-top:2px}
+.khint{display:none;text-align:center;margin:16px 0 0;font-size:13px}.khint span{white-space:nowrap}.khint kbd{font:inherit;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+@media(pointer:fine){.khint{display:block}}
+.qleer{font-style:italic;font-weight:500;opacity:.6}
+.qsum{margin:22px 0 14px}.qsum .tile{text-align:center;transform:none!important}
+@media(prefers-reduced-motion:reduce){.flip .in,.flip.on .in,.flip .face.back{transform:none!important}.flip:not(.on) .face.back,.flip.on .face:not(.back){visibility:hidden}}
 .done:not(.row){text-align:center;padding:20px 0 6px}.done:not(.row) b{font:800 72px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}.done p{color:var(--grey);margin:8px 0 0}
 .burst{position:fixed;left:50%;top:45%;width:0;height:0;z-index:80;pointer-events:none}
 .burst i{position:absolute;width:10px;height:10px;border-radius:3px;background:var(--c);animation:burst 1s cubic-bezier(.15,.7,.3,1) forwards}
@@ -1624,6 +1635,25 @@ function feiern(c){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
 const ABSTAND=[0,1,2,4,8,16];
 const kBox=k=>Math.max(1,Math.min(5,Math.round(+k.box)||1));
 const faellig=k=>!k.faellig||k.faellig<=ymd(new Date());
+const kTxt=t=>t==null?"":String(t).trim();
+/* Nächster Termin je Bewertung: 1 Nochmal (Fach 1, heute nochmal), 2 Schwer (Fach bleibt, kurzer Abstand), 3 Gewusst (ein Fach höher).
+   Gehört die Karte zu einer kommenden Prüfung, kommt sie spätestens am Tag davor wieder (am Prüfungstag: heute). */
+function kPlan(k,note){const b=kBox(k),box=note===1?1:note===2?b:Math.min(5,b+1);
+ let tage=note===1?0:note===2?Math.max(1,Math.floor(ABSTAND[b]/2)):ABSTAND[box],cap=null;
+ const p=k.pruefungId&&S.pruefungen.find(x=>x.id===k.pruefungId);
+ if(p&&p.datum){const d=daysUntil(p.datum);if(d>=0&&tage>Math.max(0,d-1)){tage=Math.max(0,d-1);cap=d}}
+ const due=new Date();due.setDate(due.getDate()+tage);return{box,tage,faellig:ymd(due),cap}}
+function kWann(pl,note){const t=pl.tage===0?(note===1?"jetzt":"heute"):pl.tage===1?"morgen":"in "+pl.tage+" Tagen";
+ return pl.cap==null?t:t+"<br>"+(pl.cap===0?"Prüfungstag":"vor der Prüfung")}
+/* Getippte Antwort tolerant vergleichen: Groß/Klein, Umlaute/ß, Akzente, Satzzeichen, Artikel und kleine Tippfehler. */
+const kNorm=s=>kTxt(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const kOhneArt=s=>s.replace(/^(der|die|das|den|dem|ein|eine|the|a|an|to|le|la|les|l|un|une|el|los|las)\s+/,"");
+function kVergleich(ein,soll){const e=kNorm(ein);if(!e)return{note:1,txt:"Keine Antwort."};
+ const alt=[soll,...kTxt(soll).split(/[,;/]|\s+oder\s+|\s+or\s+/)].map(kNorm).filter(Boolean);let best=1;
+ for(const a of alt)for(const[x,y]of[[e,a],[kOhneArt(e),kOhneArt(a)]]){if(!x||!y)continue;if(x===y)return{note:3,txt:"Richtig."};
+  const d=lev(x,y),t=y.length<4?0:y.length<8?1:y.length<15?2:3;if(d<=t)best=Math.max(best,2.5);
+  else if((t>=2&&d<=2*t)||(x.length>=3&&(y.includes(x)||x.includes(y))))best=Math.max(best,2)}
+ return best===2.5?{note:3,txt:"Richtig, bis auf einen kleinen Tippfehler."}:best===2?{note:2,txt:"Fast. Vergleich genau mit der Rückseite."}:{note:1,txt:"Das stimmt noch nicht."}}
 async function karteSave(k){const i=S.karten.findIndex(x=>x.id===k.id);i>=0?S.karten[i]=k:S.karten.push(k);return saveMat(k)}
 async function karteDel(id){S.karten=S.karten.filter(x=>x.id!==id);return delMat(id)}
 function kartenText(fid){
@@ -1636,10 +1666,10 @@ function kartenText(fid){
  return s;
 }
 function parseKarten(t){return String(t).split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).map(l=>{const m=l.split(/\s*\|\s*|\t|\s+–\s+|\s+-\s+|\s*;;\s*/);return m.length>=2?{vorne:m[0].replace(/^\*\*|\*\*$/g,"").trim(),hinten:m.slice(1).join(" – ").replace(/^\*\*|\*\*$/g,"").trim()}:null}).filter(k=>k&&k.vorne&&k.hinten&&!/^frage$/i.test(k.vorne))}
-function deckSheet(fid){const f=fach(fid),ks=S.karten.filter(k=>k.fachId===fid).sort((a,b)=>a.box-b.box||b.erstellt-a.erstellt);
+function deckSheet(fid){const f=fach(fid),ks=S.karten.filter(k=>k.fachId===fid).sort((a,b)=>kBox(a)-kBox(b)||(+b.erstellt||0)-(+a.erstellt||0));
  sheet("Karteikarten "+f.name,`<p class="sub" style="margin-top:0">${ks.length} Karte${ks.length===1?"":"n"} · ${ks.filter(faellig).length} heute fällig. Karten, die du weißt, kommen seltener wieder.</p>
  <div class="actions" style="margin-top:12px"><button class="pri" data-neuekarte="${esc(fid)}">Karte schreiben</button><button class="hib" data-kclaude="${esc(fid)}">Mit Claude erstellen</button><button data-kimport="${esc(fid)}">Karten einfügen</button></div>
- <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${kBox(k)}">${"●".repeat(kBox(k))}${"○".repeat(5-kBox(k))}</span><div class="grow"><b>${esc(k.vorne)}</b><div class="sub">${esc(k.hinten.slice(0,80))}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
+ <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${kBox(k)}">${"●".repeat(kBox(k))}${"○".repeat(5-kBox(k))}</span><div class="grow"><b>${kTxt(k.vorne)?esc(kTxt(k.vorne)):`<span class="qleer">Ohne Vorderseite</span>`}</b><div class="sub">${kTxt(k.hinten)?esc(kTxt(k.hinten).slice(0,80)):`<span class="qleer">Ohne Rückseite</span>`}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
 function karteSheet(k,fid){k=k||{fachId:fid};
  sheet(k.id?"Karte bearbeiten":"Neue Karte",`<label class="f" for="kv">Vorderseite (Frage)</label><textarea id="kv" style="min-height:80px" maxlength="400">${esc(k.vorne||"")}</textarea>
  <label class="f" for="kh">Rückseite (Antwort)</label><textarea id="kh" style="min-height:80px" maxlength="800">${esc(k.hinten||"")}</textarea>
@@ -1661,19 +1691,43 @@ let Q=null;
 function abfrage(fid,pid){let ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&(!pid||k.pruefungId===pid)&&faellig(k));
  if(pid&&!ks.length)ks=S.karten.filter(k=>k.pruefungId===pid);
  if(!ks.length){toast("Heute ist nichts fällig");return}
- Q={fid,liste:ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),i:0,ok:0,nochmal:0,wieder:new Set()};abfrageZeigen()}
-function abfrageZeigen(){if(!Q)return;
- if(Q.i>=Q.liste.length){const f=Q.fid?fach(Q.fid):null;sheet("Geschafft",`<div class="done"><b data-count="${Q.ok}">${Q.ok}</b><p>von ${Q.ok+Q.nochmal} Antworten gewusst${Q.fid?" in "+esc(f.name):""}.</p></div><div class="actions" style="justify-content:center"><button class="pri" data-close>Fertig</button></div>`);feiern(Q.fid?col(f.farbe):"var(--ink)");countUp($("#sheet"));Q=null;if(location.hash==="#lernen")route();return}
- const k=S.karten.find(x=>x.id===Q.liste[Q.i]);if(!k){Q.i++;return abfrageZeigen()}const f=fach(k.fachId);
+ const liste=ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),start={};liste.forEach(id=>{start[id]=kBox(S.karten.find(k=>k.id===id))});
+ Q={fid,liste,i:0,n:{1:0,2:0,3:0},start,wieder:{}};abfrageZeigen()}
+function abfrageEnde(){const f=Q.fid?fach(Q.fid):null,n=Q.n,ges=n[1]+n[2]+n[3];
+ const hoch=Object.keys(Q.start).filter(id=>{const k=S.karten.find(x=>x.id===id);return k&&kBox(k)>Q.start[id]}).length;
+ sheet("Geschafft",`<div class="done"><b data-count="${n[3]}">${n[3]}</b><p>von ${ges} Antwort${ges===1?"":"en"} gewusst${f?" in "+esc(f.name):""}.</p></div>
+ <div class="tiles qsum" id="qsum"><div class="tile"><b data-count="${n[2]}">${n[2]}</b><span>schwer</span></div><div class="tile"><b data-count="${n[1]}">${n[1]}</b><span>nochmal</span></div><div class="tile"><b data-count="${hoch}">${hoch}</b><span>${hoch===1?"Karte":"Karten"} ein Fach höher</span></div></div>
+ <p class="sub" style="text-align:center;margin:0">${hoch===1?"Diese Karte kommt jetzt seltener wieder.":hoch?"Diese Karten kommen jetzt seltener wieder.":n[1]?"Die schweren Karten kommen bald wieder. Bleib dran.":"Gut gemacht."}</p>
+ <div class="actions" style="justify-content:center"><button class="pri" data-close>Fertig</button></div>`,".actions [data-close]");
+ feiern(f?col(f.farbe):"var(--ink)");countUp($("#sheet"));Q=null;if(location.hash==="#lernen")route()}
+function abfrageZeigen(fokus){if(!Q)return;
+ if(Q.i>=Q.liste.length)return abfrageEnde();
+ const k=S.karten.find(x=>x.id===Q.liste[Q.i]);if(!k){Q.i++;return abfrageZeigen()}
+ const f=fach(k.fachId),tipp=!!S.profil.abfrageTipp,umk=!!S.profil.abfrageUmkehr,vo=kTxt(umk?k.hinten:k.vorne),hi=kTxt(umk?k.vorne:k.hinten);
+ const seite=t=>t?esc(t):`<span class="qleer">(leer)</span>`,NAME={1:"Nochmal",2:"Schwer",3:"Gewusst"};
  sheet(f.name+" · "+(Q.i+1)+" von "+Q.liste.length,`<div class="qbar"><i style="width:${(Q.i/Q.liste.length*100).toFixed(1)}%;background:${col(f.farbe)}"></i></div>
- <button class="flip" id="flip" aria-label="Karte umdrehen"><span class="in"><span class="face"><span>${esc(k.vorne)}</span><small>Tippen zum Umdrehen</small></span><span class="face back"><span>${esc(k.hinten)}</span></span></span></button>
- <div class="actions qact" id="qact" style="visibility:hidden"><button class="go danger" id="qNo" style="flex:1">Nochmal</button><button class="go pri" id="qYes" style="flex:1">Gewusst</button></div>`);
- const flip=()=>{$("#flip").classList.add("on");$("#qact").style.visibility="visible"};$("#flip").onclick=flip;
- const ant=async ok=>{const heute=new Date();let box=ok?Math.min(5,(k.box||1)+1):1;if(!ok&&!Q.wieder.has(k.id)){Q.wieder.add(k.id);Q.liste.push(k.id)}
-  const due=new Date(heute);due.setDate(due.getDate()+(ok?ABSTAND[box]:0));ok?Q.ok++:Q.nochmal++;Q.i++;
-  karteSave({...k,box,faellig:ymd(due)});abfrageZeigen()};
- $("#qYes").onclick=()=>ant(true);$("#qNo").onclick=()=>ant(false);
+ <div class="chips qopts"><button class="chip${tipp?" on":""}" id="qTipp" aria-pressed="${tipp}">Antwort tippen</button><button class="chip${umk?" on":""}" id="qUmk" aria-pressed="${umk}">Richtung umkehren</button></div>
+ <button class="flip${tipp?" klein":""}" id="flip"><span class="in"><span class="face" id="qVorne"><span>${seite(vo)}</span><small>${tipp?"Schreib unten deine Antwort":"Tippen zum Umdrehen"}</small></span><span class="face back" id="qHinten" aria-hidden="true"><span>${seite(hi)}</span></span></span></button>
+ ${tipp?`<form class="qtipp" id="qForm" novalidate><label class="f" for="qin">Deine Antwort</label><div class="qin-row"><input id="qin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="800"><button class="pri" id="qCheck" type="submit">Prüfen</button></div><p class="qres" id="qres" aria-live="polite"></p></form>`:""}
+ <div class="actions qact" id="qact" style="visibility:hidden">${[1,2,3].map(n=>`<button class="go qb${n===3?" pri":""}" data-note="${n}"><span>${NAME[n]}</span><small>${kWann(kPlan(k,n),n)}</small></button>`).join("")}</div>
+ <p class="khint sub"><span><kbd>Leertaste</kbd> umdrehen</span> · <span><kbd>1</kbd> Nochmal</span> · <span><kbd>2</kbd> Schwer</span> · <span><kbd>3</kbd> Gewusst</span></p>`,fokus||(tipp?"#qin":"#flip"));
+ const umdrehen=()=>{const fl=$("#flip");if(!fl||fl.classList.contains("on"))return;fl.classList.add("on");$("#qVorne").setAttribute("aria-hidden","true");$("#qHinten").removeAttribute("aria-hidden");
+  $("#qact").style.visibility="visible";if($("#qin")){$("#qin").readOnly=true;$("#qCheck").disabled=true}};
+ $("#flip").onclick=umdrehen;
+ if(tipp)$("#qForm").onsubmit=e=>{e.preventDefault();if($("#flip").classList.contains("on"))return;const ein=$("#qin").value,r=kVergleich(ein,hi);umdrehen();
+  $("#qres").innerHTML=esc(r.txt)+(r.note<3&&kTxt(ein)?`<span>Deine Antwort: ${esc(kTxt(ein))}</span>`:"");
+  const b=$(`#qact [data-note="${r.note}"]`);b.classList.add("vorschlag");b.focus({preventScroll:true})};
+ $("#qTipp").onclick=()=>{S.profil.abfrageTipp=!tipp;save("profil");abfrageZeigen(tipp?"#qTipp":"#qin")};
+ $("#qUmk").onclick=()=>{S.profil.abfrageUmkehr=!umk;save("profil");abfrageZeigen("#qUmk")};
+ $("#qact").onclick=e=>{const b=e.target.closest("[data-note]");if(!b||!Q)return;const note=+b.dataset.note,pl=kPlan(k,note);Q.n[note]++;
+  if(note===1&&(Q.wieder[k.id]||0)<3){Q.wieder[k.id]=(Q.wieder[k.id]||0)+1;Q.liste.push(k.id)}Q.i++;
+  karteSave({...k,box:pl.box,faellig:pl.faellig});abfrageZeigen()};
 }
+/* Tastatur in der Abfrage: Leertaste/Enter dreht um, danach 1/2/3 bewertet. */
+document.addEventListener("keydown",e=>{if(!Q||e.ctrlKey||e.metaKey||e.altKey||!$("#sheetbg").classList.contains("open"))return;const fl=$("#sheet #flip");if(!fl)return;
+ const t=e.target;if(t instanceof HTMLElement&&t.matches("input,textarea,select")&&!t.readOnly)return;
+ if(!fl.classList.contains("on")){if((e.key===" "||e.key==="Enter")&&!(t instanceof HTMLElement&&t.closest(".qopts,#qForm"))){e.preventDefault();fl.click()}return}
+ if(/^[123]$/.test(e.key)){e.preventDefault();$(`#qact [data-note="${e.key}"]`)?.click()}});
 function countUp(root){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;(root||document).querySelectorAll("[data-count]").forEach(el=>{const raw=String(el.dataset.count),z=+raw;if(!(z>0))return;const dez=(raw.split(".")[1]||"").length;const suf=el.textContent.replace(/^[\d.,]+/,"");const t0=performance.now(),D=dez?1100:900;
  const st=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,4);el.textContent=(z*e).toLocaleString("de-DE",{minimumFractionDigits:dez,maximumFractionDigits:dez})+suf;if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 
@@ -2073,7 +2127,7 @@ function mRow(m){const f=fach(m.fachId),d=new Date(m.erstellt),src=matSrc(m);
 
 /* ---------- Sheets ---------- */
 let lastFocus=null;
-function sheet(title,html){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
+function sheet(title,html,fokus){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=(fokus&&$("#sheet "+fokus))||$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
 function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 
 function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%FARBEN.length]);
@@ -2496,7 +2550,7 @@ function importPruefen(o){
   kartenIn=arr(o.karten,20000).filter(k=>k.id&&k.vorne&&k.hinten),zettelIn=arr(o.zettel,2000).filter(z=>z.id&&z.md);
  const fIds=faecherIn.map(f=>neueId(f.id,fM)),pIds=pruefIn.map(p=>neueId(p.id,pM)),mIds=matIn.map(m=>neueId(m.id,mM)),kIds=kartenIn.map(k=>neueId(k.id)),zIds=zettelIn.map(z=>neueId(z.id));
  const pr=o.profil,sc=isO(pr.schule)?pr.schule:null,profil={};
- ["setupDone","introAus","abAktiv","elternOk"].forEach(k=>{if(typeof pr[k]==="boolean")profil[k]=pr[k]});
+ ["setupDone","introAus","abAktiv","elternOk","abfrageTipp","abfrageUmkehr"].forEach(k=>{if(typeof pr[k]==="boolean")profil[k]=pr[k]});
  if(typeof pr.ab16==="boolean"||pr.ab16===null)profil.ab16=pr.ab16;
  if(pr.klasse!=null){const k=num(pr.klasse,1,13,null);if(k!=null)profil.klasse=Math.round(k)}
  if(typeof pr.land==="string")profil.land=str(pr.land,60);

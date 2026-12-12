@@ -99,7 +99,7 @@ test.describe('Heute dran', () => {
     // Karten: öffnet die Abfrage, danach abgehakt
     await page.locator('#heute .hpkt').nth(0).click();
     await page.locator('#flip').click();
-    await page.locator('#qYes').click();
+    await page.locator('#qact [data-note="3"]').click();
     await page.locator('#sheet [data-close]').last().click();
     await expect(page.locator('#heute .hpkt').nth(0)).toContainText('Karten wiederholt');
     await expect(page.locator('#heute')).toContainText('2 von 3 erledigt');

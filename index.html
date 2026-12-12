@@ -1883,7 +1883,7 @@ function abfrage(fid,pid){let ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&(!pi
  if(!ks.length){toast("Heute ist nichts fällig");return}
  const liste=ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),start={};liste.forEach(id=>{start[id]=kBox(S.karten.find(k=>k.id===id))});
  Q={fid,liste,i:0,n:{1:0,2:0,3:0},start,wieder:{}};abfrageZeigen()}
-function abfrageEnde(){const f=Q.fid?fach(Q.fid):null,n=Q.n,ges=n[1]+n[2]+n[3];
+function abfrageEnde(){const f=Q.fid?fach(Q.fid):null,n=Q.n,ges=n[1]+n[2]+n[3];if(ges)lernZaehlen("karten",ges);
  const hoch=Object.keys(Q.start).filter(id=>{const k=S.karten.find(x=>x.id===id);return k&&kBox(k)>Q.start[id]}).length;
  sheet("Geschafft",`<div class="done"><b data-count="${n[3]}">${n[3]}</b><p>von ${ges} Antwort${ges===1?"":"en"} gewusst${f?" in "+esc(f.name):""}.</p></div>
  <div class="tiles qsum" id="qsum"><div class="tile"><b data-count="${n[2]}">${n[2]}</b><span>schwer</span></div><div class="tile"><b data-count="${n[1]}">${n[1]}</b><span>nochmal</span></div><div class="tile"><b data-count="${hoch}">${hoch}</b><span>${hoch===1?"Karte":"Karten"} ein Fach höher</span></div></div>
@@ -2317,14 +2317,14 @@ konto(){
 fehler(){return `<span class="kicker">Keine Verbindung</span><h1>Deine Daten konnten nicht geladen werden.</h1><p class="lead">Prüf deine Internetverbindung und versuch es nochmal. Deine Daten sind sicher gespeichert.</p><div class="actions"><button class="pri go" id="retry">Nochmal versuchen</button><button class="go" id="kOut">Abmelden</button></div>`;
 }};
 
-function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum),bz=t>=0?bereitschaft(p).prozent:null;return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${esc(p.art)}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div>${bz!=null?`<div class="bbmini" title="Bereitschaft">${bbBalken(bz)}<span class="sub">${bz}&nbsp;% bereit</span></div>`:""}</div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
+function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum),bz=t>=0?bereitschaft(p).prozent:null;return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b>${p.art?" · "+esc(p.art):""}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div>${bz!=null?`<div class="bbmini" title="Bereitschaft">${bbBalken(bz)}<span class="sub">${bz}&nbsp;% bereit</span></div>`:""}</div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
 const matSrc=m=>typeof m.data==="string"&&m.data.startsWith("data:image/")?m.data:"";
 function mRow(m){const f=fach(m.fachId),d=zeit(m.erstellt),src=matSrc(m);
  return`<div class="row" data-open-mat="${esc(m.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz"}<div class="sub">${d?`${d.getDate()}.${d.getMonth()+1}. ${pad(d.getHours())}:${pad(d.getMinutes())}`:"Ohne Datum"}${m.typ==="pdf"&&m.name?" · "+esc(String(m.name).slice(0,40)):""}${m.text?" · "+esc(String(m.text).slice(0,60)):""}</div></div>${m.typ==="foto"?imgTag(m,"width:52px;height:52px;object-fit:cover;border-radius:10px"):""}</div>`}
 
 /* ---------- Sheets ---------- */
 let lastFocus=null;
-function sheet(title,html,fokus){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=(fokus&&$("#sheet "+fokus))||$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
+function sheet(title,html,fokus){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();clearTimeout(sheet.t);sheet.t=setTimeout(()=>{const a=document.activeElement;if(a&&a!==$("#sheet")&&$("#sheet").contains(a))return;const c=(fokus&&$("#sheet "+fokus))||$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
 function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";heuteAuffrischen();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 
 function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%FARBEN.length]);
@@ -2605,7 +2605,7 @@ function heutePunkte(){
  const gesehen=new Set();
  pr.filter(x=>{if(gesehen.has(x.p.fachId))return false;gesehen.add(x.p.fachId);return true}).slice(0,2).forEach((x,i)=>{if(i&&x.t>7)return;
   const min=bbBlock(x.p),f=fach(x.p.fachId),ok=x.hm>=min;
-  l.push({id:"lernen-"+x.p.id,done:ok,text:`${min} Min. ${f.name} lernen`,sub:ok?`heute ${x.hm} Min. gelernt`:`${x.p.art} ${tageText(x.t)} · ${x.b.prozent}\u00a0% bereit`,attr:`data-hlern="${esc(x.p.fachId)}" data-hmin="${min}"`,farbe:f.farbe})});
+  l.push({id:"lernen-"+x.p.id,done:ok,text:`${min} Min. ${f.name} lernen`,sub:ok?`heute ${x.hm} Min. gelernt`:`${x.p.art||"Prüfung"} ${tageText(x.t)} · ${x.b.prozent}\u00a0% bereit`,attr:`data-hlern="${esc(x.p.fachId)}" data-hmin="${min}"`,farbe:f.farbe})});
  /* Aufgaben bis zum nächsten Schultag */
  const bis=ymd(naechsterSchultag()),auf=S.aufgaben.filter(a=>a.bis&&a.bis<=bis&&(!a.erledigt||a.bis>=heute)).sort((a,b)=>(a.erledigt-b.erledigt)||a.bis.localeCompare(b.bis));
  const platz=Math.max(1,5-l.length),zeig=auf.length>platz?auf.slice(0,platz-1):auf,rest=auf.slice(zeig.length).filter(a=>!a.erledigt);

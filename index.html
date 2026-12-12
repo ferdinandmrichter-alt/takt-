@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#07060b">
+<meta name="theme-color" content="#0d0e11">
 <style>
 @font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-400.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:500;font-display:swap;src:url(fonts/instrument-sans-500.woff2) format("woff2")}
@@ -517,6 +517,187 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 .akzw.on{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.08)}
 .akzw.on i{transform:scale(1.08);outline:2px solid var(--kreide);outline-offset:3px}
 .akzw:active i{transform:scale(.94)}
+
+/* ================= Dashboard-Design (2026-12) =================
+   Fast schwarzer Grund mit feinem Punktraster, schlanke helle Schrift, dünn umrandete Panels ohne Glas,
+   feine Trennlinien, Kennzahlen mit Mini-Skala. Akzent: --dash (3. Farbe der gewählten Akzentfarbe, bei Dämmerung Blau).
+   Kein Orange. Fächerfarben bleiben. Nur Optik: alle Funktionen hängen an denselben Klassen und data-Attributen. */
+:root{--dgrund:#0d0e11;--dpanel:rgba(255,255,255,.018);--dline:rgba(255,255,255,.085);--dline2:rgba(255,255,255,.14);--dash:var(--flieder);--dash2:var(--pfirsich)}
+html{background:var(--dgrund)}
+body::before{background:radial-gradient(50% 30% at 50% -8%,rgba(var(--glut-rgb),.10),transparent 70%),radial-gradient(40% 30% at 100% 110%,rgba(var(--flieder-rgb),.08),transparent 70%);animation:none!important}
+body::after{background-image:radial-gradient(rgba(255,255,255,.55) .55px,transparent 1px);background-size:24px 24px;opacity:.16;-webkit-mask-image:none;mask-image:none}
+h1,h2{font-weight:400;letter-spacing:-.035em}
+h1{font-size:clamp(36px,5.6vw,64px);line-height:1}
+.kicker{color:rgba(244,242,248,.55);font-weight:500;letter-spacing:.12em}
+.lead{color:rgba(244,242,248,.7);font-size:16px}
+.aura{display:none}
+
+/* Kopfzeile schlank, Tabs mit Unterstrich */
+.top{background:rgba(13,14,17,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--dline);min-height:64px}
+.brand{font-weight:600;font-size:21px;letter-spacing:-.03em;flex:0 0 auto;margin-right:auto}
+.logo{filter:none;width:28px;height:28px}
+.tabs{background:rgba(16,17,21,.9);border:1px solid var(--dline2);border-radius:20px;box-shadow:0 18px 40px -14px rgba(0,0,0,.9);padding:4px}
+.tabs a{border-radius:14px;color:rgba(244,242,248,.55);position:relative}
+.tabs a.on,.tabs a.on:hover{background:transparent;box-shadow:none;color:#fff}
+.tabs a.on::after{content:"";position:absolute;left:30%;right:30%;bottom:4px;height:2px;border-radius:2px;background:var(--dash)}
+.tabs a.on svg{color:var(--dash)}
+@media(min-width:900px){
+ .shell.app{display:block}
+ .shell.app .tabs{position:sticky;top:64px;z-index:29;height:auto;flex-direction:row;justify-content:center;gap:4px;padding:0 16px;border:0;border-bottom:1px solid var(--dline);border-radius:0;background:rgba(13,14,17,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .shell.app .tabs a{min-height:46px;padding:0 14px;font-size:15px;border-radius:0;gap:0;display:flex;align-items:center}
+ .shell.app .tabs a svg{display:none}
+ .shell.app .tabs a:not(.on):hover{background:transparent;color:#fff}
+ .shell.app .tabs a.on::after{left:14px;right:14px;bottom:8px}
+ .shell.app main{max-width:900px;margin:0 auto;padding:44px 40px 90px}
+ .shell.app main[data-v=morgen]{max-width:1320px}
+}
+@media(min-width:1180px){
+ .shell.app .tabs{position:fixed;top:calc(env(safe-area-inset-top) + 9px);left:50%;transform:translateX(-50%);z-index:31;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+}
+
+/* Panels: dünn umrandet, kein Glas */
+.box,.tile,.timer,.steps div,.trust,.demo,.banner,.note{background:var(--dpanel);border:1px solid var(--dline2);box-shadow:none}
+.box,.tile,.steps div,.trust,.demo{border-radius:6px}.banner,.note{border-radius:6px}.timer{border-radius:10px}
+.tile:hover{background:rgba(255,255,255,.035)}
+.shell.app main:not([data-v=morgen]) .sec,.pan{border:1px solid var(--dline2);background:var(--dpanel);border-radius:4px;padding:20px 24px 8px}
+.sec>h3,#sheet .sec>h3{font:400 22px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--ink);border-bottom:0;padding-bottom:10px;margin-bottom:4px}
+#sheet .sec>h3{font-size:19px}
+.sec>h3 .sub{font-size:14px;color:rgba(244,242,248,.5)}
+.row{border-bottom:1px solid var(--dline);padding:15px 0}
+.sec .row:last-child{border-bottom:0}
+.row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,rgba(255,255,255,.04),transparent)}
+.row b{font-weight:500}
+.big{font-weight:300;font-size:34px}
+.dot.sm{width:8px;height:8px;display:inline-block;margin-right:8px;vertical-align:1px}
+
+/* Buttons: ruhiger, kleinere Rundung */
+button,.btn{border-radius:10px;border:1px solid var(--dline2);background:rgba(255,255,255,.03);box-shadow:none}
+button:hover,.btn:hover{background:rgba(255,255,255,.07)}
+.pri{border-radius:10px}
+.hib{border-radius:10px}
+.pri,.btn.pri,button.pri{background:#f4f4f6;border-color:transparent;color:#0b0b0d;box-shadow:0 8px 24px -14px rgba(255,255,255,.5)}.pri:hover{background:#fff;filter:none}
+.hib,.btn.hib{background:rgba(255,255,255,.92);border-color:transparent;color:#0b0b0d}.hib:hover{background:#fff}
+.ghost{color:var(--dash2)}
+.chip,.akzw,.days button{border-radius:8px}
+input,select,textarea{border-radius:8px;background:rgba(255,255,255,.025);border-color:var(--dline2)}
+.fab{border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.9)}
+.ck.on{background:#f4f4f6;color:#0b0b0d;border-color:transparent}
+.ck{border-color:rgba(255,255,255,.35)}
+.sheet{background:rgba(17,18,22,.94);border-color:var(--dline2);border-radius:18px 18px 0 0}
+@media(min-width:700px){.sheet{border-radius:14px!important}}
+.toast{border-radius:10px}
+.rtrack{border-radius:4px;background-color:rgba(255,255,255,.03);border-color:var(--dline2);box-shadow:none}
+.les{border-radius:6px}
+.mark b{border-radius:999px}
+.wbar{border-radius:3px}.wbar i{border-radius:3px 3px 1px 1px;background:linear-gradient(0deg,rgba(var(--flieder-rgb),.5),var(--dash));box-shadow:none}
+
+/* ---------- Morgen als Dashboard ---------- */
+.dhero{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:4px 0 34px}
+@media(min-width:1000px){.dhero{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) minmax(250px,.85fr);gap:30px;align-items:center;min-height:500px}}
+.dh-l h1{margin-bottom:6px}
+@media(min-width:1000px){.dh-l h1{font-size:clamp(38px,3.7vw,56px)}}
+.dh-l .lead{max-width:34ch;margin:22px 0 30px}
+
+/* Übersicht in der Mitte: baut sich animiert auf */
+.ov{border:1px solid var(--dline2);background:var(--dpanel);border-radius:6px;padding:18px 20px 20px;position:relative;overflow:hidden}
+.ov::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(50% 50% at 50% 50%,rgba(var(--glut-rgb),.16),transparent 70%);pointer-events:none}
+.ov>*{position:relative}
+.ov-h{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:rgba(244,242,248,.5);margin:0 0 10px}
+.ov-h span:first-child{color:var(--ink);font-size:15px}
+.ov-h:not(:first-child){margin-top:22px}
+.ov-day{position:relative}
+.ov-ax{position:relative;height:16px;margin-left:96px;font-size:11px;color:rgba(244,242,248,.4)}
+.ov-ax span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.ov-l{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;height:30px;text-decoration:none;color:var(--ink);font-weight:400}
+.ov-n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-t{position:relative;height:100%;border-bottom:1px solid var(--dline)}
+.ov-t i{position:absolute;top:7px;bottom:7px;border-radius:3px;transform-origin:left center}
+.ov-l:hover .ov-t i{filter:brightness(1.15)}
+.ov-ln{position:absolute;left:96px;right:0;top:16px;bottom:0;pointer-events:none;overflow:hidden}
+.ov-now{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 12px #fff;border-radius:2px}
+.ov-sweep{position:absolute;top:0;bottom:0;width:60px;left:-60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);display:none}
+.ov-cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.ov-c{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:rgba(244,242,248,.45);padding:0;min-height:0;border:0;background:none;border-radius:6px;box-shadow:none}
+.ov-c i{display:block;width:100%;height:26px;border-radius:4px;background:rgba(255,255,255,.05)}
+.ov-c.we i{background:rgba(255,255,255,.02)}
+.ov-c.td i{outline:1px solid rgba(255,255,255,.6);outline-offset:-1px}.ov-c.td span{color:#fff}
+.ov-c.ex i{background:var(--c);box-shadow:0 0 16px -3px var(--c)}.ov-c.ex span{color:var(--ink);font-weight:500}
+.ov-c.ex:hover{background:none}.ov-c.ex:hover i{filter:brightness(1.15)}
+.ov-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.ov-box{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;border:1px solid var(--dline);border-radius:6px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:400}
+.ov-box:hover{border-color:var(--dline2);background:rgba(255,255,255,.02)}
+.ov-k{width:100%;font-size:12px;color:rgba(244,242,248,.5)}
+.ov-box b{font:300 34px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.05em}
+.ov-box small{font-size:13px;color:rgba(244,242,248,.5)}
+.ov-bar{width:100%;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:10px;overflow:hidden}
+.ov-bar i{display:block;height:100%;background:#fff;border-radius:2px;transform-origin:left}
+.ov-wk{width:100%;height:30px;display:flex;align-items:flex-end;gap:4px;margin-top:8px}
+.ov-wk i{flex:1;background:rgba(255,255,255,.25);border-radius:2px 2px 0 0;transform-origin:bottom}
+.ov-wk i.td{background:var(--dash)}
+@media(max-width:560px){.ov{padding:16px 14px}.ov-ax{margin-left:78px}.ov-l{grid-template-columns:70px minmax(0,1fr)}.ov-ln{left:78px}.ov-c span{font-size:10px}.ov-cal{gap:3px}}
+@media(prefers-reduced-motion:no-preference){
+ #view.anim .ov-t i{animation:ovGrow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--i)*.09s)}
+ #view.anim .ov-c{animation:fadeUp .45s ease both;animation-delay:calc(.35s + var(--i)*.035s)}
+ #view.anim .ov-bar i{animation:ovGrow 1s cubic-bezier(.2,.8,.2,1) both .5s}
+ #view.anim .ov-wk i{animation:ovRise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.5s + var(--i)*.06s)}
+ .ov-sweep{display:block;animation:ovSweep 7s ease-in-out infinite 1.2s}
+ .ov-now{animation:ovPulse 2s ease-in-out infinite}
+ .ov-c.ex i{animation:ovGlow 3s ease-in-out infinite alternate}
+}
+@keyframes ovGrow{from{transform:scaleX(0)}}
+@keyframes ovRise{from{transform:scaleY(0)}}
+@keyframes ovSweep{0%{left:-60px}45%,100%{left:100%}}
+@keyframes ovPulse{50%{opacity:.45}}
+@keyframes ovGlow{from{box-shadow:0 0 6px -3px var(--c)}to{box-shadow:0 0 20px -2px var(--c)}}
+
+/* Kennzahlen: große dünne Zahl, Akzent-Untertitel */
+.dh-r{display:flex;flex-direction:column}
+.kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--dline);color:var(--ink);text-decoration:none}
+.kpi:first-child{padding-top:4px}
+.kpi b{font:300 54px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;min-width:1.2ch}
+.klab{font-size:14px;line-height:1.35;color:rgba(244,242,248,.85)}
+.klab small{display:block;font-size:13px;color:rgba(244,242,248,.45);margin-top:3px}
+.klab em{font-style:normal;color:var(--dash)}
+.kpi:hover b{color:#fff;text-shadow:0 0 24px rgba(var(--flieder-rgb),.45)}
+.kmore{justify-content:space-between;background:none;border:0;border-radius:0;padding:16px 0;min-height:0;font-size:15px;font-weight:400;color:var(--ink);width:100%}
+.kmore svg{width:20px;height:20px}
+.kmore:hover{background:none;color:var(--dash2)}
+
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1000px){.dgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}}
+.dgrid .sec{margin:0}
+.dcol{display:flex;flex-direction:column;gap:18px}
+
+/* Statusliste mit Fortschrittskringeln */
+.qrow{gap:14px}
+.qst{font-size:14px;color:rgba(244,242,248,.45);white-space:nowrap}
+.qst.ok{color:var(--minze)}.qst.soon{color:var(--dash)}.qst.late{color:var(--signalrot)}
+.qrow.done .grow{text-decoration:none;opacity:.55}
+
+/* Notenvergleich mit dünnen Balken */
+.vg{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(0,1.5fr) 52px 52px;gap:14px;align-items:center}
+.vh{font-size:13px;color:rgba(244,242,248,.45);padding:6px 0 12px;border-bottom:1px solid var(--dline)}
+.vh span:nth-child(n+3){text-align:right}.vh .hi{color:var(--dash)}.vgl{text-align:center;font-size:12px}
+.vg b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbars{position:relative;display:flex;flex-direction:column;gap:5px}
+.vbars::before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:1px;background:rgba(255,255,255,.14)}
+.vbars>span{position:relative;height:3px}
+.vbars i{position:absolute;top:0;height:3px;border-radius:2px}
+.vbars i.w{background:rgba(255,255,255,.85)}.vbars i.c{background:var(--dash);box-shadow:0 0 8px rgba(var(--flieder-rgb),.45)}
+.vn{text-align:right;font-variant-numeric:tabular-nums;font-size:16px}.vn.hi{color:var(--dash)}.vn.risk{color:var(--signalrot);font-weight:400}
+@media(max-width:560px){
+ .vg{grid-template-columns:minmax(0,1fr) 44px 44px;row-gap:8px}
+ .vg .vbars{grid-column:1/-1;grid-row:2}.vh .vgl{display:none}
+ .pan{padding:16px 16px 4px}
+ .kpi b{font-size:46px}
+}
+@media(min-width:560px) and (max-width:999px){.dh-r{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.kmore{grid-column:1/-1}.kpi:first-child{padding-top:16px}}
+
+/* Bewegung: Ring zeichnet sich, Glühen atmet (nicht bei reduzierter Bewegung) */
+@media(prefers-reduced-motion:no-preference){
+ #view.anim .kpi{animation:fadeUp .5s ease both}#view.anim .kpi:nth-child(2){animation-delay:.07s}#view.anim .kpi:nth-child(3){animation-delay:.14s}#view.anim .kpi:nth-child(4){animation-delay:.21s}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
 </style>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -944,6 +1125,47 @@ function timeline(list,opts={}){
  return `<div class="tl" style="height:${(b-a)*k+12}px">${hs}${les}${now}</div>`;
 }
 
+/* ---------- Dashboard: Orbit (14 Tage als Ring), Statusliste, Notenvergleich ---------- */
+function uebersicht(d,st,pr){
+ const istHeute=daysUntil(ymd(d))===0,wd=TAGLANG[d.getDay()];
+ /* Stunden als Balken auf der Tagesachse */
+ let day="";
+ if(st.length){let a=Math.min(...st.map(s=>mins(s.beginn))),b=Math.max(...st.map(s=>mins(s.ende)));a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;if(b<=a)b=a+60;const L=m=>((m-a)/(b-a)*100).toFixed(2);
+  let hs="";for(let m=a;m<=b;m+=60)hs+=`<span style="left:${L(m)}%">${m/60}</span>`;
+  const rows=st.map((s,i)=>{const f=fach(s.fachId);return`<a class="ov-l" href="#plan" style="--i:${i}"><span class="ov-n">${esc(f.name)}</span><span class="ov-t"><i style="left:${L(mins(s.beginn))}%;width:${(+L(mins(s.ende))- +L(mins(s.beginn))).toFixed(2)}%;background:${col(f.farbe)}"></i></span></a>`}).join("");
+  let now="";if(istHeute){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=a&&m<=b)now=`<b class="ov-now" style="left:${L(m)}%"></b>`}
+  day=`<div class="ov-day"><div class="ov-ax">${hs}</div>${rows}<div class="ov-ln" aria-hidden="true">${now}<b class="ov-sweep"></b></div></div>`;
+ }else day=`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`;
+ /* 14 Tage: Prüfungen als Punkte */
+ const base=today0();let cells="";for(let i=0;i<14;i++){const dd=new Date(base);dd.setDate(dd.getDate()+i);const p=pr.find(x=>daysUntil(x.datum)===i);const we=dd.getDay()===0||dd.getDay()===6;
+  cells+=p?`<button class="ov-c ex" style="--i:${i};--c:${col(fach(p.fachId).farbe)}" data-open-pruefung="${esc(p.id)}" aria-label="${esc(fach(p.fachId).name)}, ${esc(p.art)}, ${tageText(i)}"><i></i><span>${esc(fach(p.fachId).name.slice(0,3))}</span></button>`:`<span class="ov-c${we?" we":""}${i===0?" td":""}" style="--i:${i}"><i></i><span>${dd.getDate()}</span></span>`}
+ /* Aufgaben und Lernzeit */
+ const all=S.aufgaben.length,done=S.aufgaben.filter(a=>a.erledigt).length,ls=lernStats(),mx=Math.max(1,...ls.tage.map(t=>t.m));
+ return `<div class="ov" aria-label="Übersicht">
+ <div class="ov-h"><span>${istHeute?"Heute":wd}${st.length?` · ${st.length} ${st.length===1?"Stunde":"Stunden"}`:""}</span><span>${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></div>
+ ${day}
+ <div class="ov-h"><span>Nächste 14 Tage</span><span>${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"}</span></div>
+ <div class="ov-cal">${cells}</div>
+ <div class="ov-two">
+  <a class="ov-box" href="#aufgaben"><span class="ov-k">Aufgaben erledigt</span><b data-count="${done}">${done}</b><small>von ${all}</small><span class="ov-bar"><i style="width:${all?(done/all*100).toFixed(0):0}%"></i></span></a>
+  <a class="ov-box" href="#lernen"><span class="ov-k">Lernzeit diese Woche</span><b data-count="${ls.woche}">${ls.woche}</b><small>Min.</small><span class="ov-wk">${ls.tage.map((t,i)=>`<i style="height:${Math.max(t.m?8:3,t.m/mx*100).toFixed(0)}%;--i:${i}"${i===6?' class="td"':""}></i>`).join("")}</span></a>
+ </div></div>`;
+}
+function qRow(a,n,d){const f=fach(a.fachId),t=a.bis?daysUntil(a.bis):null;
+ const stt=a.erledigt?["Erledigt","ok"]:t==null?["Offen",""]:t<0?["Überfällig","late"]:t<=daysUntil(ymd(d))?[t===0?"Heute":t===1?"Morgen":TAGLANG[new Date(a.bis+"T12:00").getDay()],"soon"]:[tageText(t).replace(/^in /,"In "),""];
+ return`<div class="row qrow${a.erledigt?" done":""}"><button class="ck${a.erledigt?" on":""}" data-ck="${esc(a.id)}" aria-label="${a.erledigt?"Wieder offen":"Erledigt"}: ${esc(a.text)}">${a.erledigt?"✓":""}</button><div class="grow" data-edit-aufgabe="${esc(a.id)}" style="cursor:pointer"><b>${esc(a.text)}</b><div class="sub"><span class="dot sm" style="background:${col(f.farbe)}"></span>${esc(f.name)}</div></div><span class="qst ${stt[1]}">${stt[0]}</span></div>`}
+function vergleich(){
+ const ges=gesamt(),q=v=>punkte()?v:-v;
+ const rows=S.faecher.map(f=>{const n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return{f,a:schnitt(f.id),l:n[0]}}).filter(r=>r.a!=null);
+ if(!rows.length||ges==null)return`<h3>Notenvergleich</h3><p class="empty">Sobald du Noten einträgst, siehst du hier jedes Fach im Vergleich zu deinem Schnitt. <a href="#noten">Noten öffnen</a></p>`;
+ const devs=rows.flatMap(r=>[q(r.a)-q(ges),q(r.l.wert)-q(ges)]),sc=Math.max(punkte()?3:1,...devs.map(Math.abs));
+ const meist=rows.slice().sort((x,y)=>Math.abs(q(y.l.wert)-q(y.a))-Math.abs(q(x.l.wert)-q(x.a)))[0];
+ const b=(v,c)=>{const dv=(q(v)-q(ges))/sc*50;return`<i class="${c}" style="${dv>=0?"left:50%":"right:50%"};width:${Math.max(1.5,Math.abs(dv)).toFixed(1)}%"></i>`};
+ return`<h3>Notenvergleich <span class="sub">${Math.abs(q(meist.l.wert)-q(meist.a))>=.25?esc(meist.f.name)+" schwankt am meisten":"alles stabil"}</span></h3>
+ <div class="vg vh"><span>Fach</span><span class="vgl">schlechter · dein Schnitt ${fmtN(ges)} · besser</span><span>Schnitt</span><span class="hi">Zuletzt</span></div>
+ ${rows.map(r=>`<div class="vg row" data-fachnoten="${esc(r.f.id)}"><b><span class="dot sm" style="background:${col(r.f.farbe)}"></span>${esc(r.f.name)}</b><span class="vbars" aria-hidden="true"><span>${b(r.a,"w")}</span><span>${b(r.l.wert,"c")}</span></span><span class="vn${risiko(r.a)?" risk":""}">${fmtN(r.a)}</span><span class="vn hi">${esc(fmtNote(r.l))}</span></div>`).join("")}`;
+}
+
 
 /* ---------- Begrüßung: animierte Zusammenfassung beim Öffnen ---------- */
 const INTRO_SEK=3600;
@@ -1084,18 +1306,33 @@ morgen(){
  const wort=daysUntil(ymd(d))===1?"Morgen":TAGLANG[d.getDay()];
  const names=[...new Set(st.map(s=>fach(s.fachId).name))];
  const lernen=pr.slice(0,3).map(p=>{const t=daysUntil(p.datum);const min=t<=2?45:t<=5?30:20;return`<div class="row"><span class="dot" style="background:${col(fach(p.fachId).farbe)}"></span><div class="grow"><b>${min} Min. ${esc(fach(p.fachId).name)}</b><div class="sub">${esc(p.themen||p.art)}</div></div><button data-claude="${esc(p.id)}">Mit Claude</button></div>`}).join("");
- const g=gruss(),farben=[...st,...pr].map(x=>col(fach(x.fachId).farbe));
- return `<div class="hero">${aura(farben)}<span class="kicker gruss">${g.ico}${g.txt} · ${TAGLANG[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${S.profil.abAktiv?" · "+wocheJetzt(d)+"-Woche":""}</span>
+ const g=gruss(),nx=pr[0];
+ const ls=lernStats(),due=S.karten.filter(faellig).length,of=offen(),bisM=of.filter(a=>a.bis&&daysUntil(a.bis)<=daysUntil(ymd(d))).length,ges=gesamt();
+ const wack=S.faecher.filter(f=>risiko(schnitt(f.id)));
+ const qual=v=>v==null?0:Math.max(0,Math.min(1,punkte()?v/15:(6-v)/5));
+ const kpi=(href,zahl,count,fill,label,hi,rest)=>`<a class="kpi" href="${href}"><b${count!=null?` data-count="${count}"`:""}>${zahl}</b><span class="klab">${label}<small><em>${hi}</em>${rest?" "+rest:""}</small></span></a>`;
+ return `<div class="dhero">
+ <div class="dh-l"><span class="kicker gruss">${g.ico}${g.txt} · ${TAGLANG[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${S.profil.abAktiv?" · "+wocheJetzt(d)+"-Woche":""}</span>
  <h1>${wsplit(wort+": "+(names.length?names.slice(0,3).join(", ")+(names.length>3?" und mehr":"")+".":"frei."))}</h1>
- <p class="lead">${pr.length?`${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"} in den nächsten 14 Tagen${pr[0]?`, die nächste ${tageText(daysUntil(pr[0].datum))}`:""}.`:"Keine Prüfungen in den nächsten 14 Tagen."}</p></div>
- ${(()=>{const st=lernStats(),due=S.karten.filter(faellig).length,ha=offen().length;return`<div class="tiles"><a class="tile" href="#lernen"><b data-count="${st.serie}">${st.serie}</b><span>${st.serie===1?"Tag":"Tage"} Lern-Serie</span></a><a class="tile" href="#lernen"><b data-count="${st.woche}">${st.woche}</b><span>Min. diese Woche</span></a><a class="tile" href="#${due?"lernen":"aufgaben"}"><b data-count="${due||ha}">${due||ha}</b><span>${due?"Karten fällig":"Aufgaben offen"}</span></a></div>`})()}
- ${ruler(pr)}
- <section class="sec"><h3>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h3>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
- ${lernen?`<section class="sec"><h3>Heute lernen</h3>${lernen}</section>`:""}
- ${(()=>{const ha=offen().filter(a=>!a.bis||daysUntil(a.bis)<=daysUntil(ymd(d)));return ha.length?`<section class="sec"><h3>Hausaufgaben bis ${wort.toLowerCase()==="morgen"?"morgen":TAGLANG[d.getDay()]} <span class="sub"><a href="#aufgaben">alle</a></span></h3>${ha.map(aRow).join("")}</section>`:""})()}
- <section class="sec"><h3>Prüfungen bald</h3>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
- <section class="sec"><h3>Zuletzt eingeschickt</h3>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
- <div class="actions"><button class="hib" id="tagClaude">Tagesplan mit Claude</button></div>`;
+ <p class="lead">${pr.length?`${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"} in den nächsten 14 Tagen${nx?`, die nächste ${tageText(daysUntil(nx.datum))}`:""}.`:"Keine Prüfungen in den nächsten 14 Tagen."}</p>
+ </div>
+ <div class="dh-m">${uebersicht(d,st,pr)}</div>
+ <div class="dh-r">
+ ${kpi("#pruefungen",pr.length,pr.length,Math.min(pr.length,5)/5,"Prüfungen in 14 Tagen",nx?"nächste "+tageText(daysUntil(nx.datum)):"alles ruhig","")}
+ ${kpi("#aufgaben",of.length,of.length,of.length/Math.max(1,S.aufgaben.length),"Aufgaben offen",bisM+" bis "+(wort==="Morgen"?"morgen":TAGLANG[d.getDay()]),due?"· "+due+(due===1?" Karte fällig":" Karten fällig"):"")}
+ ${kpi("#noten",fmtN(ges),null,qual(ges),"Notenschnitt",wack.length?wack.length+(wack.length===1?" Fach wackelt":" Fächer wackeln"):"alles im Rahmen","")}
+ ${kpi("#lernen",ls.serie,ls.serie,Math.min(ls.serie,10)/10,ls.serie===1?"Tag Lern-Serie":"Tage Lern-Serie",ls.woche+" Min.","diese Woche")}
+ <button class="kmore" id="tagClaude">Tagesplan mit Claude<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+ </div></div>
+ <div class="dgrid">
+ <section class="sec pan"><h3>Hausaufgaben <span class="sub"><a href="#aufgaben">alle</a></span></h3>${(()=>{const l=[...of.slice(0,5)];if(l.length<5)l.push(...S.aufgaben.filter(a=>a.erledigt).slice(-(5-l.length)).reverse());return l.length?l.map((a,i)=>qRow(a,i+1,d)).join(""):`<p class="empty">Nichts zu tun. Trag neue Aufgaben direkt nach der Stunde ein.</p>`})()}</section>
+ <section class="sec pan">${vergleich()}</section>
+ <section class="sec pan"><h3>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h3>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
+ <div class="dcol">
+ ${lernen?`<section class="sec pan"><h3>Heute lernen</h3>${lernen}</section>`:""}
+ <section class="sec pan"><h3>Prüfungen bald</h3>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
+ <section class="sec pan"><h3>Zuletzt eingeschickt</h3>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
+ </div></div>`;
 },
 plan(){
  if(!S.faecher.length)return `<h1>Stundenplan.</h1><p class="lead">Einmal eintragen, dann weiß Takt jeden Tag, was dran ist.</p>${keinFach}`;

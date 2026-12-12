@@ -1015,6 +1015,12 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
  .wl b{font-size:10.5px;letter-spacing:-.015em}
  .wax .wbody span{font-size:9.5px;right:2px}
 }
+
+/* Akzentfarben: kompaktes Farbraster */
+.akz{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.akzw{padding:12px 6px 10px;font-size:13px}
+.akzw i{width:40px;height:40px}
+@media(min-width:1000px){.shell.app main[data-v=einstellungen]>.box:has(.akz){grid-column:span 2}}
 </style>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1047,9 +1053,17 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 /* ---------- Akzentfarbe (Einstellungen): färbt Hauptknöpfe, Heute-Marke, Fortschritt und Glühen um. Fächerfarben bleiben. ---------- */
 const AKZENTE={
  gletscher:{name:"Gletscher",a:"#e6f8ff",b:"#7fd6ff",c:"#4fe0c0",glow:"80,196,240",link:"#a9e6ff",on:"#03131b"},
+ nordlicht:{name:"Nordlicht",a:"#d9fff1",b:"#5de8c1",c:"#4fb3ff",glow:"80,220,200",link:"#a6f3dc",on:"#03140f"},
  mint:{name:"Mint",a:"#c8fbe0",b:"#5fdda0",c:"#3fc1c9",glow:"70,210,160",link:"#9ff0c6",on:"#04140d"},
- himmel:{name:"Himmelblau",a:"#cfeaff",b:"#62b3ff",c:"#3f86ff",glow:"90,160,255",link:"#a8d4ff",on:"#06101c"},
+ smaragd:{name:"Smaragd",a:"#c4f5d8",b:"#2fcf7f",c:"#10a88a",glow:"40,190,120",link:"#8fe8b8",on:"#03140b"},
+ limette:{name:"Limette",a:"#f1ffc2",b:"#b9e94e",c:"#5fd06c",glow:"170,225,80",link:"#d4f58f",on:"#0f1403"},
+ gold:{name:"Gold",a:"#fff6c8",b:"#f4d84a",c:"#cfc23c",glow:"240,210,70",link:"#f7e589",on:"#161203"},
+ tuerkis:{name:"Türkis",a:"#cffbff",b:"#2fd6ee",c:"#14b3c9",glow:"40,205,230",link:"#97eef9",on:"#03141a"},
  lagune:{name:"Lagune",a:"#bff7f2",b:"#2fd0c4",c:"#2a9fd6",glow:"40,190,200",link:"#9cebe5",on:"#031614"},
+ himmel:{name:"Himmelblau",a:"#cfeaff",b:"#62b3ff",c:"#3f86ff",glow:"90,160,255",link:"#a8d4ff",on:"#06101c"},
+ ozean:{name:"Ozean",a:"#c2e8ff",b:"#2aa3e6",c:"#1f6fd1",glow:"40,150,230",link:"#8fd0f5",on:"#03101a"},
+ koenigsblau:{name:"Königsblau",a:"#d4e2ff",b:"#4d8bff",c:"#2a6be0",glow:"70,130,250",link:"#a9c8ff",on:"#050b1f"},
+ silber:{name:"Silber",a:"#f1f4f7",b:"#c4ccd6",c:"#8c98a6",glow:"190,200,212",link:"#dfe5ec",on:"#0a0d11"},
  kreide:{name:"Kreide",a:"#ffffff",b:"#e4e8ee",c:"#aab6c4",glow:"220,228,238",link:"#eef2f6",on:"#0a0d11"}};
 /* Standard ist Gletscher. Alte Wahlen (Dämmerung, Rosé, Flieder) gibt es nicht mehr und fallen automatisch auf Gletscher. */
 const AKZ_STD="gletscher";

@@ -1117,6 +1117,51 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 #view,#sheet{overflow-wrap:break-word}
 .grow{min-width:0}
 .chip{max-width:100%;overflow-wrap:anywhere}
+/* ---------- Heute dran und Bereitschaft ---------- */
+.bring{position:relative;display:inline-grid;place-items:center;flex:none}
+.bring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.bring .rbg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:5}
+.bring .rfg{fill:none;stroke:var(--koralle);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s var(--feder)}
+.heute{margin:0 0 6px;padding:16px 16px 10px;border:1px solid var(--dline2);border-radius:var(--r-l);background:var(--panel)}
+.hkopf{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.hkopf h2{font-size:19px;margin:0;letter-spacing:-.01em}
+.hkopf .sub{font-size:13.5px}
+.hzahl{font:600 13px/1 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hliste{list-style:none;margin:0;padding:0}
+.hliste li+li{border-top:1px solid var(--dline)}
+.hpkt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 8px;margin:2px 0;border-radius:var(--r-s);cursor:pointer;color:var(--ink);text-align:left}
+.hpkt:hover{background:rgba(255,255,255,.05)}
+.hpkt:focus-visible{outline:2px solid var(--koralle);outline-offset:2px}
+.hpkt b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.hpkt small{display:block;color:var(--grey);font-size:13px;margin-top:2px;line-height:1.35}
+.hpkt small .dot{display:inline-block;margin-right:6px;vertical-align:1px}
+.hck{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:13px;font-weight:700}
+.hpkt.ok .hck{background:linear-gradient(140deg,#fff,var(--bernstein));border-color:transparent;color:#071017}
+.hpkt.ok b{color:var(--grey);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.hpf{color:var(--grey);font-size:20px;line-height:1}
+.heute.alle{border-color:rgba(var(--koralle-rgb),.4);background:linear-gradient(165deg,rgba(var(--koralle-rgb),.1),rgba(255,255,255,.02))}
+.heute-ruhig{color:var(--grey);margin:0 0 6px;font-size:15px}
+@media(min-width:1000px){.dh-l .lead{margin:16px 0 20px}}
+.bbsec .bbkopf{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:6px 0 14px}
+.bbpz{font:300 30px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.bbpz small{font-size:15px;margin-left:1px}
+.bbsec .rbg,.bbsec .rfg{stroke-width:7}
+.bbteile{flex:1;min-width:210px;display:flex;flex-direction:column;gap:10px}
+.bbz{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:5px}
+.bbz small{font-size:12px}
+.bbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
+.bbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--koralle),var(--bernstein))}
+.bbgo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:4px 0 8px;text-align:left}
+.bbgo small{font-weight:400;font-size:12.5px;opacity:.75}
+.bbinfo{font-size:12.5px;margin:6px 0 4px}
+.bbmini{display:flex;align-items:center;gap:10px;margin-top:7px;max-width:260px}
+.bbmini .bbar{flex:1;height:4px}
+.bbmini .sub{font-size:12px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ .heute.alle .bring{animation:hpuls 1.2s var(--feder) 1}
+}
+@keyframes hpuls{0%{transform:scale(.9)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.bring .rfg{transition:none}}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1988,7 +2033,6 @@ morgen(){
  const d=naechsterSchultag(),st=stundenAm(d),pr=kommend(14),mat=S.material.slice(0,4);
  const wort=daysUntil(ymd(d))===1?"Morgen":TAGLANG[d.getDay()];
  const names=[...new Set(st.map(s=>fach(s.fachId).name))];
- const lernen=pr.slice(0,3).map(p=>{const t=daysUntil(p.datum);const min=t<=2?45:t<=5?30:20;return`<div class="row"><span class="dot" style="background:${col(fach(p.fachId).farbe)}"></span><div class="grow"><b>${min} Min. ${esc(fach(p.fachId).name)}</b><div class="sub">${esc(p.themen||p.art)}</div></div><button data-claude="${esc(p.id)}">Mit Claude</button></div>`}).join("");
  const g=gruss(),nx=pr[0];
  const ls=lernStats(),due=S.karten.filter(faellig).length,of=offen(),bisM=of.filter(a=>a.bis&&daysUntil(a.bis)<=daysUntil(ymd(d))).length,ges=gesamt();
  const wack=S.faecher.filter(f=>risiko(schnitt(f.id)));
@@ -1998,6 +2042,7 @@ morgen(){
  <div class="dh-l"><span class="kicker gruss">${g.ico}${g.txt} · ${TAGLANG[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${S.profil.abAktiv?" · "+wocheJetzt(d)+"-Woche":""}</span>
  <h1>${wsplit(wort+": "+(names.length?names.slice(0,3).join(", ")+(names.length>3?" und mehr":"")+".":"frei."))}</h1>
  <p class="lead">${pr.length?`${pr.length} ${pr.length===1?"Prüfung":"Prüfungen"} in den nächsten 14 Tagen${nx?`, die nächste ${tageText(daysUntil(nx.datum))}`:""}.`:"Keine Prüfungen in den nächsten 14 Tagen."}</p>
+ ${heuteHTML()}
  </div>
  <div class="dh-m">${uebersicht(d,st,pr)}</div>
  <div class="dh-r">
@@ -2012,7 +2057,6 @@ morgen(){
  <section class="sec pan">${vergleich()}</section>
  <section class="sec pan"><h2>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h2>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
  <div class="dcol">
- ${lernen?`<section class="sec pan"><h2>Heute lernen</h2>${lernen}</section>`:""}
  <section class="sec pan"><h2>Prüfungen bald</h2>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
  <section class="sec pan"><h2>Zuletzt eingeschickt</h2>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
  </div></div>`;
@@ -2134,7 +2178,7 @@ konto(){
 fehler(){return `<span class="kicker">Keine Verbindung</span><h1>Deine Daten konnten nicht geladen werden.</h1><p class="lead">Prüf deine Internetverbindung und versuch es nochmal. Deine Daten sind sicher gespeichert.</p><div class="actions"><button class="pri go" id="retry">Nochmal versuchen</button><button class="go" id="kOut">Abmelden</button></div>`;
 }};
 
-function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum);return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${esc(p.art)}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div></div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
+function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum),bz=t>=0?bereitschaft(p).prozent:null;return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${esc(p.art)}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div>${bz!=null?`<div class="bbmini" title="Bereitschaft">${bbBalken(bz)}<span class="sub">${bz}&nbsp;% bereit</span></div>`:""}</div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
 const matSrc=m=>typeof m.data==="string"&&m.data.startsWith("data:image/")?m.data:"";
 function mRow(m){const f=fach(m.fachId),d=zeit(m.erstellt),src=matSrc(m);
  return`<div class="row" data-open-mat="${esc(m.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz"}<div class="sub">${d?`${d.getDate()}.${d.getMonth()+1}. ${pad(d.getHours())}:${pad(d.getMinutes())}`:"Ohne Datum"}${m.typ==="pdf"&&m.name?" · "+esc(String(m.name).slice(0,40)):""}${m.text?" · "+esc(String(m.text).slice(0,60)):""}</div></div>${m.typ==="foto"?imgTag(m,"width:52px;height:52px;object-fit:cover;border-radius:10px"):""}</div>`}
@@ -2142,7 +2186,7 @@ function mRow(m){const f=fach(m.fachId),d=zeit(m.erstellt),src=matSrc(m);
 /* ---------- Sheets ---------- */
 let lastFocus=null;
 function sheet(title,html,fokus){lastFocus=document.activeElement;$("#sheet").innerHTML=`<div class="sheethead"><h2 id="sheetTitle">${esc(title)}</h2><button class="ghost" data-close>Schließen</button></div>${html}`;$("#sheetbg").classList.add("open");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";hydrate();setTimeout(()=>{const c=(fokus&&$("#sheet "+fokus))||$("#sheet [data-close]");if(c)c.focus({preventScroll:true})},60)}
-function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+function close(){if(!$("#sheetbg").classList.contains("open"))return;if(ctrl){ctrl.abort();ctrl=null}$("#sheetbg").classList.remove("open");$("#sheet").innerHTML="";document.body.style.overflow="";heuteAuffrischen();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 
 function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%FARBEN.length]);
  sheet(f.id?"Fach bearbeiten":"Neues Fach",`<label class="f" for="fn">Name</label><input id="fn" value="${esc(f.name||"")}" placeholder="z. B. Mathe" maxlength="40">
@@ -2328,7 +2372,7 @@ function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
  const speichern=async ziel=>{if(!$("#pd").value){$("#pd").focus();return}
   if(draft.files.some(x=>x.busy)){toast("Einen Moment, die Dateien werden noch gelesen");return}
   knoepfe.forEach(b=>b.disabled=true);const lab=$("#pSave").textContent;
-  const obj={...p,id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};
+  const obj={...p,id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};if(!p.id)obj.erstellt=Date.now();
   const mn=+$("#pmin").value;if(mn)obj.minuten=mn;else delete obj.minuten;
   const neu=draft.files.filter(x=>!x.fehler),txt=$("#pmx").value.trim();if(txt)neu.unshift({typ:"text",text:txt});
   const neuIds=[];let fehl=0;
@@ -2358,10 +2402,95 @@ async function matAusEntwurf(x,fachId,pid){
  if(!await saveMat(item)){S.material=S.material.filter(m=>m.id!==item.id);if(item.assetId&&assets)assets.delete(item.assetId).catch(()=>{});return null}
  return item}
 
+/* ---------- Bereitschaft: wie gut bist du auf eine Prüfung vorbereitet? ----------
+ Formel (0 bis 100 %, ehrlich: ohne Daten 0 %):
+  Karteikarten 40 %: Durchschnitt (Box − 1) / 4 über die Karten der Prüfung (pruefungId),
+   ohne eigene Karten über die Karten des Fachs. Neue Karte (Box 1) = 0, Box 5 = voll. Keine Karten = 0.
+  Lernzeit 40 %: Minuten im Fach (S.profil.lern, Einträge {d:"JJJJ-MM-TT",m:Minuten,f:fachId}) seit Anlage
+   der Prüfung (p.erstellt; alte Prüfungen ohne Datum: 14 Tage vor der Prüfung) bis zum Prüfungstag,
+   geteilt durch das Ziel: Minuten pro Tag (p.minuten, sonst 20) × Lerntage (3 bis 14). Höchstens voll.
+  Lernzettel/Material 20 %: Lernzettel da = voll, nur Material = halb, nichts = 0. */
+const BB_W={karten:40,zeit:40,zettel:20},BB_MIN=20;
+function bbKarten(p){const eig=S.karten.filter(k=>k.pruefungId===p.id);return{eig:!!eig.length,ks:eig.length?eig:S.karten.filter(k=>k.fachId===p.fachId)}}
+const bbBlock=p=>{const m=+p.minuten||25;return[15,25,45].reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a)};
+const heuteMin=fid=>(S.profil.lern||[]).filter(e=>e.f===fid&&e.d===ymd(new Date())).reduce((a,e)=>a+(+e.m||0),0);
+function bereitschaft(p){
+ const{eig,ks}=bbKarten(p),due=ks.filter(faellig).length;
+ const kW=ks.length?ks.reduce((a,k)=>a+(kBox(k)-1)/4,0)/ks.length:0;
+ const ende=parse(p.datum),start=p.erstellt?new Date(p.erstellt):new Date(ende-14*864e5);start.setHours(0,0,0,0);
+ const tage=Math.max(3,Math.min(14,Math.round((ende-start)/864e5))),ziel=(+p.minuten||BB_MIN)*tage;
+ const von=ymd(start),bis=p.datum,min=(S.profil.lern||[]).filter(e=>e.f===p.fachId&&e.d>=von&&e.d<=bis).reduce((a,e)=>a+(+e.m||0),0);
+ const zW=Math.min(1,min/ziel);
+ const zs=S.zettel.filter(z=>z.pruefungId===p.id||(z.fachId===p.fachId&&!z.pruefungId)),mat=pMat(p);
+ const mW=zs.length?1:mat.length?.5:0;
+ const teile=[
+  {key:"karten",label:"Karteikarten",wert:kW,gewicht:BB_W.karten,text:ks.length?`${ks.length} ${ks.length===1?"Karte":"Karten"}${eig?"":" im Fach"}, ${Math.round(kW*100)} % sicher${due?" · "+due+" fällig":""}`:"Noch keine Karten"},
+  {key:"zeit",label:"Lernzeit",wert:zW,gewicht:BB_W.zeit,text:`${min} von ${ziel} Min.`},
+  {key:"zettel",label:"Lernzettel",wert:mW,gewicht:BB_W.zettel,text:zs.length?(zs.length===1?"1 Lernzettel":zs.length+" Lernzettel"):mat.length?"Material da, noch kein Lernzettel":"Noch nichts"}];
+ const prozent=Math.round(teile.reduce((a,t)=>a+t.wert*t.gewicht,0));
+ let naechsterSchritt=null;
+ if(daysUntil(p.datum)>=0){
+  const kRaum=eig||due;
+  if(due)naechsterSchritt={art:"abfrage",label:"Karten lernen",sub:due+" fällig"};
+  else{const lueck=teile.map(t=>({t,g:t.gewicht*(1-t.wert)})).filter(x=>x.g>0.5&&(x.t.key!=="karten"||!ks.length||kRaum)).sort((a,b)=>b.g-a.g)[0];
+   const k=lueck&&lueck.t.key;
+   naechsterSchritt=k==="karten"?(ks.length?{art:"abfrage",label:"Karten üben",sub:"damit sie sitzen"}:{art:"karten",label:"Karten mit Claude erstellen",sub:"Prompt aus deinem Material"})
+    :k==="zeit"?{art:"lernen",label:bbBlock(p)+" Min. lernen",sub:"öffnet den Lern-Timer",min:bbBlock(p)}
+    :k==="zettel"?{art:"zettel",label:"Lernzettel anlegen",sub:"Prompt für Claude"}
+    :{art:"fertig",label:"Gut vorbereitet",sub:"bleib dran"};}
+ }
+ return{prozent,teile,naechsterSchritt};
+}
+/* Knopf für einen Schritt (nutzt die vorhandene Klick-Delegation) */
+function schrittAttr(p,s){const{eig}=bbKarten(p);
+ return s.art==="abfrage"?(eig?`data-abfrage-p="${esc(p.id)}"`:`data-abfrage="${esc(p.fachId)}"`):s.art==="karten"?`data-prompt-k="${esc(p.id)}"`:s.art==="zettel"?`data-prompt-z="${esc(p.id)}"`:s.art==="lernen"?`data-hlern="${esc(p.fachId)}" data-hmin="${s.min}"`:""}
+function bbRing(pz,gr,label){const r=gr/2-5,C=2*Math.PI*r;return`<span class="bring" style="width:${gr}px;height:${gr}px" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 ${gr} ${gr}" aria-hidden="true"><circle cx="${gr/2}" cy="${gr/2}" r="${r}" class="rbg"/><circle cx="${gr/2}" cy="${gr/2}" r="${r}" class="rfg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pz)).toFixed(1)}"/></svg>`}
+function bbBalken(pz){return`<span class="bbar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,pz))}%"></i></span>`}
+function bbDetail(p){const b=bereitschaft(p),s=b.naechsterSchritt;
+ return`<section class="sec bbsec" aria-labelledby="bbT"><h3 id="bbT">Bereitschaft</h3><div class="bbkopf">${bbRing(b.prozent/100,96,"Bereitschaft "+b.prozent+" Prozent")}<b class="bbpz" aria-hidden="true">${b.prozent}<small>%</small></b></span>
+ <div class="bbteile">${b.teile.map(t=>`<div class="bbteil"><div class="bbz"><span>${esc(t.label)} <small class="sub">${t.gewicht} %</small></span><span class="sub">${esc(t.text)}</span></div>${bbBalken(t.wert*100)}</div>`).join("")}</div></div>
+ ${s&&s.art!=="fertig"?`<button class="pri bbgo" ${schrittAttr(p,s)}>${esc(s.label)}<small>${esc(s.sub)}</small></button>`:s?`<p class="sub">Gut vorbereitet. Wiederhol deine Karten, dann bleibt es so.</p>`:""}
+ <p class="sub bbinfo">So rechnet Takt: Karteikarten 40 %, Lernzeit 40 % (Ziel: ${+p.minuten||BB_MIN} Min. pro Tag), Lernzettel 20 %.</p></section>`}
+
+/* ---------- Heute dran: 2 bis 5 konkrete Punkte für heute ---------- */
+const HK="takt-heute";let heuteStand=null;
+function heutePunkte(){
+ const heute=ymd(new Date()),l=[];
+ let rec={};try{rec=JSON.parse(localStorage.getItem(HK)||"{}")||{}}catch(e){}if(rec.d!==heute)rec={d:heute,karten:0};
+ const dueK=S.karten.filter(faellig),due=dueK.length;
+ if(due>(rec.karten||0)){rec.karten=due;try{localStorage.setItem(HK,JSON.stringify(rec))}catch(e){}}
+ if(due){const fs=[...new Set(dueK.map(k=>fach(k.fachId).name))];l.push({id:"karten",done:false,text:`${due} ${due===1?"Karte":"Karten"} wiederholen`,sub:fs.slice(0,3).join(", ")+(fs.length>3?" und mehr":""),attr:`data-abfrage=""`})}
+ else if(rec.karten)l.push({id:"karten",done:true,text:"Karten wiederholt",sub:"heute ist nichts mehr fällig",attr:`data-hgo="lernen"`});
+ /* Lernblock: dringendste Prüfung mit niedriger Bereitschaft (bis zu zwei, die zweite nur, wenn sie in 7 Tagen ist) */
+ const pr=kommend(14).map(p=>({p,b:bereitschaft(p),t:daysUntil(p.datum),hm:heuteMin(p.fachId)})).filter(x=>x.b.prozent<80||x.hm>0);
+ const gesehen=new Set();
+ pr.filter(x=>{if(gesehen.has(x.p.fachId))return false;gesehen.add(x.p.fachId);return true}).slice(0,2).forEach((x,i)=>{if(i&&x.t>7)return;
+  const min=bbBlock(x.p),f=fach(x.p.fachId),ok=x.hm>=min;
+  l.push({id:"lernen-"+x.p.id,done:ok,text:`${min} Min. ${f.name} lernen`,sub:ok?`heute ${x.hm} Min. gelernt`:`${x.p.art} ${tageText(x.t)} · ${x.b.prozent}\u00a0% bereit`,attr:`data-hlern="${esc(x.p.fachId)}" data-hmin="${min}"`,farbe:f.farbe})});
+ /* Aufgaben bis zum nächsten Schultag */
+ const bis=ymd(naechsterSchultag()),auf=S.aufgaben.filter(a=>a.bis&&a.bis<=bis&&(!a.erledigt||a.bis>=heute)).sort((a,b)=>(a.erledigt-b.erledigt)||a.bis.localeCompare(b.bis));
+ const platz=Math.max(1,5-l.length),zeig=auf.length>platz?auf.slice(0,platz-1):auf,rest=auf.slice(zeig.length).filter(a=>!a.erledigt);
+ zeig.forEach(a=>{const f=fach(a.fachId),t=daysUntil(a.bis);l.push({id:"a-"+a.id,done:!!a.erledigt,text:a.text,sub:f.name+" · "+(t<0?"überfällig":t===0?"bis heute":"bis "+tageText(t)),attr:`data-ck="${esc(a.id)}"`,farbe:f.farbe,aufgabe:true})});
+ if(rest.length)l.push({id:"a-rest",done:false,text:`${rest.length} weitere ${rest.length===1?"Aufgabe":"Aufgaben"}`,sub:"bis "+tageText(daysUntil(bis)),attr:`data-hgo="aufgaben"`});
+ return l.slice(0,5);
+}
+function heuteHTML(){const l=heutePunkte(),n=l.length,ok=l.filter(x=>x.done).length,alle=n&&ok===n;
+ const vorher=heuteStand;heuteStand={n,ok};
+ if(alle&&vorher&&vorher.n&&vorher.ok<vorher.n)setTimeout(()=>feiern("var(--koralle)"),120);
+ if(!n)return`<p class="heute-ruhig" id="heute">Heute steht nichts an. Genieß den freien Kopf.</p>`;
+ return`<section class="heute${alle?" alle":""}" id="heute" aria-labelledby="heuteT"><div class="hkopf">${bbRing(ok/n,52,ok+" von "+n+" erledigt")}<b class="hzahl" aria-hidden="true">${ok}/${n}</b></span><div><h2 id="heuteT">Heute dran</h2><span class="sub">${alle?"Alles erledigt. Stark gemacht.":ok+" von "+n+" erledigt"}</span></div></div>
+ <ul class="hliste">${l.map(x=>`<li><button class="hpkt${x.done?" ok":""}" ${x.attr} aria-label="${esc(x.text)}, ${esc(x.sub)}${x.done?", erledigt":""}"><span class="hck" aria-hidden="true">${x.done?"✓":""}</span><span class="grow"><b>${esc(x.text)}</b><small>${x.farbe?`<span class="dot sm" style="background:${col(x.farbe)}"></span>`:""}${esc(x.sub)}</small></span><span class="hpf" aria-hidden="true">›</span></button></li>`).join("")}</ul></section>`}
+function heuteAuffrischen(){const el=$("#heute");if(el&&location.hash==="#morgen")el.outerHTML=heuteHTML()}
+function lernBlock(fid,min){
+ if(T.laeuft||T.vorher>0){if(T.fachId!==fid)toast("Dein Timer läuft schon für "+fach(T.fachId).name)}
+ else{T.fachId=fid;T.dauer=+min||25;tSave()}
+ close();if(location.hash==="#lernen")route();else location.hash="#lernen"}
+
 function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return;const f=fach(p.fachId),t=daysUntil(p.datum);
  const mat=pMat(p),fotos=mat.filter(m=>m.typ==="foto"||(m.typ==="pdf"&&!m.inhalt));
  const zs=S.zettel.filter(z=>z.pruefungId===p.id).sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt)),ks=S.karten.filter(k=>k.pruefungId===p.id),kd=ks.filter(faellig).length;
  sheet(f.name+(p.art?" · "+p.art:""),`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${+p.minuten?" · "+(+p.minuten)+" Min. pro Tag":""}</p>
+ ${t>=0?bbDetail(p):""}
  <section class="sec"><h3>Themen</h3><p style="white-space:pre-wrap">${esc(p.themen||"Noch keine Themen eingetragen.")}</p></section>
  <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join("")+(mat.length>8?`<p class="sub">und ${mat.length-8} weitere</p>`:""):`<p class="empty">Noch nichts angehängt. Tipp auf „Bearbeiten“, um Fotos, PDFs oder Text anzuhängen.</p>`}</section>
  <section class="sec"><h3>Lernzettel und Karteikarten</h3>
@@ -2578,7 +2707,7 @@ function importPruefen(o){
  const stunden=arr(o.stunden,500).map(s=>{const t=Math.round(num(s.tag,1,5,0));if(!t)return null;const x={id:neueId(s.id),fachId:ref(s.fachId,fM),tag:t,beginn:UHR.test(s.beginn||"")?s.beginn:"08:00",ende:UHR.test(s.ende||"")?s.ende:"08:45",woche:["alle","A","B"].includes(s.woche)?s.woche:"alle"};
   if(typeof s.raum==="string")x.raum=str(s.raum,60);return x}).filter(Boolean);
  const pruefungen=pruefIn.map((p,i)=>{const d=dat(p.datum);if(!d)return null;const x={id:pIds[i],fachId:ref(p.fachId,fM),datum:d,art:str(p.art,120),themen:str(p.themen,5000)};
-  const mn=num(p.minuten,1,600,0);if(mn)x.minuten=Math.round(mn);if(Array.isArray(p.matIds))x.matIds=p.matIds.slice(0,500).map(v=>ref(v,mM)).filter(Boolean);if(typeof p.ziel==="string")x.ziel=str(p.ziel,30);return x}).filter(Boolean);
+  const mn=num(p.minuten,1,600,0);if(mn)x.minuten=Math.round(mn);if(Array.isArray(p.matIds))x.matIds=p.matIds.slice(0,500).map(v=>ref(v,mM)).filter(Boolean);if(typeof p.ziel==="string")x.ziel=str(p.ziel,30);if(typeof p.erstellt==="number"&&isFinite(p.erstellt)&&p.erstellt>0)x.erstellt=p.erstellt;return x}).filter(Boolean);
  const noten=arr(o.noten,5000).map(n=>{const w=num(n.wert,0,15,null);if(w==null)return null;
   const x={id:neueId(n.id),fachId:ref(n.fachId,fM),wert:w,txt:typeof n.txt==="string"&&/^[1-6][+-]$/.test(n.txt)?n.txt:null,art:str(n.art,120),datum:dat(n.datum)||ymd(new Date()),pruefungId:ref(n.pruefungId,pM)||null};
   const g=num(n.gewicht,0.1,10,0);if(g)x.gewicht=g;return x}).filter(Boolean);
@@ -2662,6 +2791,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.antwortK){const p=S.pruefungen.find(x=>x.id===d.antwortK);return p&&kImportSheet(p.fachId,p.id)}
  if(d.antwortZ){const p=S.pruefungen.find(x=>x.id===d.antwortZ);return p&&zettelEdit({fachId:p.fachId,pruefungId:p.id})}
  if(d.abfrageP){const p=S.pruefungen.find(x=>x.id===d.abfrageP);return p&&abfrage(p.fachId,p.id)}
+ if(d.hlern)return lernBlock(d.hlern,d.hmin);
+ if(d.hgo){location.hash="#"+d.hgo;return}
  if("tfach" in d){T.fachId=d.tfach;tSave();return route()}
  if(d.tdauer){T.dauer=+d.tdauer;tSave();return route()}
  if("abfrage" in d)return abfrage(d.abfrage);

@@ -80,8 +80,8 @@ main{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) calc(110px + env(s
 .kicker{color:var(--cobalt);font-weight:700;font-size:15px;margin-bottom:10px;display:block}
 .lead{color:var(--grey);margin:12px 0 26px;font-size:18px;max-width:60ch}
 .sec{margin:0 0 30px}
-.sec>h3{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:2px}
-.sec>h3 .sub{margin-left:auto;font-family:"Instrument Sans",sans-serif;font-weight:500}
+.sec>:is(h2,h3){display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:2px}
+.sec>:is(h2,h3) .sub{margin-left:auto;font-family:"Instrument Sans",sans-serif;font-weight:500}
 .row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
 .row[data-open-pruefung],.row[data-open-mat],.row[data-edit-fach],.row[data-fachnoten],.row[data-edit-note]{cursor:pointer}
 .row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,var(--card),transparent)}
@@ -124,7 +124,7 @@ textarea{min-height:110px;resize:vertical}
 .note.warn{background:var(--redsoft);color:var(--red)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .box{background:var(--card);border-radius:18px;padding:18px 20px;margin-bottom:16px}
-.box>h3{margin-bottom:8px}
+.box>:is(h2,h3){margin-bottom:8px}
 .box p{margin:6px 0 0}
 .fab{position:fixed;right:max(4vw,16px);bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);padding:13px 20px;font-weight:700}
 /* Lineal: 14 Tage */
@@ -180,7 +180,7 @@ background-image:repeating-linear-gradient(90deg,var(--onhi) 0 1px,transparent 1
 .band .kicker{color:rgba(255,255,255,.7)}
 .band .hib{background:#fff;color:#0b0b0b;border-color:#fff}
 .demo{background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 22px 8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
-.demo h3{margin-bottom:4px}
+.demo :is(h2,h3){margin-bottom:4px}
 .demo .ruler{margin-bottom:18px}
 .page{max-width:1100px;margin:0 auto;padding:clamp(36px,5vw,64px) max(5vw,16px)}
 .feat{display:grid;gap:28px 36px;grid-template-columns:minmax(0,1fr)}
@@ -321,7 +321,7 @@ h1 .w>span{display:inline-block}
  #view.anim .rnum.today{animation:popS .6s cubic-bezier(.2,.9,.3,1.4) both .9s}
  @media(hover:hover){.tile{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}.tile:hover{--ty:-3px;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty))}}
  @supports (animation-timeline:view()){
-  #view[data-v=morgen] .sec .row,#view[data-v=morgen] .sec>h3{animation:slideIn linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  #view[data-v=morgen] .sec .row,#view[data-v=morgen] .sec>:is(h2,h3){animation:slideIn linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
   #view[data-v=start] .feat>div,#view[data-v=start] .steps>div{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
  }
 }
@@ -385,8 +385,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 }
 
 /* Abschnitte und Zeilen */
-.sec>h3{border-bottom:1px solid var(--edge);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);padding-bottom:12px}
-.sec>h3 .sub{text-transform:none;letter-spacing:0;font-size:13px}
+.sec>:is(h2,h3){border-bottom:1px solid var(--edge);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);padding-bottom:12px}
+.sec>:is(h2,h3) .sub{text-transform:none;letter-spacing:0;font-size:13px}
 .row{border-bottom:1px solid var(--line)}
 .row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,rgba(255,255,255,.06),transparent)}
 .row .dot,.irow .dot{outline:1px solid rgba(255,255,255,.18);outline-offset:-1px}
@@ -566,9 +566,9 @@ h1{font-size:clamp(36px,5.6vw,64px);line-height:1}
 .box,.tile,.steps div,.trust,.demo{border-radius:6px}.banner,.note{border-radius:6px}.timer{border-radius:10px}
 .tile:hover{background:rgba(255,255,255,.035)}
 .shell.app main:not([data-v=morgen]) .sec,.pan{border:1px solid var(--dline2);background:var(--dpanel);border-radius:4px;padding:20px 24px 8px}
-.sec>h3,#sheet .sec>h3{font:400 22px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--ink);border-bottom:0;padding-bottom:10px;margin-bottom:4px}
+.sec>:is(h2,h3),#sheet .sec>h3{font:400 22px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--ink);border-bottom:0;padding-bottom:10px;margin-bottom:4px}
 #sheet .sec>h3{font-size:19px}
-.sec>h3 .sub{font-size:14px;color:rgba(244,242,248,.5)}
+.sec>:is(h2,h3) .sub{font-size:14px;color:rgba(244,242,248,.5)}
 .row{border-bottom:1px solid var(--dline);padding:15px 0}
 .sec .row:last-child{border-bottom:0}
 .row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover{background:linear-gradient(90deg,rgba(255,255,255,.04),transparent)}
@@ -756,7 +756,7 @@ main,.shell.app main,.shell.app main[data-v=morgen]{max-width:none!important;pad
  .shell.app main:not([data-v=morgen])>.ruler{margin-bottom:30px}
  /* Noten: Fächer in mehreren Spalten */
  .shell.app main[data-v=noten]>.sec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));column-gap:44px;align-items:start}
- .shell.app main[data-v=noten]>.sec>h3{grid-column:1/-1}
+ .shell.app main[data-v=noten]>.sec>:is(h2,h3){grid-column:1/-1}
  .shell.app main[data-v=noten]>.sec>.row{border-bottom:1px solid var(--dline)!important}
 }
 
@@ -771,7 +771,7 @@ main,.shell.app main,.shell.app main[data-v=morgen]{max-width:none!important;pad
 .row{border-radius:var(--r-s);padding-left:10px;padding-right:10px;margin:0 -10px;border-bottom-color:var(--dline)}
 .sec .row:last-child{border-bottom:0}
 .row[data-open-pruefung]:hover,.row[data-open-mat]:hover,.row[data-edit-fach]:hover,.row[data-fachnoten]:hover,.row[data-edit-note]:hover,.qrow:hover{background:rgba(255,255,255,.045)}
-.sec>h3,#sheet .sec>h3{font-size:21px;letter-spacing:-.02em}
+.sec>:is(h2,h3),#sheet .sec>h3{font-size:21px;letter-spacing:-.02em}
 .kicker{color:rgba(var(--koralle-rgb),.85)}
 
 /* Knöpfe: Pillen. Hauptknopf weiß mit dunkler Schrift */
@@ -1080,6 +1080,26 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
  #druck .zettel blockquote,#druck .zettel tr,#druck .zettel li{break-inside:avoid}
  @page{margin:15mm}
 }
+/* Layout-Feinschliff und Barrierefreiheit */
+:where(.sec,.box,.demo)>h2{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.015em;line-height:1.2}
+/* Plus-Knopf: rechts bündig mit dem Inhalt, unten genug Platz, damit nichts verdeckt bleibt */
+.fab{right:max(var(--pad-x),env(safe-area-inset-right))}
+@media(max-width:899px){main,.shell.app main,.shell.app main[data-v=morgen]{padding-bottom:calc(88px + 56px + 24px + env(safe-area-inset-bottom))}}
+@media(min-width:900px){
+ .fab{bottom:calc(var(--pad-x) + env(safe-area-inset-bottom))}
+ main,.shell.app main,.shell.app main[data-v=morgen]{padding-bottom:calc(var(--pad-x) + 56px + 32px + env(safe-area-inset-bottom))}
+}
+/* Fokus auch auf klickbaren Zeilen sichtbar */
+[role=button][tabindex]:focus-visible{outline:2px solid var(--koralle);outline-offset:3px;border-radius:var(--r-s)}
+/* Kleine graue Texte: mindestens 4.5:1 auf dem dunklen Grund */
+.ov-ax{color:rgba(244,242,248,.58)}
+.ov-c,.klab small,.qst,.vh{color:rgba(244,242,248,.58)}
+.wax .wbody span{color:rgba(242,246,249,.58)}
+.rnum.we:not(.today){opacity:.58}
+/* Wochentage unter "Diese Woche" (Lernen): Stil der Stundenplan-Kacheln (.wl) nicht übernehmen */
+#view .wd>.wl{position:static;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--grey);display:block;text-align:center;overflow:visible;line-height:inherit;font-weight:inherit;animation:none;filter:none}
+#view .wd>.wl::before{content:none}
+#view .wd.now>.wl{color:var(--ink);font-weight:700}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1367,7 +1387,7 @@ async function einlLaden(){
 function einlZeichnen(){
  const box=$("#einlBox");if(!box)return;box.hidden=false;
  const offen=EINL_L.filter(e=>einlStatus(e)==="offen").length;
- box.innerHTML=`<h3>Freunde einladen</h3><p class="sub">Erzeuge einen Code und schick ihn einer Person. Jeder Code gilt 7 Tage und nur für ein Konto. Nur du siehst diese Liste.</p>
+ box.innerHTML=`<h2>Freunde einladen</h2><p class="sub">Erzeuge einen Code und schick ihn einer Person. Jeder Code gilt 7 Tage und nur für ein Konto. Nur du siehst diese Liste.</p>
  <label class="f" for="einlNotiz">Für wen? (optional, nur für dich)</label><input id="einlNotiz" maxlength="40" placeholder="z. B. Jonas">
  <div class="actions" style="margin-top:12px"><button class="pri" data-einl-neu${offen>=20?" disabled":""}>Code erzeugen</button></div>
  ${offen>=20?`<p class="sub">Du hast 20 offene Codes. Widerruf einen oder warte, bis einer benutzt ist.</p>`:""}
@@ -1678,11 +1698,11 @@ function qRow(a,n,d){const f=fach(a.fachId),t=a.bis?daysUntil(a.bis):null;
 function vergleich(){
  const ges=gesamt(),q=v=>punkte()?v:-v;
  const rows=S.faecher.map(f=>{const n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return{f,a:schnitt(f.id),l:n[0]}}).filter(r=>r.a!=null);
- if(!rows.length||ges==null)return`<h3>Notenvergleich</h3><p class="empty">Sobald du Noten einträgst, siehst du hier jedes Fach im Vergleich zu deinem Schnitt. <a href="#noten">Noten öffnen</a></p>`;
+ if(!rows.length||ges==null)return`<h2>Notenvergleich</h2><p class="empty">Sobald du Noten einträgst, siehst du hier jedes Fach im Vergleich zu deinem Schnitt. <a href="#noten">Noten öffnen</a></p>`;
  const devs=rows.flatMap(r=>[q(r.a)-q(ges),q(r.l.wert)-q(ges)]),sc=Math.max(punkte()?3:1,...devs.map(Math.abs));
  const meist=rows.slice().sort((x,y)=>Math.abs(q(y.l.wert)-q(y.a))-Math.abs(q(x.l.wert)-q(x.a)))[0];
  const b=(v,c)=>{const dv=(q(v)-q(ges))/sc*50;return`<i class="${c}" style="${dv>=0?"left:50%":"right:50%"};width:${Math.max(1.5,Math.abs(dv)).toFixed(1)}%"></i>`};
- return`<h3>Notenvergleich <span class="sub">${Math.abs(q(meist.l.wert)-q(meist.a))>=.25?esc(meist.f.name)+" schwankt am meisten":"alles stabil"}</span></h3>
+ return`<h2>Notenvergleich <span class="sub">${Math.abs(q(meist.l.wert)-q(meist.a))>=.25?esc(meist.f.name)+" schwankt am meisten":"alles stabil"}</span></h2>
  <div class="vg vh"><span>Fach</span><span class="vgl">schlechter · dein Schnitt ${fmtN(ges)} · besser</span><span>Schnitt</span><span class="hi">Zuletzt</span></div>
  ${rows.map(r=>`<div class="vg row" data-fachnoten="${esc(r.f.id)}"><b><span class="dot sm" style="background:${col(r.f.farbe)}"></span>${esc(r.f.name)}</b><span class="vbars" aria-hidden="true"><span>${b(r.a,"w")}</span><span>${b(r.l.wert,"c")}</span></span><span class="vn${risiko(r.a)?" risk":""}">${fmtN(r.a)}</span><span class="vn hi">${esc(fmtNote(r.l))}</span></div>`).join("")}`;
 }
@@ -1761,7 +1781,7 @@ function route(){
 }
 function banner(){return mode==="db"?"":`<div class="banner"><div class="grow"><b>Gerade nur auf diesem Gerät gespeichert.</b>Mit einem kostenlosen Konto sind deine Daten auf allen Geräten da und gehen nicht verloren, wenn du den Browser leerst.</div>${sb?`<a class="btn pri" href="#konto">Konto erstellen</a>`:""}</div>`}
 const fachOpts=sel=>S.faecher.map(f=>`<option value="${esc(f.id)}"${f.id===sel?" selected":""}>${esc(f.name)}</option>`).join("");
-const keinFach=`<div class="box"><h3>Leg zuerst deine Fächer an.</h3><p class="sub">Alles in Takt hängt an deinen Fächern.</p><div class="actions"><a class="btn pri" href="#faecher">Zu den Fächern</a></div></div>`;
+const keinFach=`<div class="box"><h2>Leg zuerst deine Fächer an.</h2><p class="sub">Alles in Takt hängt an deinen Fächern.</p><div class="actions"><a class="btn pri" href="#faecher">Zu den Fächern</a></div></div>`;
 const DEMO_P=[{t:2,name:"Bio",farbe:"#61cb7c",art:"Test"},{t:6,name:"Mathe",farbe:"#5db2f7",art:"Klausur"},{t:9,name:"Englisch",farbe:"#f379ad",art:"Referat"},{t:12,name:"Chemie",farbe:"#c188ea",art:"Test"}];
 const DEMO_S=[{name:"Mathe",farbe:"#5db2f7",beginn:"08:00",ende:"09:30",lehrer:""},{name:"Biologie",farbe:"#61cb7c",beginn:"09:50",ende:"10:35",lehrer:""},{name:"Englisch",farbe:"#f379ad",beginn:"10:40",ende:"12:10",lehrer:""},{name:"Sport",farbe:"#31c8c9",beginn:"12:30",ende:"13:15",lehrer:""}];
 
@@ -1784,7 +1804,7 @@ start(){
  return `<section class="band">${aura(["var(--bernstein)","var(--koralle)","var(--flieder)"])}<div class="in"><div><span class="kicker">Der Schulplaner, der mitmisst</span><h1>${wsplit("Schule im Takt.")}</h1>
  <p class="lead">Stundenplan, Prüfungen, Noten und alles von der Tafel an einem Ort. Und jeden Tag weißt du genau, <span class="mk-hi">was morgen dran ist</span>.</p>
  <div class="actions"><button class="pri go" data-los>${S.profil.setupDone?"Weiter zu deinem Plan":"Loslegen"}</button><button class="go" data-scroll="wie" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">So funktioniert's</button></div></div>
- <div class="demo" aria-label="Beispiel"><h3>Die nächsten 14 Tage</h3><p class="sub" style="margin:0 0 6px">Beispiel</p>${ruler(DEMO_P,{fixed:true})}<h3 style="margin-bottom:12px">Morgen, Dienstag</h3>${timeline(DEMO_S,{fixed:true,k:.7})}</div></div></section>
+ <div class="demo" aria-label="Beispiel"><h2>Die nächsten 14 Tage</h2><p class="sub" style="margin:0 0 6px">Beispiel</p>${ruler(DEMO_P,{fixed:true})}<h3 style="margin-bottom:12px">Morgen, Dienstag</h2>${timeline(DEMO_S,{fixed:true,k:.7})}</div></div></section>
  <div class="page"><h2 style="margin-bottom:26px">Alles, was im Heft verloren geht.</h2><div class="feat">${fe.map(f=>`<div><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join("")}</div></div>
  <div class="page" id="wie" style="padding-top:0"><h2 style="margin-bottom:22px">So funktioniert's.</h2><div class="steps">
  <div><h3>Konto erstellen</h3><p>Mit E-Mail und Passwort, kostenlos. Oder erst ohne Konto auf diesem Gerät ausprobieren.</p></div>
@@ -1802,12 +1822,12 @@ start(){
 setup(){
  const p=S.profil;
  return `<span class="kicker">${setupEdit?"Einstellungen":"Einrichtung"}</span><h1>Deine Schule. Dein Plan.</h1><p class="lead">Drei Angaben, dann geht es los. Deine Daten siehst nur du.</p>
- <section class="sec"><h3>Über dich</h3>
+ <section class="sec"><h2>Über dich</h2>
   <label class="f">Alter</label><div class="chips" id="age"><button class="chip${p.ab16===true?" on":""}" data-age="1">16 oder älter</button><button class="chip${p.ab16===false?" on":""}" data-age="0">Jünger als 16</button></div>
   <div id="elternBox"></div>
   <label class="f" for="kl">Klassenstufe</label><select id="kl">${[5,6,7,8,9,10,11,12,13].map(k=>`<option${+p.klasse===k?" selected":""}>${k}</option>`).join("")}</select>
  </section>
- <section class="sec"><h3>Deine Schule</h3>
+ <section class="sec"><h2>Deine Schule</h2>
   <div class="two"><div><label class="f" for="sl">Bundesland</label><select id="sl"><option value="">Alle Bundesländer</option>${LAENDER.map(l=>`<option${l===(p.schule?.land||p.land)?" selected":""}>${l}</option>`).join("")}</select></div>
   <div><label class="f" for="sf">Schulform</label><select id="sf"><option value="">Alle Schulformen</option>${SCHULFORMEN.map((f,i)=>`<option value="${i}">${esc(f)}</option>`).join("")}</select></div></div>
   <label class="f" for="sq">Schule suchen (Name, Ort oder PLZ)</label><input id="sq" type="search" placeholder="z. B. Goethe Gymnasium Hamburg" autocomplete="off">
@@ -1816,7 +1836,7 @@ setup(){
   <button class="ghost" id="manuell">Meine Schule ist nicht dabei</button><div id="manBox"></div>
   <div class="note" id="schulWahl"${p.schule?"":" hidden"}>${p.schule?"Gewählt: "+esc(p.schule.name)+(p.schule.ort?", "+esc(p.schule.ort):"")+" ("+esc(p.schule.land)+")":""}</div>
  </section>
- <section class="sec"><h3>Notensystem</h3><div class="chips" id="ns" style="margin-top:14px">
+ <section class="sec"><h2>Notensystem</h2><div class="chips" id="ns" style="margin-top:14px">
   <button class="chip${p.notensystem!=="punkte_0_15"?" on":""}" data-ns="noten_1_6">Noten 1 bis 6</button><button class="chip${p.notensystem==="punkte_0_15"?" on":""}" data-ns="punkte_0_15">Punkte 0 bis 15</button></div>
   <p class="sub" style="margin-top:10px">Ab Klasse 11 schlagen wir Punkte vor. Du kannst es jederzeit ändern.</p></section>
  <div class="note warn" id="setupErr" hidden></div>
@@ -1848,20 +1868,20 @@ morgen(){
  <button class="kmore" id="tagClaude">Tagesplan mit Claude<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
  </div></div>
  <div class="dgrid">
- <section class="sec pan"><h3>Hausaufgaben <span class="sub"><a href="#aufgaben">alle</a></span></h3>${(()=>{const l=[...of.slice(0,5)];if(l.length<5)l.push(...S.aufgaben.filter(a=>a.erledigt).slice(-(5-l.length)).reverse());return l.length?l.map((a,i)=>qRow(a,i+1,d)).join(""):`<p class="empty">Nichts zu tun. Trag neue Aufgaben direkt nach der Stunde ein.</p>`})()}</section>
+ <section class="sec pan"><h2>Hausaufgaben <span class="sub"><a href="#aufgaben">alle</a></span></h2>${(()=>{const l=[...of.slice(0,5)];if(l.length<5)l.push(...S.aufgaben.filter(a=>a.erledigt).slice(-(5-l.length)).reverse());return l.length?l.map((a,i)=>qRow(a,i+1,d)).join(""):`<p class="empty">Nichts zu tun. Trag neue Aufgaben direkt nach der Stunde ein.</p>`})()}</section>
  <section class="sec pan">${vergleich()}</section>
- <section class="sec pan"><h3>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h3>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
+ <section class="sec pan"><h2>Stunden <span class="sub">${st.length?esc(st[0].beginn)+" bis "+esc(st[st.length-1].ende):""}</span></h2>${st.length?timeline(st):`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`}</section>
  <div class="dcol">
- ${lernen?`<section class="sec pan"><h3>Heute lernen</h3>${lernen}</section>`:""}
- <section class="sec pan"><h3>Prüfungen bald</h3>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
- <section class="sec pan"><h3>Zuletzt eingeschickt</h3>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
+ ${lernen?`<section class="sec pan"><h2>Heute lernen</h2>${lernen}</section>`:""}
+ <section class="sec pan"><h2>Prüfungen bald</h2>${pr.length?pr.map(pRow).join(""):`<p class="empty">Alles ruhig.</p>`}</section>
+ <section class="sec pan"><h2>Zuletzt eingeschickt</h2>${mat.length?mat.map(mRow).join(""):`<p class="empty">Noch kein Material. Tipp auf „+ Material“, um ein Foto, eine Notiz oder ein PDF einzuschicken.</p>`}</section>
  </div></div>`;
 },
 plan(){
  if(!S.faecher.length)return `<h1>Stundenplan.</h1><p class="lead">Einmal eintragen, dann weiß Takt jeden Tag, was dran ist.</p>${keinFach}`;
  const n=S.stunden.length,wj=wocheJetzt(new Date());
  return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?"Diese Woche ist "+wj+"-Woche. Stunden nur für A oder B stehen nebeneinander, die der anderen Woche sind blasser.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
- <section class="sec wsec"><h3>Woche <span class="sub">${n?n+(n===1?" Stunde":" Stunden")+" · Stunde antippen zum Bearbeiten":""}</span></h3>${n?wochenplan():`<p class="empty">Noch keine Stunden eingetragen. Fang mit Montag an.</p>`}</section>
+ <section class="sec wsec"><h2>Woche <span class="sub">${n?n+(n===1?" Stunde":" Stunden")+" · Stunde antippen zum Bearbeiten":""}</span></h2>${n?wochenplan():`<p class="empty">Noch keine Stunden eingetragen. Fang mit Montag an.</p>`}</section>
  <button class="pri wide" id="neueStunde">Stunde hinzufügen</button>`;
 },
 lernen(){
@@ -1874,9 +1894,9 @@ lernen(){
  return `<span class="kicker">Lernen</span><h1>${st.serie?`<span data-count="${st.serie}">${st.serie}</span> ${st.serie===1?"Tag":"Tage"} in Folge.`:"Heute ist ein guter Tag zum Anfangen."}</h1>
  <p class="lead">${st.heute?`Heute schon ${st.heute} Minuten gelernt.`:"Ein Fokus-Block reicht, damit deine Serie startet."} Diese Woche: ${st.woche} Minuten.</p>
  ${timerHTML()}
- <section class="sec"><h3>Diese Woche <span class="sub">${st.woche} Min.</span></h3><div class="week">${st.tage.map((t,i)=>`<div class="wd${i===6?" now":""}"><span class="wv">${t.m?t.m:""}</span><span class="wbar"><i style="height:${Math.max(t.m?6:0,t.m/mx*100).toFixed(0)}%;--i:${i}"></i></span><span class="wl">${i===6?"Heute":TAGLANG[t.d.getDay()].slice(0,2)}</span></div>`).join("")}</div>
+ <section class="sec"><h2>Diese Woche <span class="sub">${st.woche} Min.</span></h2><div class="week">${st.tage.map((t,i)=>`<div class="wd${i===6?" now":""}"><span class="wv">${t.m?t.m:""}</span><span class="wbar"><i style="height:${Math.max(t.m?6:0,t.m/mx*100).toFixed(0)}%;--i:${i}"></i></span><span class="wl">${i===6?"Heute":TAGLANG[t.d.getDay()].slice(0,2)}</span></div>`).join("")}</div>
  ${pf.length?`<div style="margin-top:14px">${pf.map(([fid,m])=>{const f=fach(fid);return`<div class="row"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${(m/pf[0][1]*100).toFixed(0)}%;background:${col(f.farbe)};border-radius:3px"></div></div></div><span class="sub" style="white-space:nowrap">${m} Min.</span></div>`}).join("")}</div>`:""}</section>
- <section class="sec"><h3>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h3>
+ <section class="sec"><h2>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h2>
  ${allDue?`<button class="pri wide" data-abfrage="" style="margin:14px 0 6px">Alle fälligen Karten lernen (${allDue})</button>`:""}
  ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div>${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div>`).join("")}
  <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein.</p></section>
@@ -1886,9 +1906,9 @@ aufgaben(){
  if(!S.faecher.length)return `<h1>Hausaufgaben.</h1>${keinFach}`;
  const o=offen(),done=S.aufgaben.filter(a=>a.erledigt).sort((a,b)=>(b.bis||"").localeCompare(a.bis||""));
  return `<h1>Hausaufgaben.</h1><p class="lead">${o.length?o.length+(o.length===1?" Aufgabe offen.":" Aufgaben offen."):"Alles erledigt."}</p>
- <section class="sec"><h3>Offen</h3>${o.length?o.map(aRow).join(""):`<p class="empty">Nichts zu tun. Trag neue Aufgaben direkt nach der Stunde ein.</p>`}</section>
+ <section class="sec"><h2>Offen</h2>${o.length?o.map(aRow).join(""):`<p class="empty">Nichts zu tun. Trag neue Aufgaben direkt nach der Stunde ein.</p>`}</section>
  <button class="pri wide" id="neueAufgabe">Hausaufgabe hinzufügen</button>
- ${done.length?`<section class="sec" style="margin-top:34px"><h3>Erledigt <span class="sub"><button class="ghost" id="erledigtWeg" style="min-height:0;padding:0">Erledigte löschen</button></span></h3>${done.slice(0,30).map(aRow).join("")}</section>`:""}`;
+ ${done.length?`<section class="sec" style="margin-top:34px"><h2>Erledigt <span class="sub"><button class="ghost" id="erledigtWeg" style="min-height:0;padding:0">Erledigte löschen</button></span></h2>${done.slice(0,30).map(aRow).join("")}</section>`:""}`;
 },
 pruefungen(){
  if(!S.faecher.length)return `<h1>Prüfungen.</h1>${keinFach}`;
@@ -1896,58 +1916,58 @@ pruefungen(){
  const fut=all.filter(p=>daysUntil(p.datum)>=0),past=all.filter(p=>daysUntil(p.datum)<0).reverse();
  return `<h1>Prüfungen.</h1><p class="lead">${fut.length?"Die nächste ist "+tageText(daysUntil(fut[0].datum))+".":"Keine anstehenden Prüfungen."}</p>
  ${fut.length?ruler(fut):""}
- <section class="sec"><h3>Kommend</h3>${fut.length?fut.map(pRow).join(""):`<p class="empty">Trag deine nächste Klausur ein.</p>`}</section>
+ <section class="sec"><h2>Kommend</h2>${fut.length?fut.map(pRow).join(""):`<p class="empty">Trag deine nächste Klausur ein.</p>`}</section>
  <div class="actions" style="margin-top:0"><button class="pri" id="neuePruefung" style="flex:1">Prüfung hinzufügen</button>${fut.length?`<button id="ics">In den Kalender</button>`:""}</div>
  ${fut.length?`<p class="sub" style="margin-top:10px">„In den Kalender“ übernimmt alle anstehenden Prüfungen in deinen Handy-Kalender, mit Erinnerung drei Tage und einen Tag vorher.</p>`:""}
- ${past.length?`<section class="sec" style="margin-top:34px"><h3>Vorbei</h3>${past.map(pRow).join("")}</section>`:""}`;
+ ${past.length?`<section class="sec" style="margin-top:34px"><h2>Vorbei</h2>${past.map(pRow).join("")}</section>`:""}`;
 },
 noten(){
  if(!S.faecher.length)return `<h1>Noten.</h1>${keinFach}`;
  const g=gesamt(),lo=punkte()?0:1,hi=punkte()?15:6;
  const bar=a=>{if(a==null)return"";const q=punkte()?a/15:(6-a)/5;return`<div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.max(4,Math.min(100,q*100)).toFixed(0)}%;background:${risiko(a)?"var(--red)":"var(--glut)"};border-radius:3px"></div></div>`};
  return `<span class="kicker">Gesamtschnitt</span><h1 style="font-size:clamp(56px,14vw,88px)"${g!=null?` data-count="${fmtN(g).replace(",",".")}"`:""}>${fmtN(g)}</h1><p class="lead">${punkte()?"Punkte, ":""}gewichtet nach Fach und Art der Note. Skala ${lo} bis ${hi}.</p>
- <section class="sec"><h3>Fächer</h3>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(fmtNote).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
+ <section class="sec"><h2>Fächer</h2>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(fmtNote).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
  <div class="actions" style="margin-top:0"><button class="pri" id="neueNote" style="flex:1">Note eintragen</button><a class="btn" href="#faecher">Fächer</a></div>`;
 },
 faecher(){
  const frei=VORLAGEN.filter(n=>!S.faecher.some(f=>f.name===n));
  return `<h1>Fächer.</h1><p class="lead">Alles hängt an deinen Fächern: Stundenplan, Prüfungen, Noten und Material.</p>
- <section class="sec"><h3>Deine Fächer <span class="sub">${S.faecher.length||""}</span></h3>${S.faecher.length?S.faecher.map(f=>`<div class="row" data-edit-fach="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${esc(f.lehrer||"Keine Lehrkraft eingetragen")} · zählt ${esc(f.gewichtung||1)}-fach${fachGw(f.id).modus==="bereiche"?" · schriftlich "+fachGw(f.id).s+" %":""}</div></div><span class="sub">Bearbeiten</span></div>`).join(""):`<p class="empty">Noch keine Fächer. Tipp unten auf die Vorschläge.</p>`}</section>
- ${frei.length?`<section class="sec"><h3>Schnell hinzufügen</h3><div class="chips" style="margin-top:14px">${frei.map(n=>`<button class="chip" data-quick="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></section>`:""}
+ <section class="sec"><h2>Deine Fächer <span class="sub">${S.faecher.length||""}</span></h2>${S.faecher.length?S.faecher.map(f=>`<div class="row" data-edit-fach="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${esc(f.lehrer||"Keine Lehrkraft eingetragen")} · zählt ${esc(f.gewichtung||1)}-fach${fachGw(f.id).modus==="bereiche"?" · schriftlich "+fachGw(f.id).s+" %":""}</div></div><span class="sub">Bearbeiten</span></div>`).join(""):`<p class="empty">Noch keine Fächer. Tipp unten auf die Vorschläge.</p>`}</section>
+ ${frei.length?`<section class="sec"><h2>Schnell hinzufügen</h2><div class="chips" style="margin-top:14px">${frei.map(n=>`<button class="chip" data-quick="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></section>`:""}
  <button class="pri wide" id="neuesFach">Eigenes Fach anlegen</button>`;
 },
 einstellungen(){
  const p=S.profil;
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
- <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
+ <div class="box"><h2>Konto</h2><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
  ${mode==="db"&&EINL?`<div class="box" id="einlBox" hidden></div>`:""}
- <div class="box"><h3>Begrüßung beim Öffnen</h3><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
- <div class="box"><h3>Akzentfarbe</h3><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k?" on":""}" role="radio" aria-checked="${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
- <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
- <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
- <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
- <div class="box"><h3>Deine Daten</h3><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a></div></div>
- <div class="box"><h3>${mode==="db"?"Konto löschen":"Alles löschen"}</h3><p class="sub">Löscht ${mode==="db"?"dein Konto mit ":""}Profil, Fächern, Stundenplan, Prüfungen, Noten, Material und Fotos. Das lässt sich nicht rückgängig machen.</p><div class="actions" style="margin-top:12px"><button class="danger" id="allesWeg">${mode==="db"?"Konto und alle Daten löschen":"Alle Daten löschen"}</button></div></div>`;
+ <div class="box"><h2>Begrüßung beim Öffnen</h2><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
+ <div class="box"><h2>Akzentfarbe</h2><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k?" on":""}" role="radio" aria-checked="${(p.akzent&&AKZENTE[p.akzent]?p.akzent:AKZ_STD)===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
+ <div class="box"><h2>Fächer</h2><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
+ <div class="box"><h2>Schule und Klasse</h2><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
+ <div class="box"><h2>A/B-Wochen</h2><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
+ <div class="box"><h2>Deine Daten</h2><p class="sub">Kopiere alle Einträge als Text, zum Sichern oder um sie auf ein anderes Gerät mitzunehmen. Fotos sind darin nicht enthalten.</p><div class="actions" style="margin-top:12px"><button id="export">Daten kopieren</button><button id="import">Daten einfügen</button><a class="btn" href="#datenschutz">Datenschutz</a></div></div>
+ <div class="box"><h2>${mode==="db"?"Konto löschen":"Alles löschen"}</h2><p class="sub">Löscht ${mode==="db"?"dein Konto mit ":""}Profil, Fächern, Stundenplan, Prüfungen, Noten, Material und Fotos. Das lässt sich nicht rückgängig machen.</p><div class="actions" style="margin-top:12px"><button class="danger" id="allesWeg">${mode==="db"?"Konto und alle Daten löschen":"Alle Daten löschen"}</button></div></div>`;
 },
 datenschutz(){
  const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
  return `<span class="kicker">Datenschutz</span><h1>Was mit deinen Daten passiert.</h1><p class="lead">Kurz und ehrlich, damit du entscheiden kannst. Stand: ${esc(CFG.stand||"Dezember 2026")}.</p>
- <section class="sec"><h3>Wer verantwortlich ist</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
- <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p>${EINL&&!OFFEN?`<p>Registrieren geht nur mit einem Einladungscode. Takt speichert dazu, wann welcher Code von welcher E-Mail-Adresse benutzt wurde, damit jeder Code nur einmal gilt. Das sieht nur die Person, die den Code erzeugt hat. Löschst du dein Konto, wird auch dieser Vermerk gelöscht. Der Code ersetzt die Bestätigungs-Mail. Wenn du dein Passwort zurücksetzt, bekommst du eine E-Mail mit einem Link, die Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck verschickt.</p>`:`<p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p>`}</section>
- <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
- <section class="sec"><h3>Cookies</h3><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
- <section class="sec"><h3>Schulliste</h3><p>Die Schulsuche nutzt eine Liste aller Schulen aus den Schulverzeichnissen der 16 Länder, zusammengeführt von <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Open Knowledge Foundation Deutschland), Stand ${SCHUL_STAND}. Die Liste liegt bei Takt selbst und wird erst geladen, wenn du suchst. Deine Suche verlässt Takt nicht.</p></section>
- <section class="sec"><h3>Claude</h3><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
- <section class="sec"><h3>Fotos</h3><p>Fotografiere nur Tafel, Hefte und Arbeitsblätter, nie Lehrkräfte oder Mitschüler. Takt entfernt beim Hochladen versteckte Fotodaten wie den Aufnahmeort.</p></section>
- <section class="sec"><h3>Unter 16</h3><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst (Art. 8 DSGVO). Eltern können sich jederzeit an die E-Mail oben wenden, dann wird das Konto gelöscht.</p></section>
- <section class="sec"><h3>Wie lange</h3><p>Solange du dein Konto hast. Wenn du es löschst, ist alles sofort weg. Sicherungskopien beim Anbieter werden nach spätestens einigen Tagen überschrieben.</p></section>
- <section class="sec"><h3>Deine Rechte</h3><p>Du kannst alles jederzeit ansehen, ändern, als Text kopieren und mit einem Tipp löschen, unter Einstellungen. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die E-Mail oben. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel der deines Bundeslands.</p></section>
+ <section class="sec"><h2>Wer verantwortlich ist</h2><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p></section>
+ <section class="sec"><h2>Was Takt speichert</h2><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p>${EINL&&!OFFEN?`<p>Registrieren geht nur mit einem Einladungscode. Takt speichert dazu, wann welcher Code von welcher E-Mail-Adresse benutzt wurde, damit jeder Code nur einmal gilt. Das sieht nur die Person, die den Code erzeugt hat. Löschst du dein Konto, wird auch dieser Vermerk gelöscht. Der Code ersetzt die Bestätigungs-Mail. Wenn du dein Passwort zurücksetzt, bekommst du eine E-Mail mit einem Link, die Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck verschickt.</p>`:`<p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p>`}</section>
+ <section class="sec"><h2>Wo es liegt</h2><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
+ <section class="sec"><h2>Cookies</h2><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
+ <section class="sec"><h2>Schulliste</h2><p>Die Schulsuche nutzt eine Liste aller Schulen aus den Schulverzeichnissen der 16 Länder, zusammengeführt von <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Open Knowledge Foundation Deutschland), Stand ${SCHUL_STAND}. Die Liste liegt bei Takt selbst und wird erst geladen, wenn du suchst. Deine Suche verlässt Takt nicht.</p></section>
+ <section class="sec"><h2>Claude</h2><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
+ <section class="sec"><h2>Fotos</h2><p>Fotografiere nur Tafel, Hefte und Arbeitsblätter, nie Lehrkräfte oder Mitschüler. Takt entfernt beim Hochladen versteckte Fotodaten wie den Aufnahmeort.</p></section>
+ <section class="sec"><h2>Unter 16</h2><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst (Art. 8 DSGVO). Eltern können sich jederzeit an die E-Mail oben wenden, dann wird das Konto gelöscht.</p></section>
+ <section class="sec"><h2>Wie lange</h2><p>Solange du dein Konto hast. Wenn du es löschst, ist alles sofort weg. Sicherungskopien beim Anbieter werden nach spätestens einigen Tagen überschrieben.</p></section>
+ <section class="sec"><h2>Deine Rechte</h2><p>Du kannst alles jederzeit ansehen, ändern, als Text kopieren und mit einem Tipp löschen, unter Einstellungen. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die E-Mail oben. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel der deines Bundeslands.</p></section>
  <div class="actions"><a class="btn pri" href="${S.profil.setupDone?"#einstellungen":"#start"}">Zurück</a></div>`;
 },
 impressum(){
  const b=CFG.betreiber||{},leer=`<span class="risk">noch nicht ausgefüllt</span>`;
  return `<span class="kicker">Impressum</span><h1>Wer hinter Takt steht.</h1>
- <section class="sec" style="margin-top:26px"><h3>Angaben</h3><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p><p class="sub">Takt ist ein privates, nicht kommerzielles Projekt. Verantwortlich für den Inhalt ist die oben genannte Person.</p></section>
+ <section class="sec" style="margin-top:26px"><h2>Angaben</h2><p>${b.name?esc(b.name):leer}<br>${b.anschrift?esc(b.anschrift):leer}<br>E-Mail: ${b.email?esc(b.email):leer}</p><p class="sub">Takt ist ein privates, nicht kommerzielles Projekt. Verantwortlich für den Inhalt ist die oben genannte Person.</p></section>
  <div class="actions"><a class="btn pri" href="#start">Zur Startseite</a></div>`;
 },
 konto(){
@@ -1969,7 +1989,7 @@ konto(){
  <div class="actions"><button class="pri go" id="kGo" style="flex:1">${up?"Konto erstellen":"Anmelden"}</button></div>
  ${up?"":`<button class="ghost" id="kForgot" style="margin-top:8px">Passwort vergessen?</button>`}
  </form>
- <div class="box" style="margin-top:30px;max-width:520px"><h3>Erst mal ausprobieren?</h3><p class="sub">Ohne Konto wird nur auf diesem Gerät gespeichert. Später kannst du ein Konto erstellen, dann wird alles übernommen.</p><div class="actions" style="margin-top:12px"><button id="kLokal">Ohne Konto ausprobieren</button></div></div>`;
+ <div class="box" style="margin-top:30px;max-width:520px"><h2>Erst mal ausprobieren?</h2><p class="sub">Ohne Konto wird nur auf diesem Gerät gespeichert. Später kannst du ein Konto erstellen, dann wird alles übernommen.</p><div class="actions" style="margin-top:12px"><button id="kLokal">Ohne Konto ausprobieren</button></div></div>`;
 },
 fehler(){return `<span class="kicker">Keine Verbindung</span><h1>Deine Daten konnten nicht geladen werden.</h1><p class="lead">Prüf deine Internetverbindung und versuch es nochmal. Deine Daten sind sicher gespeichert.</p><div class="actions"><button class="pri go" id="retry">Nochmal versuchen</button><button class="go" id="kOut">Abmelden</button></div>`;
 }};
@@ -2217,7 +2237,7 @@ function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return
 function zRow(z){const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),d=new Date(z.geaendert||z.erstellt);
  return`<div class="row" data-zettel="${esc(z.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(z.titel||"Lernzettel")}</b><div class="sub">${esc(f.name)}${p?" · "+esc(p.art)+" "+fmtDate(p.datum):""} · ${d.getDate()}.${d.getMonth()+1}.</div></div><span class="sub" aria-hidden="true">›</span></div>`}
 function zettelSektion(){const zs=[...S.zettel].sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt));
- return`<section class="sec"><h3>Lernzettel <span class="sub">${zs.length||""}</span></h3>${zs.length?zs.slice(0,30).map(zRow).join(""):`<p class="empty">Noch keine Lernzettel. Öffne eine Prüfung und tipp auf „Lernzettel“: Du bekommst einen fertigen Prompt für Claude und fügst die Antwort hier ein.</p>`}</section>`}
+ return`<section class="sec"><h2>Lernzettel <span class="sub">${zs.length||""}</span></h2>${zs.length?zs.slice(0,30).map(zRow).join(""):`<p class="empty">Noch keine Lernzettel. Öffne eine Prüfung und tipp auf „Lernzettel“: Du bekommst einen fertigen Prompt für Claude und fügst die Antwort hier ein.</p>`}</section>`}
 async function zettelSave(z){const i=S.zettel.findIndex(x=>x.id===z.id);i>=0?S.zettel[i]=z:S.zettel.unshift(z);return saveMat(z)}
 function zettelEdit(z){z=z||{};const prs=[...S.pruefungen].sort((a,b)=>b.datum.localeCompare(a.datum));
  sheet(z.id?"Lernzettel bearbeiten":"Lernzettel einfügen",`${z.id?"":`<p class="sub" style="margin-top:0">Füg hier die Antwort von Claude ein. Überschriften (#), Stichpunkte (-), **fett**, Merksätze (&gt;) und Tabellen werden schön angezeigt.</p>`}
@@ -2432,7 +2452,7 @@ function bindSetup(){
  if($("#setupCancel"))$("#setupCancel").onclick=()=>{setupEdit=false;location.hash="#einstellungen";route()};
  $("#setupGo").onclick=()=>{const err=$("#setupErr");let m="";
   if(setupAge==null)m="Bitte sag uns, ob du 16 oder älter bist.";else if(setupAge===false&&!$("#eltern")?.checked)m="Bitte bestätige, dass ein Elternteil zugestimmt hat.";else if(!setupSchule)m="Bitte wähle deine Schule.";
-  if(m){err.hidden=false;err.textContent=m;err.scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(m){err.hidden=false;err.textContent=m;err.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
   if(S.noten.length&&setupNS!==(S.profil.notensystem||"noten_1_6")&&!err.dataset.ok){err.hidden=false;err.dataset.ok="1";err.textContent="Du hast schon Noten eingetragen. Sie werden nicht umgerechnet. Tipp nochmal auf Speichern, wenn du trotzdem wechseln willst.";return}
   Object.assign(S.profil,{ab16:setupAge,elternOk:setupAge?false:!!$("#eltern")?.checked,klasse:+$("#kl").value,schule:setupSchule,land:setupSchule.land,notensystem:setupNS,setupDone:true});
   save("profil");const was=setupEdit;setupEdit=false;const ziel=was?"#einstellungen":S.faecher.length?"#morgen":"#faecher";if(location.hash===ziel)route();else location.hash=ziel};
@@ -2469,7 +2489,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}
  if("introjetzt" in d)return zeigeIntro();
  if("los" in d){if(mode!=="db"&&!lokalOk()&&OFFEN)kontoTab="signup";location.hash=S.profil.setupDone?"#morgen":"#setup";return}
- if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:"smooth"});return}
+ if(d.scroll){document.getElementById(d.scroll)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
  if(t.id==="btnSettings"){location.hash="#einstellungen";return}
  if(t.id==="fab")return materialSheet();
  if(d.tag){planTag=+d.tag;return route()}
@@ -2504,6 +2524,20 @@ document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.c
 document.addEventListener("pointerout",e=>{const t=e.target.closest&&e.target.closest(".tile");if(t&&!t.contains(e.relatedTarget)){t.style.removeProperty("--rx");t.style.removeProperty("--ry")}});
 $("#sheetbg").addEventListener("click",e=>{if(e.target.id==="sheetbg")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+/* ---------- Tastatur: klickbare Zeilen erreichbar, Fokus bleibt im offenen Sheet ---------- */
+const KLICKBAR="[data-open-pruefung],[data-open-mat],[data-edit-fach],[data-fachnoten],[data-edit-note],[data-zettel],[data-deck],[data-editkarte],[data-edit-aufgabe]";
+function tastbar(root){if(root)root.querySelectorAll(KLICKBAR).forEach(el=>{if(el.matches("a,button,input,select,textarea")||el.hasAttribute("tabindex"))return;el.tabIndex=0;el.setAttribute("role","button")})}
+["#view","#sheet"].forEach(id=>{const r=$(id);tastbar(r);new MutationObserver(()=>tastbar(r)).observe(r,{childList:true,subtree:true})});
+document.addEventListener("keydown",e=>{const t=e.target;
+ if((e.key==="Enter"||e.key===" ")&&t instanceof HTMLElement&&t.getAttribute("role")==="button"&&!t.matches("a,button")&&t.matches(KLICKBAR)){e.preventDefault();t.click();return}
+ if(e.key!=="Tab"||!$("#sheetbg").classList.contains("open"))return;
+ const sh=$("#sheet"),f=[...sh.querySelectorAll("a[href],button,input,select,textarea,[tabindex]")].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);
+ if(!f.length){e.preventDefault();return}
+ const a=f[0],z=f[f.length-1],act=document.activeElement;
+ if(!sh.contains(act)){e.preventDefault();(e.shiftKey?z:a).focus()}
+ else if(e.shiftKey&&act===a){e.preventDefault();z.focus()}
+ else if(!e.shiftKey&&act===z){e.preventDefault();a.focus()}
+});
 window.addEventListener("hashchange",()=>{close();setupEdit=false;
  const ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(document.startViewTransition&&!ruhig&&!document.hidden){try{document.startViewTransition(()=>route());return}catch(e){}}

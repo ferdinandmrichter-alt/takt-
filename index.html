@@ -9,6 +9,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website"><meta property="og:title" content="Takt – Schule im Takt"><meta property="og:description" content="Stundenplan, Prüfungen, Noten und Material von der Tafel an einem Ort. Kostenlos, privat, für Schüler in Deutschland."><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
+<!-- Schriften früh laden: sonst startet der Download erst nach dem ersten Rendern und der Text springt spät um -->
+<link rel="preload" href="fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Takt","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"de","description":"Schulplaner für Schüler in Deutschland: Stundenplan, Prüfungen, Noten und Material.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Takt">
@@ -1100,6 +1102,10 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 #view .wd>.wl{position:static;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--grey);display:block;text-align:center;overflow:visible;line-height:inherit;font-weight:inherit;animation:none;filter:none}
 #view .wd>.wl::before{content:none}
 #view .wd.now>.wl{color:var(--ink);font-weight:700}
+/* Lange Wörter (Fachnamen, Notizen ohne Leerzeichen) umbrechen statt überlaufen */
+#view,#sheet{overflow-wrap:break-word}
+.grow{min-width:0}
+.chip{max-width:100%;overflow-wrap:anywhere}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1226,10 +1232,13 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[y,m,d]=String(s||"").split("-").map(Number);return new Date(y||1970,(m||1)-1,d||1)};
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const daysUntil=s=>Math.round((parse(s)-today0())/864e5);
-const fmtDate=s=>{const d=parse(s);return TAGLANG[d.getDay()].slice(0,2)+", "+d.getDate()+"."+(d.getMonth()+1)+"."};
+const fmtDate=s=>{if(!/^\d{4}-\d{1,2}-\d{1,2}/.test(String(s||"")))return"ohne Datum";const d=parse(s);return TAGLANG[d.getDay()].slice(0,2)+", "+d.getDate()+"."+(d.getMonth()+1)+"."};
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 const mins=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return(h||0)*60+(m||0)};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2400)};
+/* Zeitstempel (Zahl, Zahl als Text oder ISO-Text) sicher lesen: null statt „Invalid Date“ */
+const zeit=v=>{if(v==null||v==="")return null;const d=new Date(typeof v==="string"&&/^\d+$/.test(v)?+v:v);return isNaN(d)?null:d};
+const tagMon=(v,leer="")=>{const d=zeit(v);return d?d.getDate()+"."+(d.getMonth()+1)+".":leer};
 const tageText=t=>t===0?"heute":t===1?"morgen":t<0?"vorbei":"in "+t+" Tagen";
 
 /* ---------- Zustand ---------- */
@@ -1379,7 +1388,11 @@ async function load(){
   }
  }
  if(mode==="local"&&local)Object.assign(S,local);
- if(!Array.isArray(S.karten))S.karten=[];if(!Array.isArray(S.zettel))S.zettel=[];if(!Array.isArray(S.aufgaben))S.aufgaben=[];
+ /* Kaputter oder unvollständiger Speicherstand: fehlende Listen leer anlegen, Einträge ohne Objekt verwerfen */
+ if(!S.profil||typeof S.profil!=="object"||Array.isArray(S.profil))S.profil={};
+ for(const k of ["faecher","stunden","pruefungen","noten","aufgaben","karten","zettel","material"])S[k]=Array.isArray(S[k])?S[k].filter(x=>x&&typeof x==="object"):[];
+ S.faecher.forEach(f=>{if(typeof f.name!=="string")f.name=String(f.name??"")});
+ S.aufgaben.forEach(a=>{if(a.bis!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(a.bis))delete a.bis});
  /* Datensparsamkeit: altes Geburtsjahr nicht weiter speichern */
  if("geburtsjahr" in S.profil){const y=+S.profil.geburtsjahr;delete S.profil.geburtsjahr;S.profil.ab16=y?new Date().getFullYear()-y>=16:S.profil.ab16;if(mode!=="fehler")save("profil")}
  /* Akzentfarben ohne Pink/Lila: alte Wahl (Dämmerung, Rosé, Flieder) auf den neuen Standard umstellen */
@@ -1444,7 +1457,7 @@ async function abmelden(b){b=b&&b.currentTarget||b;
 
 /* ---------- Einladungen (nur Betreiber) ---------- */
 const einlStatus=e=>e.benutzt_am?"benutzt":e.widerrufen_am?"widerrufen":new Date(e.gueltig_bis)<=new Date()?"abgelaufen":"offen";
-const dmy=s=>{const d=new Date(s);return d.getDate()+"."+(d.getMonth()+1)+"."};
+const dmy=s=>tagMon(s,"–");
 const einlLink=c=>location.origin+location.pathname+"?code="+c+"#konto";
 let EINL_L=[];
 async function einlLaden(){
@@ -1499,8 +1512,9 @@ function fachVorschlag(){
 /* Schnitt eines Fachs. Ohne Einstellung: jede Note mit ihrem Faktor (wie bisher).
    Mit f.gw={modus:"bereiche",s:Prozent}: große schriftliche und sonstige Leistungen getrennt mitteln, dann nach Prozent mischen.
    Fehlt ein Bereich noch ganz, zählt nur der andere. extra: gedachte Zusatznote für den Notenziel-Rechner. */
-function mittel(l){let s=0,w=0;l.forEach(x=>{const g=+x.gewicht||1;s+=x.wert*g;w+=g});return w?s/w:null}
-function teile(fid,extra){const n=S.noten.filter(x=>x.fachId===fid).concat(extra?[extra]:[]);const s=n.filter(x=>lart(x.art).b==="s"),o=n.filter(x=>lart(x.art).b!=="s");return{n,s:mittel(s),o:mittel(o),ns:s.length,no:o.length}}
+const wertOk=x=>x!=null&&x.wert!=null&&x.wert!==""&&isFinite(+x.wert);
+function mittel(l){let s=0,w=0;l.forEach(x=>{const g=+x.gewicht||1;s+=+x.wert*g;w+=g});return w?s/w:null}
+function teile(fid,extra){const n=S.noten.filter(x=>x.fachId===fid&&wertOk(x)).concat(extra?[extra]:[]);const s=n.filter(x=>lart(x.art).b==="s"),o=n.filter(x=>lart(x.art).b!=="s");return{n,s:mittel(s),o:mittel(o),ns:s.length,no:o.length}}
 function fachGw(fid){const g=fach(fid)?.gw;return g&&g.modus==="bereiche"&&isFinite(+g.s)?{modus:"bereiche",s:Math.max(0,Math.min(100,+g.s))}:{modus:"einfach"}}
 function schnitt(fid,extra){const t=teile(fid,extra);if(!t.n.length)return null;const g=fachGw(fid);
  if(g.modus!=="bereiche")return mittel(t.n);
@@ -1508,7 +1522,7 @@ function schnitt(fid,extra){const t=teile(fid,extra);if(!t.n.length)return null;
 function gesamt(){let s=0,w=0;S.faecher.forEach(f=>{const a=schnitt(f.id);if(a!=null){const g=+f.gewichtung||1;s+=a*g;w+=g}});return w?s/w:null}
 const fmtN=v=>v==null?"–":punkte()?v.toFixed(1).replace(".",","):v.toFixed(2).replace(".",",");
 const fmtNote=n=>n.txt||fmtW(n.wert);
-const fmtW=w=>punkte()?String(w):String(+(+w).toFixed(2)).replace(".",",");
+const fmtW=w=>w==null||w===""||!isFinite(+w)?"–":punkte()?String(+w):String(+(+w).toFixed(2)).replace(".",",");
 const risiko=v=>v!=null&&(punkte()?v<5:v>=4);
 const kommend=tage=>S.pruefungen.filter(p=>{const t=daysUntil(p.datum);return t>=0&&t<=tage}).sort((a,b)=>a.datum.localeCompare(b.datum));
 /* "2+" = 1,75 / "2-" = 2,25 (übliche Umrechnung) */
@@ -1520,12 +1534,12 @@ function lernPrompt(p){
  const noten=S.noten.filter(n=>n.fachId===p.fachId);
  const sys=punkte()?"Punkte 0 bis 15":"Noten 1 bis 6";
  let s=`Hilf mir, mich auf eine Prüfung vorzubereiten. Ich bin Schüler in Klasse ${S.profil.klasse||"?"} (${S.profil.schule?.land||"Deutschland"}).\n\n`;
- s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art}\n- Datum: ${fmtDate(p.datum)} (${tageText(t)})\n- Themen: ${p.themen||"noch nicht eingetragen"}\n\n`;
+ s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art||"nicht angegeben"}\n- Datum: ${fmtDate(p.datum)} (${tageText(t)})\n- Themen: ${p.themen||"noch nicht eingetragen"}\n\n`;
  s+=`MEINE NOTEN IN ${f.name.toUpperCase()} (${sys})\n`+(noten.length?noten.map(n=>`- ${n.art}: ${fmtNote(n)}`).join("\n")+`\n- Schnitt: ${fmtN(schnitt(p.fachId))}`:"- noch keine Noten")+"\n\n";
  s+=`MATERIAL AUS DEM UNTERRICHT\n`;
  if(!mat.length)s+="- noch kein Material eingeschickt\n";
  let rest=15000;
- mat.forEach(m=>{const d=new Date(m.erstellt);s+=`- ${d.getDate()}.${d.getMonth()+1}.: `+(m.typ==="text"?m.text:m.typ==="foto"?"Foto (hänge ich ggf. separat an)"+(m.text?" – "+m.text:""):"PDF "+(m.name||"")+(m.text?" – "+m.text:"")+(m.inhalt&&rest>0?(()=>{const t=m.inhalt.slice(0,Math.min(6000,rest));rest-=t.length;return`\n  INHALT:\n  `+t.replace(/\n/g,"\n  ")+(m.inhalt.length>t.length?" […]":"")})():m.typ==="pdf"&&!m.inhalt?" (ohne lesbaren Text, z. B. Handschrift: hänge ich separat an)":""))+"\n"});
+ mat.forEach(m=>{s+=`- ${tagMon(m.erstellt,"ohne Datum")}: `+(m.typ==="text"?m.text:m.typ==="foto"?"Foto (hänge ich ggf. separat an)"+(m.text?" – "+m.text:""):"PDF "+(m.name||"")+(m.text?" – "+m.text:"")+(m.inhalt&&rest>0?(()=>{const t=m.inhalt.slice(0,Math.min(6000,rest));rest-=t.length;return`\n  INHALT:\n  `+t.replace(/\n/g,"\n  ")+(m.inhalt.length>t.length?" […]":"")})():m.typ==="pdf"&&!m.inhalt?" (ohne lesbaren Text, z. B. Handschrift: hänge ich separat an)":""))+"\n"});
  s+=`\nBitte erstelle mir einen Lernplan bis zum Termin: für jeden Tag eine konkrete Aufgabe mit Zeit in Minuten. Erkläre die Themen so, dass ich sie verstehe statt auswendig lerne, und stell mir am Ende 5 Übungsfragen. Frag nach, wenn dir etwas fehlt.`;
  return s;
 }
@@ -1751,7 +1765,7 @@ function uebersicht(d,st,pr){
  }else day=`<p class="empty">Keine Stunden eingetragen. <a href="#plan">Stundenplan öffnen</a></p>`;
  /* 14 Tage: Prüfungen als Punkte */
  const base=today0();let cells="";for(let i=0;i<14;i++){const dd=new Date(base);dd.setDate(dd.getDate()+i);const p=pr.find(x=>daysUntil(x.datum)===i);const we=dd.getDay()===0||dd.getDay()===6;
-  cells+=p?`<button class="ov-c ex" style="--i:${i};--c:${col(fach(p.fachId).farbe)}" data-open-pruefung="${esc(p.id)}" aria-label="${esc(fach(p.fachId).name)}, ${esc(p.art)}, ${tageText(i)}"><i></i><span>${esc(fach(p.fachId).name.slice(0,3))}</span></button>`:`<span class="ov-c${we?" we":""}${i===0?" td":""}" style="--i:${i}"><i></i><span>${dd.getDate()}</span></span>`}
+  cells+=p?`<button class="ov-c ex" style="--i:${i};--c:${col(fach(p.fachId).farbe)}" data-open-pruefung="${esc(p.id)}" aria-label="${esc(fach(p.fachId).name)}, ${esc(p.art)}, ${tageText(i)}"><i></i><span>${esc(String(fach(p.fachId).name||"").slice(0,3))}</span></button>`:`<span class="ov-c${we?" we":""}${i===0?" td":""}" style="--i:${i}"><i></i><span>${dd.getDate()}</span></span>`}
  /* Aufgaben und Lernzeit */
  const all=S.aufgaben.length,done=S.aufgaben.filter(a=>a.erledigt).length,ls=lernStats(),mx=Math.max(1,...ls.tage.map(t=>t.m));
  return `<div class="ov" aria-label="Übersicht">
@@ -1765,11 +1779,11 @@ function uebersicht(d,st,pr){
  </div></div>`;
 }
 function qRow(a,n,d){const f=fach(a.fachId),t=a.bis?daysUntil(a.bis):null;
- const stt=a.erledigt?["Erledigt","ok"]:t==null?["Offen",""]:t<0?["Überfällig","late"]:t<=daysUntil(ymd(d))?[t===0?"Heute":t===1?"Morgen":TAGLANG[new Date(a.bis+"T12:00").getDay()],"soon"]:[tageText(t).replace(/^in /,"In "),""];
+ const stt=a.erledigt?["Erledigt","ok"]:t==null?["Offen",""]:t<0?["Überfällig","late"]:t<=daysUntil(ymd(d))?[t===0?"Heute":t===1?"Morgen":TAGLANG[parse(a.bis).getDay()],"soon"]:[tageText(t).replace(/^in /,"In "),""];
  return`<div class="row qrow${a.erledigt?" done":""}"><button class="ck${a.erledigt?" on":""}" data-ck="${esc(a.id)}" aria-label="${a.erledigt?"Wieder offen":"Erledigt"}: ${esc(a.text)}">${a.erledigt?"✓":""}</button><div class="grow" data-edit-aufgabe="${esc(a.id)}" style="cursor:pointer"><b>${esc(a.text)}</b><div class="sub"><span class="dot sm" style="background:${col(f.farbe)}"></span>${esc(f.name)}</div></div><span class="qst ${stt[1]}">${stt[0]}</span></div>`}
 function vergleich(){
  const ges=gesamt(),q=v=>punkte()?v:-v;
- const rows=S.faecher.map(f=>{const n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return{f,a:schnitt(f.id),l:n[0]}}).filter(r=>r.a!=null);
+ const rows=S.faecher.map(f=>{const n=S.noten.filter(x=>x.fachId===f.id&&wertOk(x)).sort((x,y)=>String(y.datum||"").localeCompare(String(x.datum||"")));return{f,a:schnitt(f.id),l:n[0]}}).filter(r=>r.a!=null);
  if(!rows.length||ges==null)return`<h2>Notenvergleich</h2><p class="empty">Sobald du Noten einträgst, siehst du hier jedes Fach im Vergleich zu deinem Schnitt. <a href="#noten">Noten öffnen</a></p>`;
  const devs=rows.flatMap(r=>[q(r.a)-q(ges),q(r.l.wert)-q(ges)]),sc=Math.max(punkte()?3:1,...devs.map(Math.abs));
  const meist=rows.slice().sort((x,y)=>Math.abs(q(y.l.wert)-q(y.a))-Math.abs(q(x.l.wert)-q(x.a)))[0];
@@ -1998,7 +2012,7 @@ noten(){
  const g=gesamt(),lo=punkte()?0:1,hi=punkte()?15:6;
  const bar=a=>{if(a==null)return"";const q=punkte()?a/15:(6-a)/5;return`<div style="height:6px;background:var(--line);border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.max(4,Math.min(100,q*100)).toFixed(0)}%;background:${risiko(a)?"var(--red)":"var(--glut)"};border-radius:3px"></div></div>`};
  return `<span class="kicker">Gesamtschnitt</span><h1 style="font-size:clamp(56px,14vw,88px)"${g!=null?` data-count="${fmtN(g).replace(",",".")}"`:""}>${fmtN(g)}</h1><p class="lead">${punkte()?"Punkte, ":""}gewichtet nach Fach und Art der Note. Skala ${lo} bis ${hi}.</p>
- <section class="sec"><h2>Fächer</h2>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>y.datum.localeCompare(x.datum));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(x=>esc(fmtNote(x))).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
+ <section class="sec"><h2>Fächer</h2>${S.faecher.map(f=>{const a=schnitt(f.id),n=S.noten.filter(x=>x.fachId===f.id).sort((x,y)=>String(y.datum||"").localeCompare(String(x.datum||"")));return`<div class="row" data-fachnoten="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${n.length?n.slice(0,6).map(x=>esc(fmtNote(x))).join(" · "):"noch keine Noten"}${risiko(a)?' · <span class="risk">aufpassen</span>':""}</div>${bar(a)}</div><div class="big${risiko(a)?" warn":""}">${fmtN(a)}</div></div>`}).join("")}</section>
  <div class="actions" style="margin-top:0"><button class="pri" id="neueNote" style="flex:1">Note eintragen</button><a class="btn" href="#faecher">Fächer</a></div>`;
 },
 faecher(){
@@ -2068,8 +2082,8 @@ fehler(){return `<span class="kicker">Keine Verbindung</span><h1>Deine Daten kon
 
 function pRow(p){const f=fach(p.fachId),t=daysUntil(p.datum);return`<div class="row" data-open-pruefung="${esc(p.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${esc(p.art)}<div class="sub">${fmtDate(p.datum)}${p.themen?" · "+esc(p.themen.slice(0,60)):""}</div></div><div class="big${t>=0&&t<=3?" warn":""}">${t<0?"✓":t===0?"!":t}<small>${t<0?"vorbei":t===0?"heute":t===1?"Tag":"Tage"}</small></div></div>`}
 const matSrc=m=>typeof m.data==="string"&&m.data.startsWith("data:image/")?m.data:"";
-function mRow(m){const f=fach(m.fachId),d=new Date(m.erstellt),src=matSrc(m);
- return`<div class="row" data-open-mat="${esc(m.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz"}<div class="sub">${d.getDate()}.${d.getMonth()+1}. ${pad(d.getHours())}:${pad(d.getMinutes())}${m.typ==="pdf"&&m.name?" · "+esc(m.name.slice(0,40)):""}${m.text?" · "+esc(m.text.slice(0,60)):""}</div></div>${m.typ==="foto"?imgTag(m,"width:52px;height:52px;object-fit:cover;border-radius:10px"):""}</div>`}
+function mRow(m){const f=fach(m.fachId),d=zeit(m.erstellt),src=matSrc(m);
+ return`<div class="row" data-open-mat="${esc(m.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b> · ${m.typ==="foto"?"Foto":m.typ==="pdf"?"PDF":"Notiz"}<div class="sub">${d?`${d.getDate()}.${d.getMonth()+1}. ${pad(d.getHours())}:${pad(d.getMinutes())}`:"Ohne Datum"}${m.typ==="pdf"&&m.name?" · "+esc(String(m.name).slice(0,40)):""}${m.text?" · "+esc(String(m.text).slice(0,60)):""}</div></div>${m.typ==="foto"?imgTag(m,"width:52px;height:52px;object-fit:cover;border-radius:10px"):""}</div>`}
 
 /* ---------- Sheets ---------- */
 let lastFocus=null;
@@ -2158,13 +2172,13 @@ function promptBauen(p,art){
  const ich=[pr.klasse?"Klasse "+pr.klasse:"",sc.schulform||"",sc.land||pr.land||""].filter(Boolean);
  let s=art==="karten"?"Erstelle mir Karteikarten für eine Prüfung.\n\n":"Erstelle mir einen Lernzettel für eine Prüfung.\n\n";
  s+=`ÜBER MICH\n- ${ich.length?ich.join(", "):"Schule in Deutschland"}\n- Notensystem: ${punkte()?"Punkte 0 bis 15":"Noten 1 bis 6"}\n\n`;
- s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art}\n- Datum: ${fmtDate(p.datum)}${parse(p.datum).getFullYear()} (${tageText(t)})\n- Themen: ${p.themen||"nicht angegeben, bitte aus dem Material ableiten"}\n`;
+ s+=`PRÜFUNG\n- Fach: ${f.name}\n- Art: ${p.art||"nicht angegeben"}\n- Datum: ${fmtDate(p.datum)}${/^\d{4}-/.test(String(p.datum||""))?parse(p.datum).getFullYear():""} (${tageText(t)})\n- Themen: ${p.themen||"nicht angegeben, bitte aus dem Material ableiten"}\n`;
  if(p.minuten&&t>0)s+=`- Meine Lernzeit: etwa ${p.minuten} Minuten pro Tag, bis zur Prüfung also rund ${p.minuten*t} Minuten\n`;
  s+=`\nMEIN MATERIAL\n`;
  if(!mat.length)s+="Kein Material angehängt. Nimm die Themen und den üblichen Stoff meiner Klassenstufe.\n";
  let rest=MAT_MAX,n=0;
- mat.forEach(m=>{n++;const d=new Date(m.erstellt);
-  const kopf=`[${n}] ${matArt(m)}${m.typ==="pdf"&&m.name?" „"+m.name+"“":""} vom ${d.getDate()}.${d.getMonth()+1}.`;
+ mat.forEach(m=>{n++;const d=tagMon(m.erstellt);
+  const kopf=`[${n}] ${matArt(m)}${m.typ==="pdf"&&m.name?" „"+m.name+"“":""}${d?" vom "+d:""}`;
   const notiz=m.typ!=="text"&&m.text?m.text:"";
   let inhalt=String(m.typ==="text"?m.text||"":m.inhalt||"").replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
   if(!inhalt){s+=`${kopf}${notiz?": "+notiz:""}\n(${m.typ==="foto"?"Foto":"PDF ohne lesbaren Text"}, hänge ich dir separat an)\n\n`;info.ohneText.push(m);return}
@@ -2238,7 +2252,7 @@ function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
  const zeigAlt=()=>{const fid=$("#pf").value,l=S.material.filter(m=>m.fachId===fid||draft.sel.has(m.id));const box=$("#pmAltBox");
   if(!l.length){box.innerHTML="";zaehl();return}
   box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin:18px 0 4px"><b style="font-size:15px">Schon in Takt</b><span class="sub">${esc(fach(fid).name)}</span><button class="ghost" id="pmAlle" style="margin-left:auto;min-height:0;padding:0">${l.every(m=>draft.sel.has(m.id))?"Keins":"Alle"} auswählen</button></div>
-  <div class="mlist">${l.map(m=>{const dt=new Date(m.erstellt);return`<label class="mwahl"><input type="checkbox" data-mid="${esc(m.id)}"${draft.sel.has(m.id)?" checked":""}>${matIcon(m)}<span class="grow"><b>${esc(matTitel(m))}</b><span class="sub">${matArt(m)} · ${dt.getDate()}.${dt.getMonth()+1}.${m.typ==="pdf"?(m.inhalt?" · "+String(m.inhalt).length.toLocaleString("de-DE")+" Zeichen Text":" · ohne Text"):""}</span></span></label>`}).join("")}</div>`;
+  <div class="mlist">${l.map(m=>{const dt=tagMon(m.erstellt);return`<label class="mwahl"><input type="checkbox" data-mid="${esc(m.id)}"${draft.sel.has(m.id)?" checked":""}>${matIcon(m)}<span class="grow"><b>${esc(matTitel(m))}</b><span class="sub">${matArt(m)}${dt?" · "+dt:""}${m.typ==="pdf"?(m.inhalt?" · "+String(m.inhalt).length.toLocaleString("de-DE")+" Zeichen Text":" · ohne Text"):""}</span></span></label>`}).join("")}</div>`;
   hydrate();box.querySelectorAll("[data-mid]").forEach(c=>c.onchange=()=>{c.checked?draft.sel.add(c.dataset.mid):draft.sel.delete(c.dataset.mid);zaehl();const a=$("#pmAlle");if(a)a.textContent=(l.every(m=>draft.sel.has(m.id))?"Keins":"Alle")+" auswählen"});
   $("#pmAlle").onclick=()=>{const alle=l.every(m=>draft.sel.has(m.id));l.forEach(m=>alle?draft.sel.delete(m.id):draft.sel.add(m.id));zeigAlt()};zaehl()};
  const zeigNeu=()=>{if(pDraft!==draft||!$("#pmNeu"))return;$("#pmNeu").innerHTML=draft.files.map(x=>`<div class="drow">${x.vorschau?`<img src="${esc(x.vorschau)}" alt="">`:`<span class="mtyp">${x.typ==="foto"?"FOTO":"PDF"}</span>`}<div class="grow"><b>${esc(x.name||"Foto")}</b><div class="sub${x.fehler?" risk":""}">${x.busy?(x.typ==="pdf"?"Text wird gelesen …":"Wird vorbereitet …"):x.fehler?esc(x.fehler):x.typ==="pdf"?(x.inhalt?x.seiten+" Seite"+(x.seiten>1?"n":"")+" · "+x.inhalt.length.toLocaleString("de-DE")+" Zeichen Text":"kein Text gefunden (Handschrift?), in Claude anhängen"):"Foto, in Claude anhängen"}</div></div><button data-weg="${esc(x.key)}" aria-label="Entfernen">✕</button></div>`).join("");zaehl()};
@@ -2293,7 +2307,7 @@ async function matAusEntwurf(x,fachId,pid){
 function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return;const f=fach(p.fachId),t=daysUntil(p.datum);
  const mat=pMat(p),fotos=mat.filter(m=>m.typ==="foto"||(m.typ==="pdf"&&!m.inhalt));
  const zs=S.zettel.filter(z=>z.pruefungId===p.id).sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt)),ks=S.karten.filter(k=>k.pruefungId===p.id),kd=ks.filter(faellig).length;
- sheet(f.name+" · "+p.art,`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${+p.minuten?" · "+(+p.minuten)+" Min. pro Tag":""}</p>
+ sheet(f.name+(p.art?" · "+p.art:""),`<p class="lead" style="margin-top:0">${fmtDate(p.datum)} · ${tageText(t)}${+p.minuten?" · "+(+p.minuten)+" Min. pro Tag":""}</p>
  <section class="sec"><h3>Themen</h3><p style="white-space:pre-wrap">${esc(p.themen||"Noch keine Themen eingetragen.")}</p></section>
  <section class="sec"><h3>Material <span class="sub">${mat.length}</span></h3>${mat.length?mat.slice(0,8).map(mRow).join("")+(mat.length>8?`<p class="sub">und ${mat.length-8} weitere</p>`:""):`<p class="empty">Noch nichts angehängt. Tipp auf „Bearbeiten“, um Fotos, PDFs oder Text anzuhängen.</p>`}</section>
  <section class="sec"><h3>Lernzettel und Karteikarten</h3>
@@ -2306,9 +2320,9 @@ function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return
 }
 
 /* ---------- Lernzettel (material-Zeilen mit typ "lernzettel", kein neues Datenbankschema) ---------- */
-function zRow(z){const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),d=new Date(z.geaendert||z.erstellt);
- return`<div class="row" data-zettel="${esc(z.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(z.titel||"Lernzettel")}</b><div class="sub">${esc(f.name)}${p?" · "+esc(p.art)+" "+fmtDate(p.datum):""} · ${d.getDate()}.${d.getMonth()+1}.</div></div><span class="sub" aria-hidden="true">›</span></div>`}
-function zettelSektion(){const zs=[...S.zettel].sort((a,b)=>(b.geaendert||b.erstellt)-(a.geaendert||a.erstellt));
+function zRow(z){const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),d=tagMon(z.geaendert)||tagMon(z.erstellt);
+ return`<div class="row" data-zettel="${esc(z.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(z.titel||"Lernzettel")}</b><div class="sub">${esc(f.name)}${p?" · "+esc(p.art)+" "+fmtDate(p.datum):""}${d?" · "+d:""}</div></div><span class="sub" aria-hidden="true">›</span></div>`}
+function zettelSektion(){const zt=z=>(zeit(z.geaendert)||zeit(z.erstellt))?.getTime()||0,zs=[...S.zettel].sort((a,b)=>zt(b)-zt(a));
  return`<section class="sec"><h2>Lernzettel <span class="sub">${zs.length||""}</span></h2>${zs.length?zs.slice(0,30).map(zRow).join(""):`<p class="empty">Noch keine Lernzettel. Öffne eine Prüfung und tipp auf „Lernzettel“: Du bekommst einen fertigen Prompt für Claude und fügst die Antwort hier ein.</p>`}</section>`}
 async function zettelSave(z){const i=S.zettel.findIndex(x=>x.id===z.id);i>=0?S.zettel[i]=z:S.zettel.unshift(z);return saveMat(z)}
 function zettelEdit(z){z=z||{};const prs=[...S.pruefungen].sort((a,b)=>b.datum.localeCompare(a.datum));
@@ -2365,7 +2379,7 @@ function mdZettel(src){
   h+=`<p>${p.map(mdInline).join("<br>")}</p>`}
  return h}
 
-function noteSheet(n,fid){n=n||{fachId:fid,art:"Klassenarbeit",datum:ymd(new Date())};
+function noteSheet(n,fid){n=n||{fachId:fid,art:"Klassenarbeit",datum:ymd(new Date())};if(n.gewicht!=null&&!(+n.gewicht>0))delete n.gewicht;
  const pr=S.pruefungen.filter(p=>daysUntil(p.datum)<=0).sort((a,b)=>b.datum.localeCompare(a.datum));
  sheet(n.id?"Note bearbeiten":"Note eintragen",`<label class="f" for="nf">Fach</label><select id="nf">${fachOpts(n.fachId)}</select>
  <div class="two"><div><label class="f" for="nw">${punkte()?"Punkte (0 bis 15)":"Note (1 bis 6, auch 2+ oder 3-)"}</label><input id="nw" type="text" inputmode="${punkte()?"numeric":"decimal"}" autocomplete="off" value="${esc(n.wert!=null?fmtNote(n):"")}"></div>
@@ -2384,10 +2398,10 @@ function noteSheet(n,fid){n=n||{fachId:fid,art:"Klassenarbeit",datum:ymd(new Dat
   const i=S.noten.findIndex(x=>x.id===obj.id);i>=0?S.noten[i]=obj:S.noten.push(obj);save("noten");close();route();toast("Note gespeichert")};
  if(n.id)$("#nDel").onclick=()=>{S.noten=S.noten.filter(x=>x.id!==n.id);save("noten");close();route()};
 }
-function fachNoten(fid){const f=fach(fid),n=S.noten.filter(x=>x.fachId===fid).sort((a,b)=>b.datum.localeCompare(a.datum));
+function fachNoten(fid){const f=fach(fid),n=S.noten.filter(x=>x.fachId===fid).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")));
  const t=teile(fid),gw=fachGw(fid);
  sheet(f.name,`<p class="lead" style="margin-top:0">Schnitt ${fmtN(schnitt(fid))}</p>
- ${t.n.length?`<p class="sub" style="margin-top:-6px">${gw.modus==="bereiche"?`Große schriftliche Leistungen ${fmtN(t.s)} (${gw.s} %) · Sonstige ${fmtN(t.o)} (${100-gw.s} %)${t.s==null||t.o==null?" · solange ein Bereich leer ist, zählt nur der andere":""}`:`Jede Note zählt mit ihrem Faktor. <button class="ghost" data-edit-fach="${esc(fid)}" style="padding:0;min-height:0">Gewichtung einstellen</button>`}</p>`:""}<section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
+ ${t.n.length?`<p class="sub" style="margin-top:-6px">${gw.modus==="bereiche"?`Große schriftliche Leistungen ${fmtN(t.s)} (${gw.s} %) · Sonstige ${fmtN(t.o)} (${100-gw.s} %)${t.s==null||t.o==null?" · solange ein Bereich leer ist, zählt nur der andere":""}`:`Jede Note zählt mit ihrem Faktor. <button class="ghost" data-edit-fach="${esc(fid)}" style="padding:0;min-height:0">Gewichtung einstellen</button>`}</p>`:""}<section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(+x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
  <div class="box" style="margin-top:6px"><h3>Welche Note brauche ich?</h3><div class="two" style="margin-top:4px"><div><label class="f" for="zz">Ziel-Schnitt</label><input id="zz" inputmode="decimal" placeholder="${punkte()?"z. B. 10":"z. B. 2,5"}"></div><div><label class="f" for="za">Nächste Note</label><select id="za">${artOpts(LEISTUNG.map(x=>x[0]),"Klassenarbeit")}</select></div></div><label class="f" for="zg">Zählt</label><select id="zg">${FAKTOREN.map(g=>`<option value="${g}"${g===2?" selected":""}>${String(g).replace(".",",")}-fach</option>`).join("")}</select><p id="zOut" style="margin:14px 0 0;font-weight:600" aria-live="polite">${S.noten.some(x=>x.fachId===fid)?"Gib dein Ziel ein.":"Trag zuerst Noten ein."}</p></div>
  <div class="actions"><button class="pri" data-neue-note="${esc(fid)}">Note eintragen</button></div>`);
  const calc=()=>{const z=parseFloat(String($("#zz").value).replace(",","."));const o=$("#zOut");if(isNaN(z)||!S.noten.some(x=>x.fachId===fid))return;const r=notenziel(fid,z,+$("#zg").value,$("#za").value);o.textContent=r.t;o.className=r.k};
@@ -2442,8 +2456,8 @@ async function saveMaterial(){const d=matDraft,btn=$("#mSave");const text=($("#m
  S.material.unshift(item);
  if(!await saveMat(item)){S.material.shift();if(item.assetId&&assets)assets.delete(item.assetId).catch(()=>{});btn.disabled=false;btn.textContent="Einschicken";return}
  close();route();toast("Eingeschickt bei "+fach(item.fachId).name)}
-function matDetail(id){const m=S.material.find(x=>x.id===id);if(!m)return;const src=matSrc(m);const d=new Date(m.erstellt);
- sheet(fach(m.fachId).name,`<p class="sub">${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()} um ${pad(d.getHours())}:${pad(d.getMinutes())}</p>
+function matDetail(id){const m=S.material.find(x=>x.id===id);if(!m)return;const src=matSrc(m);const d=zeit(m.erstellt);
+ sheet(fach(m.fachId).name,`<p class="sub">${d?`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()} um ${pad(d.getHours())}:${pad(d.getMinutes())}`:"Ohne Datum"}</p>
  ${m.typ==="foto"?imgTag(m,"width:100%;min-height:120px;border-radius:16px;margin:8px 0"):""}
  ${m.typ==="pdf"?`<p>${m.assetId?`<a data-path="${esc(m.assetId)}" href="#" target="_blank" rel="noopener">${esc(m.name||"PDF öffnen")}</a>`:esc(m.name||"PDF")}</p>`:""}
  ${m.inhalt?`<details class="box"><summary style="cursor:pointer;font-weight:600">Text aus der PDF (${String(m.inhalt).length.toLocaleString("de-DE")} Zeichen, geht in den Claude-Text)</summary><p style="white-space:pre-wrap;font-size:14px;margin-top:10px">${esc(m.inhalt)}</p></details>`:m.typ==="pdf"?`<p class="sub">Kein lesbarer Text in dieser PDF, zum Beispiel weil sie handschriftlich ist. Häng sie bei Claude direkt an.</p>`:""}
@@ -2665,7 +2679,9 @@ document.addEventListener("keydown",e=>{const t=e.target;
 });
 window.addEventListener("hashchange",()=>{close();setupEdit=false;
  const ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(document.startViewTransition&&!ruhig&&!document.hidden){try{document.startViewTransition(()=>route());return}catch(e){}}
+ if(document.startViewTransition&&!ruhig&&!document.hidden){try{const vt=document.startViewTransition(()=>route());
+  /* Schneller Tab-Wechsel bricht die laufende Überblendung ab (AbortError): das ist gewollt, kein Fehler */
+  for(const k of ["ready","finished","updateCallbackDone"])vt[k]?.catch?.(()=>{});return}catch(e){}}
  route()});
 if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
  try{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});

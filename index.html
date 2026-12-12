@@ -1211,6 +1211,59 @@ a{color:var(--pfirsich);text-decoration-color:rgba(var(--koralle-rgb),.4)}
 @keyframes zfill{from{stroke-dashoffset:326.7}}
 @media(prefers-reduced-motion:reduce){.zring .zfg,.abzt.neu,.abzt.neu .abzi{animation:none!important;transition:none!important}}
 @media(min-width:900px){.shell.app main[data-v=lernen]>.abzsec{grid-column:1/-1}.abz{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+/* ---------- Üben: Quiz, Fehlerheft, Lernzettel → Karten ---------- */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.qsum.zwei{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kbtns{display:flex;gap:6px;flex:none;align-items:center}
+.kbtns .ghost{min-height:40px;padding:6px 12px;font-size:15px;color:var(--grey)}
+.kbtns .ghost:hover{color:var(--ink)}
+.ueben{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;border-radius:var(--r-m);background:var(--panel);border:1px solid var(--dline)}
+.ueben .grow{min-width:0}.ueben button{flex:none}
+.qzfrage{display:flex;flex-direction:column;gap:10px;padding:24px 22px;border-radius:var(--r-l);background:var(--panel);border:1px solid var(--dline2);text-align:center;font-size:clamp(19px,5vw,24px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.qzfrage small{font-size:13px;font-weight:500;color:var(--grey);letter-spacing:.02em}
+.qzopts{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0 0}
+@media(min-width:640px){.qzopts{grid-template-columns:1fr 1fr}}
+.qzo{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:58px;padding:12px 14px;text-align:left;font-weight:500;font-size:16px;line-height:1.3;border-radius:var(--r-m);background:rgba(255,255,255,.035);border:1px solid var(--dline2);color:var(--ink);overflow-wrap:anywhere}
+.qzo:hover{background:rgba(255,255,255,.07)}
+.qzo kbd{font:inherit;font-size:13px;font-weight:700;flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;border:1px solid var(--dline2);color:var(--grey)}
+.qzo .qzt{flex:1;min-width:0}
+.qzo .qzm{flex:none;font-size:13px;font-weight:700;white-space:nowrap}.qzo .qzm:empty{display:none}
+.qzopts.fertig .qzo{cursor:default}
+.qzopts.fertig .qzo:not(.richtig):not(.falsch){opacity:.5}
+.qzo.richtig{background:rgba(var(--flieder-rgb),.12);border-color:rgba(var(--flieder-rgb),.6);opacity:1}
+.qzo.richtig .qzm{color:var(--flieder)}.qzo.richtig kbd{border-color:rgba(var(--flieder-rgb),.6);color:var(--flieder)}
+.qzo.falsch{background:rgba(255,255,255,.02);border-style:dashed;border-color:rgba(255,255,255,.28)}
+.qzo.falsch .qzm{color:var(--grey)}
+.qzres{text-align:center;margin-top:14px}
+.qzweiter{justify-content:center}.qzweiter .pri{min-width:180px}
+.fhinfo{margin:6px 0 4px}
+.fheft .fhv{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fheft .grow{min-width:0}
+.fserie{display:inline-flex;gap:5px;flex:none}
+.fserie i{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.12)}
+.fserie i.on{background:var(--flieder)}
+.zkl{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.zk{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:var(--r-m);background:var(--panel);border:1px solid var(--dline);transition:opacity .2s}
+.zk>input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin:12px 0 0}
+.zkf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.zkf input,.zkf textarea{width:100%;margin:0}
+.zkf .zkv{font-weight:600}
+.zkf textarea{min-height:56px;font-size:15px;resize:vertical}
+.zk.aus,.zk.doppelt{opacity:.5}
+.zkdop{font-size:13px;color:var(--grey)}
+.zkact{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom));padding:26px 0 calc(16px + env(safe-area-inset-bottom));flex-wrap:nowrap;align-items:center;background:linear-gradient(180deg,rgba(13,17,22,0),rgba(13,17,22,.97) 24px)}
+.zkact .pri{flex:1 1 auto;min-width:0}.zkact .ghost{flex:none}
+.zkregeln{margin:8px 0 0;padding-left:20px}.zkregeln li{margin:4px 0}
+@media(max-width:520px){.kbtns .ghost{padding:6px 10px}.ueben{flex-wrap:wrap}.ueben button{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ .qzopts .qzo{animation:qzIn .35s var(--feder,ease) backwards}
+ .qzopts .qzo:nth-child(2){animation-delay:.04s}.qzopts .qzo:nth-child(3){animation-delay:.08s}.qzopts .qzo:nth-child(4){animation-delay:.12s}
+ .qzopts .qzo{transition:background .2s,border-color .2s,opacity .25s}
+ .qzo.richtig .qzm,.qzo.falsch .qzm{animation:qzMark .3s var(--feder,ease) both}
+}
+@keyframes qzIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes qzMark{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.qzo,.qzo .qzm,.zk{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js?v=7"></script>
 <script src="vendor/supabase.js?v=2.119.2"></script>
@@ -1833,6 +1886,13 @@ function kPlan(k,note){const b=kBox(k),box=note===1?1:note===2?b:Math.min(5,b+1)
  const p=k.pruefungId&&S.pruefungen.find(x=>x.id===k.pruefungId);
  if(p&&p.datum){const d=daysUntil(p.datum);if(d>=0&&tage>Math.max(0,d-1)){tage=Math.max(0,d-1);cap=d}}
  const due=new Date();due.setDate(due.getDate()+tage);return{box,tage,faellig:ymd(due),cap}}
+/* Fehlerheft: fehl zählt „Nochmal“, serie zählt „Gewusst“ in Folge. Ab fehl 2 steht die Karte im Fehlerheft,
+   nach 3× „Gewusst“ hintereinander ist sie wieder raus (fehl zurück auf 0). */
+const FEHL_AB=2,FEHL_RAUS=3;
+const imFehlerheft=k=>(+k.fehl||0)>=FEHL_AB;
+function kBewertet(k,note){const pl=kPlan(k,note),x={...k,box:pl.box,faellig:pl.faellig};let fehl=Math.max(0,Math.round(+k.fehl)||0),serie=Math.max(0,Math.round(+k.serie)||0);
+ if(note===1){fehl++;serie=0}else if(note===2)serie=0;else{serie++;if(serie>=FEHL_RAUS)fehl=0}
+ if(fehl)x.fehl=fehl;else delete x.fehl;if(serie)x.serie=serie;else delete x.serie;return x}
 function kWann(pl,note){const t=pl.tage===0?(note===1?"jetzt":"heute"):pl.tage===1?"morgen":"in "+pl.tage+" Tagen";
  return pl.cap==null?t:t+"<br>"+(pl.cap===0?"Prüfungstag":"vor der Prüfung")}
 /* Getippte Antwort tolerant vergleichen: Groß/Klein, Umlaute/ß, Akzente, Satzzeichen, Artikel und kleine Tippfehler. */
@@ -1859,6 +1919,7 @@ function parseKarten(t){return String(t).split(/\r?\n/).map(l=>l.replace(/^\s*(?
 function deckSheet(fid){const f=fach(fid),ks=S.karten.filter(k=>k.fachId===fid).sort((a,b)=>kBox(a)-kBox(b)||(+b.erstellt||0)-(+a.erstellt||0));
  sheet("Karteikarten "+f.name,`<p class="sub" style="margin-top:0">${ks.length} Karte${ks.length===1?"":"n"} · ${ks.filter(faellig).length} heute fällig. Karten, die du weißt, kommen seltener wieder.</p>
  <div class="actions" style="margin-top:12px"><button class="pri" data-neuekarte="${esc(fid)}">Karte schreiben</button><button class="hib" data-kclaude="${esc(fid)}">Mit Claude erstellen</button><button data-kimport="${esc(fid)}">Karten einfügen</button></div>
+ <div class="ueben"><div class="grow"><b>Quiz</b><div class="sub">${quizMoeglich(fid)?"Vier Antworten, eine stimmt. Zählt wie „Gewusst“ oder „Nochmal“.":`Ab ${QUIZ_MIN} Karten mit verschiedenen Antworten. Dir ${ks.length>=QUIZ_MIN?"fehlen noch verschiedene Antworten":ks.length===QUIZ_MIN-1?"fehlt noch eine Karte":"fehlen noch "+(QUIZ_MIN-ks.length)+" Karten"}.`}</div></div>${quizMoeglich(fid)?`<button data-quiz="${esc(fid)}">Quiz starten</button>`:""}</div>
  <section class="sec" style="margin-top:22px"><h3>Alle Karten</h3>${ks.length?ks.map(k=>`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="boxn" title="Fach ${kBox(k)}">${"●".repeat(kBox(k))}${"○".repeat(5-kBox(k))}</span><div class="grow"><b>${kTxt(k.vorne)?esc(kTxt(k.vorne)):`<span class="qleer">Ohne Vorderseite</span>`}</b><div class="sub">${kTxt(k.hinten)?esc(kTxt(k.hinten).slice(0,80)):`<span class="qleer">Ohne Rückseite</span>`}</div></div></div>`).join(""):`<p class="empty">Noch keine Karten. Schreib eine selbst oder lass Claude welche aus deinem Material machen.</p>`}</section>`)}
 function karteSheet(k,fid){k=k||{fachId:fid};
  sheet(k.id?"Karte bearbeiten":"Neue Karte",`<label class="f" for="kv">Vorderseite (Frage)</label><textarea id="kv" style="min-height:80px" maxlength="400">${esc(k.vorne||"")}</textarea>
@@ -1881,17 +1942,24 @@ let Q=null;
 function abfrage(fid,pid){let ks=S.karten.filter(k=>(!fid||k.fachId===fid)&&(!pid||k.pruefungId===pid)&&faellig(k));
  if(pid&&!ks.length)ks=S.karten.filter(k=>k.pruefungId===pid);
  if(!ks.length){toast("Heute ist nichts fällig");return}
- const liste=ks.map(k=>k.id).sort(()=>Math.random()-.5).slice(0,40),start={};liste.forEach(id=>{start[id]=kBox(S.karten.find(k=>k.id===id))});
- Q={fid,liste,i:0,n:{1:0,2:0,3:0},start,wieder:{}};abfrageZeigen()}
-function abfrageEnde(){const f=Q.fid?fach(Q.fid):null,n=Q.n,ges=n[1]+n[2]+n[3];if(ges)lernZaehlen("karten",ges);
+ abfrageStart(ks,fid)}
+const mischen=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function abfrageStart(ks,fid,modus,max=40){const liste=mischen(ks.map(k=>k.id)).slice(0,max),start={};liste.forEach(id=>{start[id]=kBox(S.karten.find(k=>k.id===id))});
+ Q={fid,liste,i:0,n:{1:0,2:0,3:0},start,wieder:{},modus:modus||"karten"};abfrageZeigen()}
+/* Fehlerheft üben: normale Abfrage über genau diese Karten, egal ob fällig. */
+function fehlerheftUeben(){const ks=S.karten.filter(imFehlerheft);if(!ks.length){toast("Dein Fehlerheft ist leer");return}abfrageStart(ks,null,"fehlerheft",60)}
+function abfrageEnde(){const f=Q.fid?fach(Q.fid):null,n=Q.n,ges=n[1]+n[2]+n[3],quiz=Q.modus==="quiz";if(ges)lernZaehlen("karten",ges);
  const hoch=Object.keys(Q.start).filter(id=>{const k=S.karten.find(x=>x.id===id);return k&&kBox(k)>Q.start[id]}).length;
- sheet("Geschafft",`<div class="done"><b data-count="${n[3]}">${n[3]}</b><p>von ${ges} Antwort${ges===1?"":"en"} gewusst${f?" in "+esc(f.name):""}.</p></div>
- <div class="tiles qsum" id="qsum"><div class="tile"><b data-count="${n[2]}">${n[2]}</b><span>schwer</span></div><div class="tile"><b data-count="${n[1]}">${n[1]}</b><span>nochmal</span></div><div class="tile"><b data-count="${hoch}">${hoch}</b><span>${hoch===1?"Karte":"Karten"} ein Fach höher</span></div></div>
+ const raus=Q.modus==="fehlerheft"?Object.keys(Q.start).filter(id=>{const k=S.karten.find(x=>x.id===id);return k&&!imFehlerheft(k)}).length:0;
+ sheet(quiz?"Quiz geschafft":"Geschafft",`<div class="done"><b data-count="${n[3]}">${n[3]}</b><p>von ${ges} Antwort${ges===1?"":"en"} ${quiz?"richtig":"gewusst"}${f?" in "+esc(f.name):""}.</p></div>
+ <div class="tiles qsum${quiz?" zwei":""}" id="qsum">${quiz?"":`<div class="tile"><b data-count="${n[2]}">${n[2]}</b><span>schwer</span></div>`}<div class="tile"><b data-count="${n[1]}">${n[1]}</b><span>${quiz?"falsch":"nochmal"}</span></div><div class="tile"><b data-count="${hoch}">${hoch}</b><span>${hoch===1?"Karte":"Karten"} ein Fach höher</span></div></div>
+ ${raus?`<p class="sub" style="text-align:center;margin:0 0 6px"><b style="color:var(--ink)">${raus===1?"Eine Karte ist":raus+" Karten sind"} raus aus dem Fehlerheft.</b></p>`:""}
  <p class="sub" style="text-align:center;margin:0">${hoch===1?"Diese Karte kommt jetzt seltener wieder.":hoch?"Diese Karten kommen jetzt seltener wieder.":n[1]?"Die schweren Karten kommen bald wieder. Bleib dran.":"Gut gemacht."}</p>
  <div class="actions" style="justify-content:center"><button class="pri" data-close>Fertig</button></div>`,".actions [data-close]");
  feiern(f?col(f.farbe):"var(--ink)");countUp($("#sheet"));Q=null;if(location.hash==="#lernen")route()}
 function abfrageZeigen(fokus){if(!Q)return;
  if(Q.i>=Q.liste.length)return abfrageEnde();
+ if(Q.modus==="quiz")return quizZeigen();
  const k=S.karten.find(x=>x.id===Q.liste[Q.i]);if(!k){Q.i++;return abfrageZeigen()}
  const f=fach(k.fachId),tipp=!!S.profil.abfrageTipp,umk=!!S.profil.abfrageUmkehr,vo=kTxt(umk?k.hinten:k.vorne),hi=kTxt(umk?k.vorne:k.hinten);
  const seite=t=>t?esc(t):`<span class="qleer">(leer)</span>`,NAME={1:"Nochmal",2:"Schwer",3:"Gewusst"};
@@ -1909,15 +1977,48 @@ function abfrageZeigen(fokus){if(!Q)return;
   const b=$(`#qact [data-note="${r.note}"]`);b.classList.add("vorschlag");b.focus({preventScroll:true})};
  $("#qTipp").onclick=()=>{S.profil.abfrageTipp=!tipp;save("profil");abfrageZeigen(tipp?"#qTipp":"#qin")};
  $("#qUmk").onclick=()=>{S.profil.abfrageUmkehr=!umk;save("profil");abfrageZeigen("#qUmk")};
- $("#qact").onclick=e=>{const b=e.target.closest("[data-note]");if(!b||!Q)return;const note=+b.dataset.note,pl=kPlan(k,note);Q.n[note]++;
+ $("#qact").onclick=e=>{const b=e.target.closest("[data-note]");if(!b||!Q)return;const note=+b.dataset.note;Q.n[note]++;
   if(note===1&&(Q.wieder[k.id]||0)<3){Q.wieder[k.id]=(Q.wieder[k.id]||0)+1;Q.liste.push(k.id)}Q.i++;
-  karteSave({...k,box:pl.box,faellig:pl.faellig});abfrageZeigen()};
+  karteSave(kBewertet(k,note));abfrageZeigen()};
 }
 /* Tastatur in der Abfrage: Leertaste/Enter dreht um, danach 1/2/3 bewertet. */
 document.addEventListener("keydown",e=>{if(!Q||e.ctrlKey||e.metaKey||e.altKey||!$("#sheetbg").classList.contains("open"))return;const fl=$("#sheet #flip");if(!fl)return;
  const t=e.target;if(t instanceof HTMLElement&&t.matches("input,textarea,select")&&!t.readOnly)return;
  if(!fl.classList.contains("on")){if((e.key===" "||e.key==="Enter")&&!(t instanceof HTMLElement&&t.closest(".qopts,#qForm"))){e.preventDefault();fl.click()}return}
  if(/^[123]$/.test(e.key)){e.preventDefault();$(`#qact [data-note="${e.key}"]`)?.click()}});
+/* ---------- Quiz: vier Antworten zur Auswahl ----------
+   Ablenker sind Rückseiten anderer Karten desselben Fachs, bevorzugt ähnlich lang. Richtig zählt wie „Gewusst“, falsch wie „Nochmal“. */
+const QUIZ_MIN=4;
+const quizKarten=fid=>S.karten.filter(k=>k.fachId===fid&&kTxt(k.vorne)&&kTxt(k.hinten));
+const quizMoeglich=fid=>new Set(quizKarten(fid).map(k=>kNorm(k.hinten)).filter(Boolean)).size>=QUIZ_MIN;
+function quiz(fid){if(!quizMoeglich(fid)){toast("Für das Quiz brauchst du mindestens "+QUIZ_MIN+" Karten mit verschiedenen Antworten.");return}
+ const ks=quizKarten(fid),due=ks.filter(faellig);abfrageStart(due.length?due:ks,fid,"quiz",20)}
+function quizOptionen(k){const L=kTxt(k.hinten).length,seen=new Set([kNorm(k.hinten)]);
+ const kand=mischen(quizKarten(k.fachId).filter(x=>x.id!==k.id)).filter(x=>{const n=kNorm(x.hinten);if(!n||seen.has(n))return false;seen.add(n);return true});
+ kand.sort((a,b)=>Math.abs(kTxt(a.hinten).length-L)-Math.abs(kTxt(b.hinten).length-L));
+ const abl=mischen(kand.slice(0,Math.min(kand.length,Math.max(6,Math.ceil(kand.length/3))))).slice(0,3);
+ return mischen([{t:kTxt(k.hinten),ok:true},...abl.map(x=>({t:kTxt(x.hinten),ok:false}))])}
+function quizZeigen(){const k=S.karten.find(x=>x.id===Q.liste[Q.i]);if(!k){Q.i++;return abfrageZeigen()}
+ const f=fach(k.fachId),opt=quizOptionen(k);Q.gewaehlt=null;
+ sheet("Quiz · "+f.name+" · "+(Q.i+1)+" von "+Q.liste.length,`<div class="qbar"><i id="qzBar" style="width:${(Q.i/Q.liste.length*100).toFixed(1)}%;background:${col(f.farbe)}"></i></div>
+ <div class="qzfrage" id="qzFrage"><small>Welche Antwort passt?</small><span>${esc(kTxt(k.vorne))}</span></div>
+ <div class="qzopts" id="qzOpts" role="group" aria-label="Antworten">${opt.map((o,i)=>`<button class="qzo" data-qz="${i}"><kbd aria-hidden="true">${i+1}</kbd><span class="qzt">${esc(o.t)}</span><span class="qzm"></span></button>`).join("")}</div>
+ <p class="qres qzres" id="qzRes" aria-live="polite"></p>
+ <div class="actions qzweiter" id="qzWeiter" hidden><button class="pri" id="qzNext">${Q.i+1<Q.liste.length?"Weiter":"Ergebnis ansehen"}</button></div>
+ <p class="khint sub"><span><kbd>1</kbd> bis <kbd>4</kbd> wählen</span> · <span><kbd>Enter</kbd> weiter</span></p>`,"#qzOpts .qzo");
+ $("#qzOpts").onclick=e=>{const b=e.target.closest("[data-qz]");if(!b||!Q||Q.gewaehlt!=null)return;const i=+b.dataset.qz,ok=opt[i].ok,note=ok?3:1;Q.gewaehlt=i;
+  $("#qzOpts").classList.add("fertig");
+  document.querySelectorAll("#qzOpts .qzo").forEach((x,j)=>{x.setAttribute("aria-disabled","true");const m=x.querySelector(".qzm");
+   if(opt[j].ok){x.classList.add("richtig");m.textContent=j===i?"✓ Richtig":"✓ Richtige Antwort"}else if(j===i){x.classList.add("falsch");m.textContent="✗ Deine Wahl"}});
+  $("#qzRes").textContent=ok?"Richtig.":"Nicht ganz. Richtig ist: "+kTxt(k.hinten);
+  Q.n[note]++;if(!ok&&(Q.wieder[k.id]||0)<2){Q.wieder[k.id]=(Q.wieder[k.id]||0)+1;Q.liste.push(k.id)}Q.i++;
+  const bar=$("#qzBar");if(bar)bar.style.width=(Q.i/Q.liste.length*100).toFixed(1)+"%";
+  karteSave(kBewertet(k,note));$("#qzWeiter").hidden=false;$("#qzNext").focus({preventScroll:true})};
+ $("#qzNext").onclick=()=>abfrageZeigen()}
+/* Tastatur im Quiz: 1 bis 4 wählt, danach Enter, Leertaste oder Pfeil rechts weiter. */
+document.addEventListener("keydown",e=>{if(!Q||Q.modus!=="quiz"||e.ctrlKey||e.metaKey||e.altKey||!$("#sheetbg").classList.contains("open"))return;const box=$("#sheet #qzOpts");if(!box)return;
+ if(Q.gewaehlt==null){if(/^[1-4]$/.test(e.key)){const b=box.querySelector(`[data-qz="${+e.key-1}"]`);if(b){e.preventDefault();b.click()}}return}
+ if((e.key==="Enter"||e.key===" "||e.key==="ArrowRight")&&!(e.target instanceof HTMLElement&&e.target.closest("button,input,textarea,select"))){e.preventDefault();$("#qzNext")?.click()}});
 function countUp(root){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;(root||document).querySelectorAll("[data-count]").forEach(el=>{const raw=String(el.dataset.count),z=+raw;if(!(z>0))return;const dez=(raw.split(".")[1]||"").length;const suf=el.textContent.replace(/^[\d.,]+/,"");const t0=performance.now(),D=dez?1100:900;
  const st=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,4);el.textContent=(z*e).toLocaleString("de-DE",{minimumFractionDigits:dez,maximumFractionDigits:dez})+suf;if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 
@@ -2203,7 +2304,7 @@ lernen(){
  if(!S.faecher.length)return `<h1>Lernen.</h1>${keinFach}`;
  if(!T.fachId||!S.faecher.some(f=>f.id===T.fachId)){T.fachId=fachVorschlag()||S.faecher[0].id;tSave()}
  const st=lernStats(),mx=Math.max(30,Math.round(st.ziel*1.25),...st.tage.map(t=>t.m)),sz=schutzText(st),rest=Math.max(0,st.ziel-st.heute);
- const decks=S.faecher.map(f=>{const ks=S.karten.filter(k=>k.fachId===f.id);return{f,n:ks.length,due:ks.filter(faellig).length}});
+ const decks=S.faecher.map(f=>{const ks=S.karten.filter(k=>k.fachId===f.id);return{f,n:ks.length,due:ks.filter(faellig).length,quiz:quizMoeglich(f.id)}});
  const allDue=decks.reduce((a,d)=>a+d.due,0);
  const pf=Object.entries(st.proFach).sort((a,b)=>b[1]-a[1]);
  return `<span class="kicker">Lernen</span><h1>${st.serie?`<span data-count="${st.serie}">${st.serie}</span> ${st.serie===1?"Tag":"Tage"} in Folge.`:"Heute ist ein guter Tag zum Anfangen."}</h1>
@@ -2220,8 +2321,9 @@ lernen(){
  ${abzeichenHTML(st)}
  <section class="sec"><h2>Karteikarten <span class="sub">${allDue?allDue+" fällig":""}</span></h2>
  ${allDue?`<button class="pri wide" data-abfrage="" style="margin:14px 0 6px">Alle fälligen Karten lernen (${allDue})</button>`:""}
- ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div>${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div>`).join("")}
- <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein.</p></section>
+ ${decks.map(d=>`<div class="row"><span class="dot" style="background:${col(d.f.farbe)}"></span><div class="grow" data-deck="${esc(d.f.id)}" style="cursor:pointer"><b>${esc(d.f.name)}</b><div class="sub">${d.n?d.n+(d.n===1?" Karte":" Karten"):"Noch keine Karten"}${d.due?` · <b style="color:var(--ink)">${d.due} fällig</b>`:""}</div></div><div class="kbtns">${d.quiz?`<button class="ghost" data-quiz="${esc(d.f.id)}" aria-label="Quiz ${esc(d.f.name)}">Quiz</button>`:""}${d.due?`<button data-abfrage="${esc(d.f.id)}">Lernen</button>`:`<button data-deck="${esc(d.f.id)}">${d.n?"Ansehen":"Anlegen"}</button>`}</div></div>`).join("")}
+ <p class="sub" style="margin-top:12px">Tipp: „Mit Claude erstellen“ baut aus deinem Material und den Prüfungsthemen fertige Karten. Du fügst die Antwort von Claude einfach wieder ein. Ab ${QUIZ_MIN} Karten in einem Fach kannst du auch ein Quiz mit vier Antworten machen.</p></section>
+ ${fehlerheftHTML()}
  ${zettelSektion()}`;
 },
 aufgaben(){
@@ -2644,6 +2746,13 @@ function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return
 /* ---------- Lernzettel (material-Zeilen mit typ "lernzettel", kein neues Datenbankschema) ---------- */
 function zRow(z){const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),d=tagMon(z.geaendert)||tagMon(z.erstellt);
  return`<div class="row" data-zettel="${esc(z.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(z.titel||"Lernzettel")}</b><div class="sub">${esc(f.name)}${p?" · "+esc(p.art)+" "+fmtDate(p.datum):""}${d?" · "+d:""}</div></div><span class="sub" aria-hidden="true">›</span></div>`}
+function fehlerheftHTML(){if(!S.karten.length)return"";const ks=S.karten.filter(imFehlerheft).sort((a,b)=>(+b.fehl||0)-(+a.fehl||0)||(+a.serie||0)-(+b.serie||0)),N=6;
+ return`<section class="sec fheft" aria-labelledby="fheftH"><h2 id="fheftH">Fehlerheft <span class="sub">${ks.length?ks.length+(ks.length===1?" Karte":" Karten"):""}</span></h2>
+ ${ks.length?`<p class="sub fhinfo">Karten, die du öfter nicht wusstest. Nach ${FEHL_RAUS}× „Gewusst“ in Folge sind sie wieder raus.</p>
+ ${ks.slice(0,N).map(k=>{const f=fach(k.fachId),sr=Math.min(FEHL_RAUS-1,Math.round(+k.serie)||0);return`<div class="row" data-editkarte="${esc(k.id)}" style="cursor:pointer"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b class="fhv">${esc(kTxt(k.vorne))}</b><div class="sub">${esc(f.name)} · ${Math.round(+k.fehl)}× nochmal</div></div><span class="fserie" title="${sr} von ${FEHL_RAUS} Mal in Folge gewusst"><span class="sr">${sr} von ${FEHL_RAUS} Mal in Folge gewusst</span>${[...Array(FEHL_RAUS)].map((_,i)=>`<i aria-hidden="true"${i<sr?' class="on"':""}></i>`).join("")}</span></div>`}).join("")}
+ ${ks.length>N?`<p class="sub" style="margin:10px 0 0">und ${ks.length-N} weitere</p>`:""}
+ <button class="pri wide" data-fehlerheft="" style="margin-top:16px">Fehlerheft üben (${ks.length})</button>`
+ :`<p class="sub fhinfo">Gerade leer. Stark! Karten, die du mehrmals nicht weißt, sammeln sich hier, bis du sie ${FEHL_RAUS}× in Folge kannst.</p>`}</section>`}
 function zettelSektion(){const zt=z=>(zeit(z.geaendert)||zeit(z.erstellt))?.getTime()||0,zs=[...S.zettel].sort((a,b)=>zt(b)-zt(a));
  return`<section class="sec"><h2>Lernzettel <span class="sub">${zs.length||""}</span></h2>${zs.length?zs.slice(0,30).map(zRow).join(""):`<p class="empty">Noch keine Lernzettel. Öffne eine Prüfung und tipp auf „Lernzettel“: Du bekommst einen fertigen Prompt für Claude und fügst die Antwort hier ein.</p>`}</section>`}
 async function zettelSave(z){const i=S.zettel.findIndex(x=>x.id===z.id);i>=0?S.zettel[i]=z:S.zettel.unshift(z);return saveMat(z)}
@@ -2664,9 +2773,45 @@ function zettelEdit(z){z=z||{};const prs=[...S.pruefungen].sort((a,b)=>b.datum.l
 }
 function zettelView(id){const z=S.zettel.find(x=>x.id===id);if(!z)return;const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId);
  sheet(z.titel||"Lernzettel",`<p class="sub" style="margin-top:0"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(f.farbe)};margin-right:6px"></span>${esc(f.name)}${p?" · "+esc(p.art)+" am "+fmtDate(p.datum)+" ("+tageText(daysUntil(p.datum))+")":""}</p>
- <div class="actions" style="margin-top:10px"><button class="pri" data-zdruck="${esc(z.id)}">Drucken oder als PDF</button><button data-zedit="${esc(z.id)}">Bearbeiten</button>${p?`<button class="ghost" data-open-pruefung="${esc(p.id)}">Zur Prüfung</button>`:""}</div>
+ <div class="actions" style="margin-top:10px"><button class="pri" data-zdruck="${esc(z.id)}">Drucken oder als PDF</button><button data-zedit="${esc(z.id)}">Bearbeiten</button><button data-zkarten="${esc(z.id)}">Karten daraus vorschlagen</button>${p?`<button class="ghost" data-open-pruefung="${esc(p.id)}">Zur Prüfung</button>`:""}</div>
  <article class="box zettel" style="margin-top:18px">${mdZettel(z.md)}</article>`);
 }
+/* Lernzettel → Karten, ganz ohne KI: „**Begriff**: Erklärung“ und „Begriff – Erklärung“ in Listen,
+   Tabellenzeilen mit zwei Spalten, Überschrift plus erster Absatz darunter. */
+const mdPlain=t=>kTxt(t).replace(/`([^`]*)`/g,"$1").replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g,"$1$2").replace(/(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g,"$1$2").replace(/\s+/g," ").trim();
+function zettelKarten(src){const L=String(src||"").replace(/\r/g,"").split("\n").filter(l=>!/^\s*```/.test(l)),out=[],seen=new Set();
+ const add=(v,h)=>{v=mdPlain(v).replace(/[:：]\s*$/,"").trim();h=mdPlain(h);const n=kNorm(v);if(!n||!kNorm(h)||seen.has(n)||v.length>400)return;seen.add(n);out.push({vorne:v,hinten:h.slice(0,800)})};
+ const H=/^\s*#{1,6}\s+(.*)$/,LI=/^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/,TAB=l=>/^\s*\|.*\|\s*$/.test(l),SEP=l=>/^[\s|:\-]+$/.test(l),HR=/^\s*([-*_])(\s*\1){2,}\s*$/;
+ const cells=r=>r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());
+ for(let i=0;i<L.length;i++){const l=L[i];let m;
+  if(m=l.match(H)){let j=i+1;while(j<L.length&&!L[j].trim())j++;const p=[];
+   while(j<L.length&&L[j].trim()&&!H.test(L[j])&&!LI.test(L[j])&&!TAB(L[j])&&!HR.test(L[j])&&!/^\s*>/.test(L[j])){p.push(L[j].trim());j++}
+   if(p.length)add(m[1].replace(/\s+#+\s*$/,""),p.join(" "));continue}
+  if(TAB(l)){const rows=[];while(i<L.length&&TAB(L[i]))rows.push(L[i++]);i--;
+   const kopf=rows.length>1&&SEP(rows[1]);rows.slice(kopf?2:0).filter(r=>!SEP(r)).forEach(r=>{const c=cells(r);if(c.length===2&&c[0]&&c[1])add(c[0],c[1])});continue}
+  if(m=l.match(LI)){const t=m[1];let x;
+   if(x=t.match(/^\*\*(.+?)\*\*\s*[:：]\s*(.+)$/)||t.match(/^\*\*(.+?)[:：]\*\*\s*(.+)$/)||t.match(/^__(.+?)__\s*[:：]\s*(.+)$/))add(x[1],x[2]);
+   else if(x=t.match(/^(.+?)\s+[–—]\s+(.+)$/)||t.match(/^(\*\*.+?\*\*)\s+-\s+(.+)$/))add(x[1],x[2])}}
+ return out}
+function zettelKartenSheet(zid){const z=S.zettel.find(x=>x.id===zid);if(!z)return;const f=fach(z.fachId);
+ const da=new Set(S.karten.filter(k=>k.fachId===z.fachId).map(k=>kNorm(k.vorne))),l=zettelKarten(z.md).slice(0,150).map(k=>({...k,doppelt:da.has(kNorm(k.vorne))}));
+ const neu=l.filter(k=>!k.doppelt).length,zur=`<button class="ghost" data-zettel="${esc(z.id)}">Zurück zum Lernzettel</button>`;
+ if(!l.length){sheet("Karten vorschlagen",`<p class="sub" style="margin-top:0">In „${esc(z.titel||"Lernzettel")}“ habe ich nichts gefunden, das sich als Karte eignet.</p>
+  <div class="note">So erkennt Takt Karten:<ul class="zkregeln"><li><b>**Begriff**: Erklärung</b> in einer Liste</li><li><b>Begriff – Erklärung</b> in einer Liste</li><li>Tabellen mit genau zwei Spalten</li><li>Eine Überschrift mit einem Absatz direkt darunter</li></ul></div>
+  <div class="actions">${zur}</div>`);return}
+ sheet("Karten vorschlagen",`<p class="sub" style="margin-top:0"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(f.farbe)};margin-right:6px"></span>${esc(f.name)} · ${l.length} ${l.length===1?"Vorschlag":"Vorschläge"} aus „${esc(z.titel||"Lernzettel")}“. Wähl ab, was du nicht willst, und ändere den Text, wenn nötig.</p>
+ <ol class="zkl" id="zkl">${l.map((k,i)=>`<li class="zk${k.doppelt?" doppelt":""}"><input type="checkbox" id="zkc${i}" data-zk="${i}"${k.doppelt?" disabled":" checked"} aria-label="Karte ${i+1} übernehmen">
+  <div class="zkf"><label class="sr" for="zkv${i}">Vorderseite Karte ${i+1}</label><input id="zkv${i}" class="zkv" maxlength="400" value="${esc(k.vorne)}"${k.doppelt?" disabled":""}>
+  <label class="sr" for="zkh${i}">Rückseite Karte ${i+1}</label><textarea id="zkh${i}" class="zkh" rows="2" maxlength="800"${k.doppelt?" disabled":""}>${esc(k.hinten)}</textarea>
+  ${k.doppelt?`<span class="zkdop">Gibt es schon in ${esc(f.name)}</span>`:""}</div></li>`).join("")}</ol>
+ <div class="actions zkact"><button class="pri" id="zkGo">${neu} ${neu===1?"Karte":"Karten"} übernehmen</button>${zur.replace(">Zurück zum Lernzettel<",' aria-label="Zurück zum Lernzettel">Zurück<')}</div>`,neu?"#zkGo":null);
+ const zaehl=()=>{const n=document.querySelectorAll("#zkl [data-zk]:checked").length;$("#zkGo").textContent=n+(n===1?" Karte":" Karten")+" übernehmen";$("#zkGo").disabled=!n};zaehl();
+ $("#zkl").onchange=e=>{const c=e.target.closest("[data-zk]");if(!c)return;c.closest(".zk").classList.toggle("aus",!c.checked);zaehl()};
+ $("#zkGo").onclick=async()=>{const heute=ymd(new Date()),schon=new Set(S.karten.filter(k=>k.fachId===z.fachId).map(k=>kNorm(k.vorne)));let n=0,dop=0;$("#zkGo").disabled=true;
+  for(const c of document.querySelectorAll("#zkl [data-zk]:checked")){const i=c.dataset.zk,v=$("#zkv"+i).value.trim(),h=$("#zkh"+i).value.trim(),key=kNorm(v);if(!key||!kNorm(h))continue;
+   if(schon.has(key)){dop++;continue}schon.add(key);
+   await karteSave({id:uid(),typ:"karte",fachId:z.fachId,...(z.pruefungId&&S.pruefungen.some(p=>p.id===z.pruefungId)?{pruefungId:z.pruefungId}:{}),vorne:v.slice(0,400),hinten:h.slice(0,800),box:1,faellig:heute,erstellt:Date.now()});n++}
+  if(location.hash==="#lernen")route();deckSheet(z.fachId);toast((n===1?"1 Karte":n+" Karten")+" übernommen"+(dop?", "+dop+" doppelt übersprungen":""))}}
 function zettelDruck(id){const z=S.zettel.find(x=>x.id===id);if(!z)return;const f=fach(z.fachId),p=S.pruefungen.find(x=>x.id===z.pruefungId),el=$("#druck");
  el.innerHTML=`<p class="kopf">${esc(f.name)}${p?" · "+esc(p.art)+" am "+fmtDate(p.datum):""} · Takt</p><article class="zettel">${/^#\s/m.test(z.md)?"":`<h1>${esc(z.titel||"Lernzettel")}</h1>`}${mdZettel(z.md)}</article>`;
  document.body.classList.add("drucken");const alt=document.title;document.title=(z.titel||"Lernzettel").replace(/[\\/:*?"<>|]/g,"");
@@ -2858,7 +3003,8 @@ function importPruefen(o){
   if(typeof m.inhalt==="string"&&m.inhalt)x.inhalt=m.inhalt.slice(0,200000);if(typeof m.assetId==="string"&&/^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,64}\.(jpg|pdf)$/.test(m.assetId))x.assetId=m.assetId;
   return x}).filter(m=>m.typ==="text"||m.assetId||m.inhalt);
  const karten=kartenIn.map((k,i)=>{const x={id:kIds[i],typ:"karte",fachId:ref(k.fachId,fM),vorne:str(k.vorne,2000),hinten:str(k.hinten,4000),box:Math.round(num(k.box,1,5,1)),erstellt:zeit(k.erstellt)};
-  const pid=ref(k.pruefungId,pM);if(pid)x.pruefungId=pid;if(dat(k.faellig))x.faellig=k.faellig;return x}).filter(k=>k.vorne&&k.hinten);
+  const pid=ref(k.pruefungId,pM);if(pid)x.pruefungId=pid;if(dat(k.faellig))x.faellig=k.faellig;
+  const fe=Math.round(num(k.fehl,0,1e4,0)),se=Math.round(num(k.serie,0,1e4,0));if(fe)x.fehl=fe;if(se)x.serie=se;return x}).filter(k=>k.vorne&&k.hinten);
  const zettel=zettelIn.map((z,i)=>{const x={id:zIds[i],typ:"lernzettel",fachId:ref(z.fachId,fM),pruefungId:ref(z.pruefungId,pM)||null,titel:str(z.titel,300),md:str(z.md,100000),erstellt:zeit(z.erstellt)};
   if(typeof z.geaendert==="number"&&isFinite(z.geaendert))x.geaendert=z.geaendert;return x}).filter(z=>z.md);
  return{profil,faecher,stunden,pruefungen,noten,aufgaben,material,karten,zettel};
@@ -2939,6 +3085,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.tdauer){T.dauer=+d.tdauer;tSave();return route()}
  if(d.tagesziel){const z=+d.tagesziel;if(!ZIELE.includes(z))return;S.profil.tagesziel=z;save("profil");const sc=window.scrollY;route();window.scrollTo(0,sc);$(`[data-tagesziel="${z}"]`)?.focus({preventScroll:true});return toast("Tagesziel: "+z+" Minuten")}
  if("abfrage" in d)return abfrage(d.abfrage);
+ if(d.quiz)return quiz(d.quiz);
+ if("fehlerheft" in d)return fehlerheftUeben();
+ if(d.zkarten)return zettelKartenSheet(d.zkarten);
  if(d.deck)return deckSheet(d.deck);
  if(d.neuekarte)return karteSheet(null,d.neuekarte);
  if(d.editkarte){const k=S.karten.find(x=>x.id===d.editkarte);return k&&karteSheet({...k})}

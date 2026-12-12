@@ -1078,22 +1078,62 @@ function akzentSetzen(key){
  return k;
 }
 try{akzentSetzen(localStorage.getItem(AKZ_LS))}catch(e){}
-/* ---------- Testliste Schulen (echte Schuldaten kommen später) ---------- */
-const SCHULEN=[
-["Goethe-Gymnasium","Frankfurt am Main","Hessen"],["Schiller-Gymnasium","Berlin","Berlin"],["Humboldt-Gymnasium","Köln","Nordrhein-Westfalen"],
-["Gesamtschule am Rhein","Düsseldorf","Nordrhein-Westfalen"],["Kepler-Gymnasium","Stuttgart","Baden-Württemberg"],["Realschule am Park","Freiburg im Breisgau","Baden-Württemberg"],
-["Max-Planck-Gymnasium","München","Bayern"],["Mittelschule an der Isar","München","Bayern"],["Gymnasium Altona","Hamburg","Hamburg"],
-["Stadtteilschule Nord","Hamburg","Hamburg"],["Leibniz-Gymnasium","Hannover","Niedersachsen"],["Oberschule am See","Oldenburg","Niedersachsen"],
-["Gymnasium am Dom","Bremen","Bremen"],["Lessing-Gymnasium","Dresden","Sachsen"],["Oberschule Leipzig-Mitte","Leipzig","Sachsen"],
-["Gymnasium Am Markt","Erfurt","Thüringen"],["Domgymnasium","Magdeburg","Sachsen-Anhalt"],["Gymnasium Rostock-Nord","Rostock","Mecklenburg-Vorpommern"],
-["Einstein-Gymnasium","Potsdam","Brandenburg"],["Gymnasium am Wall","Kiel","Schleswig-Holstein"],["Gemeinschaftsschule an der Förde","Flensburg","Schleswig-Holstein"],
-["Gymnasium am Schloss","Saarbrücken","Saarland"],["Gutenberg-Gymnasium","Mainz","Rheinland-Pfalz"],["Realschule plus Trier","Trier","Rheinland-Pfalz"]];
+/* ---------- Schulen in Deutschland ----------
+   Daten: data/schulen/<Kürzel>.json, je Bundesland eine Datei, wird erst bei der Suche geladen.
+   Zeile: [Name, PLZ, Ort, Schulform-Nummer]. Quelle: jedeschule.codefor.de (Code for Germany / Open Knowledge Foundation). */
+const LAND_KZ={"Baden-Württemberg":"BW","Bayern":"BY","Berlin":"BE","Brandenburg":"BB","Bremen":"HB","Hamburg":"HH","Hessen":"HE","Mecklenburg-Vorpommern":"MV","Niedersachsen":"NI","Nordrhein-Westfalen":"NW","Rheinland-Pfalz":"RP","Saarland":"SL","Sachsen":"SN","Sachsen-Anhalt":"ST","Schleswig-Holstein":"SH","Thüringen":"TH"};
+const SCHUL_ANZAHL=31777,SCHUL_STAND="5. Dezember 2026";
+const SCHULFORMEN=["Grundschule","Hauptschule / Mittelschule","Realschule","Gymnasium","Mehrere Bildungsgänge (Gesamt-, Gemeinschafts-, Ober-, Sekundarschule u. a.)","Förderschule","Berufliche Schule","Weitere Schule"];
+const SCHULFORM_KURZ=["Grundschule","Haupt-/Mittelschule","Realschule","Gymnasium","Gesamt-/Gemeinschaftsschule u. a.","Förderschule","Berufliche Schule","Weitere Schule"];
+const schulCache={};
+function schulLaden(land){const k=LAND_KZ[land];if(!k)return Promise.resolve([]);
+ return schulCache[k]=schulCache[k]||fetch("data/schulen/"+k+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(l=>l.map(x=>({name:x[0],plz:x[1],ort:x[2],form:x[3],land,key:schulNorm(x[0]+" "+x[2]+" "+x[1])}))).catch(e=>{delete schulCache[k];throw e})}
+const schulNorm=v=>String(v||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* Tippfehler: höchstens 1 (ab 5 Buchstaben 2) Abweichungen zu einem Wortanfang */
+function fastGleich(a,w){const m=a.length>=5?2:1;if(a.length<4)return false;const b=w.slice(0,a.length+1);
+ let prev=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const cur=[i];let mn=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));mn=Math.min(mn,cur[j])}if(mn>m)return false;prev=cur}
+ return Math.min(...prev.slice(Math.max(1,a.length-1)))<=m}
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function schulSuche(liste,q,form){const t=schulNorm(q).split(" ").filter(Boolean);if(!t.length)return[];const out=[];
+ for(const s of liste){if(form!==""&&form!=null&&s.form!==+form)continue;const ws=s.key.split(" ");let sc=0,ok=true;
+  for(const a of t){if(ws.some(w=>w.startsWith(a)))sc+=3;else if(s.key.includes(a))sc+=1;else{const n=ws.filter(w=>fastGleich(a,w));if(!n.length){ok=false;break}sc+=Math.max(.2,1.5-.4*Math.min(...n.map(w=>lev(a,w))))}}
+  if(ok){if(schulNorm(s.name).startsWith(t[0]))sc+=1;out.push([sc,s])}}
+ return out.sort((a,b)=>b[0]-a[0]||a[1].name.localeCompare(b[1].name,"de")).slice(0,25).map(x=>x[1])}
 const LAENDER=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
 const FARBEN=["#5db2f7","#61cb7c","#c188ea","#f66c6d","#f379ad","#31c8c9","#858eed","#e9c944","#f99549","#bf9572"];
 // Farbkonzept: alte Fächerfarben (vor 2026-12) auf die abgestimmten Töne legen, damit gespeicherte Fächer mitziehen
 const FARB_ALT={"#1f3bff":"#5db2f7","#ff6a00":"#f99549","#e5372b":"#f66c6d","#1c9a4a":"#61cb7c","#8e44dd":"#c188ea","#e0286a":"#f379ad","#178ea3":"#31c8c9","#c99400":"#e9c944","#8a6a45":"#bf9572","#4b4fd6":"#858eed","#8e8e93":"#9c96a0"};
 const VORLAGEN=["Mathe","Deutsch","Englisch","Französisch","Latein","Spanisch","Biologie","Chemie","Physik","Geschichte","Erdkunde","Politik","Kunst","Musik","Sport","Religion","Ethik","Informatik"];
-const ARTEN=["Klausur","Test","Referat","mündlich"];
+/* ---------- Leistungsarten und Gewichtung ----------
+   b: "s" = große schriftliche Leistung (Klassenarbeit, Klausur, Schulaufgabe), "o" = sonstige Leistung (mündlich, klein, praktisch)
+   f: Standard-Faktor der einzelnen Note. g: Gruppe in der Auswahl. Alte Einträge ("Test", "mündlich", "Hausaufgabe") bleiben gültig. */
+const LEISTUNG=[
+ ["Klassenarbeit","s",2,"Große schriftliche Leistungen"],["Klausur","s",2,"Große schriftliche Leistungen"],["Schulaufgabe","s",2,"Große schriftliche Leistungen"],
+ ["Diktat","s",2,"Große schriftliche Leistungen"],["Aufsatz","s",2,"Große schriftliche Leistungen"],["Facharbeit / Seminararbeit","s",2,"Große schriftliche Leistungen"],
+ ["Mündliche Prüfung statt Klassenarbeit","s",2,"Große schriftliche Leistungen"],
+ ["Test","o",1,"Kleine schriftliche Leistungen"],["Kurzarbeit","o",1,"Kleine schriftliche Leistungen"],["Stegreifaufgabe (Ex)","o",1,"Kleine schriftliche Leistungen"],
+ ["Lernzielkontrolle","o",1,"Kleine schriftliche Leistungen"],["Vokabeltest","o",1,"Kleine schriftliche Leistungen"],["Hausaufgabe","o",1,"Kleine schriftliche Leistungen"],
+ ["Hausarbeit / Ausarbeitung","o",1,"Kleine schriftliche Leistungen"],["Protokoll / Versuch","o",1,"Kleine schriftliche Leistungen"],["Lesetagebuch","o",1,"Kleine schriftliche Leistungen"],
+ ["Heft- / Mappenführung","o",1,"Kleine schriftliche Leistungen"],["Portfolio","o",1,"Kleine schriftliche Leistungen"],
+ ["mündlich","o",1,"Mündliche Leistungen"],["Abfrage / Rechenschaftsablage","o",1,"Mündliche Leistungen"],["Mündliche Leistungsfeststellung / Fachgespräch","o",1,"Mündliche Leistungen"],
+ ["Referat","o",1,"Mündliche Leistungen"],["Präsentation","o",1,"Mündliche Leistungen"],["GFS (Gleichwertige Feststellung)","o",1,"Mündliche Leistungen"],
+ ["Projekt / Projektarbeit","o",1,"Praktische und weitere Leistungen"],["Gruppenarbeit","o",1,"Praktische und weitere Leistungen"],["Praktische Leistung","o",1,"Praktische und weitere Leistungen"],
+ ["Sportpraxis","o",1,"Praktische und weitere Leistungen"],["Kunst: Werkstück / Gestaltung","o",1,"Praktische und weitere Leistungen"],["Musik: Vorspiel / Vorsingen","o",1,"Praktische und weitere Leistungen"],
+ ["Besondere Lernleistung","o",1,"Praktische und weitere Leistungen"],["Sonstige Leistung","o",1,"Praktische und weitere Leistungen"]];
+const LART=Object.fromEntries(LEISTUNG.map(x=>[x[0],{b:x[1],f:x[2],g:x[3]}]));
+const lart=a=>LART[a]||{b:/klausur|klassenarbeit|schulaufgabe/i.test(a||"")?"s":"o",f:1,g:"Weitere"};
+/* Prüfungen: alles, was man vorher ankündigt */
+const ARTEN=["Klassenarbeit","Klausur","Schulaufgabe","Test","Kurzarbeit","Vokabeltest","Lernzielkontrolle","Diktat","Referat","Präsentation","mündlich","Mündliche Prüfung statt Klassenarbeit","Abgabe: Facharbeit / Projekt","Sportpraxis"];
+const artOpts=(list,sel)=>{const g={};list.forEach(a=>{const k=LART[a]?.g||"Weitere";(g[k]=g[k]||[]).push(a)});if(sel&&!list.includes(sel))(g["Bisher"]=g["Bisher"]||[]).push(sel);
+ return Object.entries(g).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(a=>`<option${a===sel?" selected":""}>${esc(a)}</option>`).join("")}</optgroup>`).join("")};
+const FAKTOREN=[.5,1,1.5,2,3];
+/* Richtwerte nach Landesrecht: Anteil der großen schriftlichen Leistungen in Prozent. Nur mit Quelle. */
+const RICHTWERTE=[
+ {land:"Bayern",ab:5,bis:11,txt:"Gymnasium Bayern, Klasse 5 bis 11: große zu kleinen Leistungsnachweisen grundsätzlich 1:1 bei zwei Schulaufgaben, 2:1 bei mehr als zwei.",q:"§ 28 Abs. 1 GSO Bayern",url:"https://www.gesetze-bayern.de/Content/Document/BayGSO-28",w:[50,67]},
+ {land:"Bayern",ab:12,bis:13,txt:"Gymnasium Bayern, Qualifikationsphase: Schulaufgabe und Schnitt der kleinen Leistungsnachweise zählen gleich.",q:"§ 29 Abs. 2 GSO Bayern",url:"https://www.gesetze-bayern.de/Content/Document/BayGSO-29",w:[50]},
+ {land:"Nordrhein-Westfalen",ab:11,bis:13,txt:"Oberstufe NRW: Klausuren und Sonstige Mitarbeit gehen gleichwertig ein, aber nicht rein rechnerisch.",q:"§ 13 Abs. 1 APO-GOSt",url:"https://recht.nrw.de/lrgv/rechtsverordnung/01082025-verordnung-ueber-den-bildungsgang-und-die-abiturpruefung-der/",w:[50]},
+ {land:"Brandenburg",ab:11,bis:13,txt:"Oberstufe Brandenburg: Klausuren, Anderer Leistungsnachweis und mündliche Leistungsfeststellung zählen je ein Drittel.",q:"§ 11 Abs. 1 GOSTV",url:"https://bravors.brandenburg.de/verordnungen/gostv",w:[33]}];
+const richtwert=()=>{const l=S.profil.land||S.profil.schule?.land,k=+S.profil.klasse||0;return RICHTWERTE.filter(r=>r.land===l&&k>=r.ab&&k<=r.bis)};
 const TAGE=["","Mo","Di","Mi","Do","Fr"],TAGLANG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 
 /* ---------- Helfer ---------- */
@@ -1252,7 +1292,15 @@ function fachVorschlag(){
  const d=new Date(now);for(let i=0;i<7;i++){d.setDate(d.getDate()-1);const l=stundenAm(d);if(l.length)return l[l.length-1].fachId}
  return S.faecher[0]?.id||"";
 }
-function schnitt(fid){const n=S.noten.filter(x=>x.fachId===fid);if(!n.length)return null;let s=0,w=0;n.forEach(x=>{const g=+x.gewicht||1;s+=x.wert*g;w+=g});return s/w}
+/* Schnitt eines Fachs. Ohne Einstellung: jede Note mit ihrem Faktor (wie bisher).
+   Mit f.gw={modus:"bereiche",s:Prozent}: große schriftliche und sonstige Leistungen getrennt mitteln, dann nach Prozent mischen.
+   Fehlt ein Bereich noch ganz, zählt nur der andere. extra: gedachte Zusatznote für den Notenziel-Rechner. */
+function mittel(l){let s=0,w=0;l.forEach(x=>{const g=+x.gewicht||1;s+=x.wert*g;w+=g});return w?s/w:null}
+function teile(fid,extra){const n=S.noten.filter(x=>x.fachId===fid).concat(extra?[extra]:[]);const s=n.filter(x=>lart(x.art).b==="s"),o=n.filter(x=>lart(x.art).b!=="s");return{n,s:mittel(s),o:mittel(o),ns:s.length,no:o.length}}
+function fachGw(fid){const g=fach(fid)?.gw;return g&&g.modus==="bereiche"&&isFinite(+g.s)?{modus:"bereiche",s:Math.max(0,Math.min(100,+g.s))}:{modus:"einfach"}}
+function schnitt(fid,extra){const t=teile(fid,extra);if(!t.n.length)return null;const g=fachGw(fid);
+ if(g.modus!=="bereiche")return mittel(t.n);
+ if(t.s==null)return t.o;if(t.o==null)return t.s;return(t.s*g.s+t.o*(100-g.s))/100}
 function gesamt(){let s=0,w=0;S.faecher.forEach(f=>{const a=schnitt(f.id);if(a!=null){const g=+f.gewichtung||1;s+=a*g;w+=g}});return w?s/w:null}
 const fmtN=v=>v==null?"–":punkte()?v.toFixed(1).replace(".",","):v.toFixed(2).replace(".",",");
 const fmtNote=n=>n.txt||fmtW(n.wert);
@@ -1424,11 +1472,15 @@ function countUp(root){if(matchMedia("(prefers-reduced-motion: reduce)").matches
  const st=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,4);el.textContent=(z*e).toLocaleString("de-DE",{minimumFractionDigits:dez,maximumFractionDigits:dez})+suf;if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 
 /* ---------- Notenziel ---------- */
-function notenziel(fid,ziel,g){const n=S.noten.filter(x=>x.fachId===fid);let s=0,w=0;n.forEach(x=>{const gg=+x.gewicht||1;s+=x.wert*gg;w+=gg});
- const x=(ziel*(w+g)-s)/g;
- if(punkte()){if(x>15)return{t:"Leider nicht mehr mit einer Arbeit erreichbar.",k:"risk"};if(x<=0)return{t:"Das hast du schon sicher, egal was kommt.",k:""};return{t:"Du brauchst mindestens "+Math.ceil(x)+" Punkte.",k:""}}
+function notenziel(fid,ziel,g,art){
+ /* gedachte Note x einsetzen und x suchen, bei dem der Schnitt das Ziel trifft (Schnitt steigt bzw. fällt stetig mit x) */
+ const lo=punkte()?0:1,hi=punkte()?15:6,f=v=>schnitt(fid,{wert:v,gewicht:g,art:art||"Klassenarbeit"});
+ const gut=v=>punkte()?f(v)>=ziel-1e-9:f(v)<=ziel+1e-9;
+ let x;if(punkte()){if(!gut(hi))x=16;else if(gut(lo))x=0;else{let a=lo,b=hi;for(let i=0;i<40;i++){const m=(a+b)/2;gut(m)?b=m:a=m}x=b}}
+ else{if(!gut(lo))x=.5;else if(gut(hi))x=6;else{let a=lo,b=hi;for(let i=0;i<40;i++){const m=(a+b)/2;gut(m)?a=m:b=m}x=a}}
+ if(punkte()){if(x>15)return{t:"Leider nicht mehr mit einer Arbeit erreichbar.",k:"risk"};if(x<=0)return{t:"Das hast du schon sicher, egal was kommt.",k:""};return{t:"Du brauchst mindestens "+Math.ceil(x-1e-6)+" Punkte.",k:""}}
  if(x<1)return{t:"Leider nicht mehr mit einer Arbeit erreichbar.",k:"risk"};if(x>=6)return{t:"Das hast du schon sicher, egal was kommt.",k:""};
- return{t:"Du brauchst mindestens eine "+String(Math.floor(x*10)/10).replace(".",",")+" oder besser.",k:""}}
+ return{t:"Du brauchst mindestens eine "+String(Math.floor(x*10+1e-6)/10).replace(".",",")+" oder besser.",k:""}}
 
 /* ---------- Bilder: Lineal und Zeitleiste ---------- */
 function ruler(list,opts={}){
@@ -1641,9 +1693,11 @@ setup(){
   <label class="f" for="kl">Klassenstufe</label><select id="kl">${[5,6,7,8,9,10,11,12,13].map(k=>`<option${+p.klasse===k?" selected":""}>${k}</option>`).join("")}</select>
  </section>
  <section class="sec"><h3>Deine Schule</h3>
-  <label class="f" for="sq">Schule suchen (Name oder Ort)</label><input id="sq" type="search" placeholder="z. B. Goethe oder Hamburg" autocomplete="off">
-  <div class="results" id="sres"></div>
-  <p class="sub">Testliste mit Beispielschulen. Alle echten Schulen in Deutschland kommen in einer späteren Version.</p>
+  <div class="two"><div><label class="f" for="sl">Bundesland</label><select id="sl"><option value="">Alle Bundesländer</option>${LAENDER.map(l=>`<option${l===(p.schule?.land||p.land)?" selected":""}>${l}</option>`).join("")}</select></div>
+  <div><label class="f" for="sf">Schulform</label><select id="sf"><option value="">Alle Schulformen</option>${SCHULFORMEN.map((f,i)=>`<option value="${i}">${esc(f)}</option>`).join("")}</select></div></div>
+  <label class="f" for="sq">Schule suchen (Name, Ort oder PLZ)</label><input id="sq" type="search" placeholder="z. B. Goethe Gymnasium Hamburg" autocomplete="off">
+  <div class="results" id="sres" aria-live="polite"></div>
+  <p class="sub">Rund ${SCHUL_ANZAHL.toLocaleString("de-DE")} Schulen aus allen 16 Bundesländern. Quelle: <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Daten der Länder), Stand ${SCHUL_STAND}.</p>
   <button class="ghost" id="manuell">Meine Schule ist nicht dabei</button><div id="manBox"></div>
   <div class="note" id="schulWahl"${p.schule?"":" hidden"}>${p.schule?"Gewählt: "+esc(p.schule.name)+(p.schule.ort?", "+esc(p.schule.ort):"")+" ("+esc(p.schule.land)+")":""}</div>
  </section>
@@ -1742,7 +1796,7 @@ noten(){
 faecher(){
  const frei=VORLAGEN.filter(n=>!S.faecher.some(f=>f.name===n));
  return `<h1>Fächer.</h1><p class="lead">Alles hängt an deinen Fächern: Stundenplan, Prüfungen, Noten und Material.</p>
- <section class="sec"><h3>Deine Fächer <span class="sub">${S.faecher.length||""}</span></h3>${S.faecher.length?S.faecher.map(f=>`<div class="row" data-edit-fach="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${esc(f.lehrer||"Keine Lehrkraft eingetragen")} · zählt ${esc(f.gewichtung||1)}-fach</div></div><span class="sub">Bearbeiten</span></div>`).join(""):`<p class="empty">Noch keine Fächer. Tipp unten auf die Vorschläge.</p>`}</section>
+ <section class="sec"><h3>Deine Fächer <span class="sub">${S.faecher.length||""}</span></h3>${S.faecher.length?S.faecher.map(f=>`<div class="row" data-edit-fach="${esc(f.id)}"><span class="dot" style="background:${col(f.farbe)}"></span><div class="grow"><b>${esc(f.name)}</b><div class="sub">${esc(f.lehrer||"Keine Lehrkraft eingetragen")} · zählt ${esc(f.gewichtung||1)}-fach${fachGw(f.id).modus==="bereiche"?" · schriftlich "+fachGw(f.id).s+" %":""}</div></div><span class="sub">Bearbeiten</span></div>`).join(""):`<p class="empty">Noch keine Fächer. Tipp unten auf die Vorschläge.</p>`}</section>
  ${frei.length?`<section class="sec"><h3>Schnell hinzufügen</h3><div class="chips" style="margin-top:14px">${frei.map(n=>`<button class="chip" data-quick="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></section>`:""}
  <button class="pri wide" id="neuesFach">Eigenes Fach anlegen</button>`;
 },
@@ -1765,6 +1819,7 @@ datenschutz(){
  <section class="sec"><h3>Was Takt speichert</h3><p>Für dein Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Hash). In der App nur, was du einträgst: Klassenstufe, Schule, Bundesland, ob du 16 bist, Fächer und Lehrkräfte, Stundenplan, Prüfungen, Noten, Hausaufgaben, Notizen, Fotos und PDFs (auch den daraus gelesenen Text). Takt fragt nicht nach Name, Adresse oder Geburtsdatum.</p><p>Wofür: nur damit die App für dich funktioniert (Art. 6 Abs. 1 lit. b DSGVO, Nutzung des Dienstes). Keine Werbung, keine Analyse, kein Verkauf von Daten.</p><p>Bei der Registrierung bekommst du eine E-Mail zur Bestätigung, beim Zurücksetzen eine mit einem Link. Diese E-Mails verschickt Supabase${CFG.mailversand?" über "+esc(CFG.mailversand):""} nur für diesen Zweck.</p></section>
  <section class="sec"><h3>Wo es liegt</h3><p>Konto und Einträge liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Frankfurt am Main (EU). Supabase arbeitet als Auftragsverarbeiter nach Art. 28 DSGVO, also nur nach Weisung und auf Grundlage eines Vertrags zur Auftragsverarbeitung. Die Übertragung ist verschlüsselt. Regeln in der Datenbank sorgen dafür, dass jedes Konto nur seine eigenen Daten lesen kann. Wer Takt betreibt, kann als Verwalter des Speichers technisch auf die gespeicherten Daten zugreifen, schaut sie aber nur an, wenn du darum bittest (zum Beispiel bei einem Fehler). Passwörter sind verschlüsselt und für niemanden lesbar. Ohne Konto bleibt alles nur im Browser dieses Geräts.</p><p>Die Website selbst liefert ${esc(CFG.hoster||"GitHub Pages (GitHub Inc., USA)")} aus. Dabei wird wie bei jeder Website deine IP-Adresse kurz verarbeitet, damit die Seite bei dir ankommt. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile kommen von Takt selbst, nicht von Google oder anderen.</p></section>
  <section class="sec"><h3>Cookies</h3><p>Takt setzt keine Cookies von Dritten. Im Browser wird nur deine Anmeldung gespeichert, damit du angemeldet bleibst, und ohne Konto deine Einträge.</p></section>
+ <section class="sec"><h3>Schulliste</h3><p>Die Schulsuche nutzt eine Liste aller Schulen aus den Schulverzeichnissen der 16 Länder, zusammengeführt von <a href="https://jedeschule.codefor.de/" target="_blank" rel="noopener">jedeschule.codefor.de</a> (Code for Germany, Open Knowledge Foundation Deutschland), Stand ${SCHUL_STAND}. Die Liste liegt bei Takt selbst und wird erst geladen, wenn du suchst. Deine Suche verlässt Takt nicht.</p></section>
  <section class="sec"><h3>Claude</h3><p>„Mit Claude lernen“ zeigt dir einen Text mit Prüfung, Themen, Noten und Notizen. Er geht nur an Claude, wenn du ihn selbst kopierst und dort einfügst. Dann gelten die Regeln von Anthropic für dein Claude-Konto.</p></section>
  <section class="sec"><h3>Fotos</h3><p>Fotografiere nur Tafel, Hefte und Arbeitsblätter, nie Lehrkräfte oder Mitschüler. Takt entfernt beim Hochladen versteckte Fotodaten wie den Aufnahmeort.</p></section>
  <section class="sec"><h3>Unter 16</h3><p>Wenn du jünger als 16 bist, brauchst du die Zustimmung eines Elternteils, bevor du ein Konto anlegst (Art. 8 DSGVO). Eltern können sich jederzeit an die E-Mail oben wenden, dann wird das Konto gelöscht.</p></section>
@@ -1816,19 +1871,31 @@ function fachSheet(f){f=f||{};const farbe=col(f.farbe||FARBEN[S.faecher.length%F
  <label class="f" for="fl">Lehrkraft (optional)</label><input id="fl" value="${esc(f.lehrer||"")}" placeholder="z. B. Frau Weber" maxlength="40">
  <label class="f">Farbe</label><div class="chips" id="fc">${FARBEN.map(c=>`<button class="chip${c===farbe?" on":""}" data-c="${c}" aria-label="Farbe ${c}" aria-pressed="${c===farbe}" style="background:${c};border-color:${c};width:42px;${c===farbe?"outline:3px solid var(--ink);outline-offset:2px":""}"></button>`).join("")}</div>
  <label class="f" for="fg">Gewichtung im Gesamtschnitt</label><select id="fg">${[1,2,3].map(g=>`<option value="${g}"${+(f.gewichtung||1)===g?" selected":""}>${g}-fach${g===1?" (normal)":g===2?" (Hauptfach / Leistungskurs)":""}</option>`).join("")}</select>
+ ${gwForm(f)}
  <div class="note warn" id="fErr" hidden></div>
  <div class="actions"><button class="pri" id="fSave">Speichern</button>${f.id?`<button class="danger" id="fDel">Löschen</button>`:""}</div>`);
- let c=farbe;
+ let c=farbe;gwWire();
  $("#fc").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;c=b.dataset.c;document.querySelectorAll("#fc .chip").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);x.style.outline=x===b?"3px solid var(--ink)":"none"})};
  $("#fSave").onclick=()=>{const name=$("#fn").value.trim();if(!name){$("#fn").focus();return}
   if(S.faecher.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){const e=$("#fErr");e.hidden=false;e.textContent="Dieses Fach gibt es schon.";return}
-  const obj={id:f.id||uid(),name,lehrer:$("#fl").value.trim(),farbe:c,gewichtung:+$("#fg").value};
+  const obj={...f,id:f.id||uid(),name,lehrer:$("#fl").value.trim(),farbe:c,gewichtung:+$("#fg").value,gw:gwRead()};if(!obj.gw)delete obj.gw;
   const i=S.faecher.findIndex(x=>x.id===obj.id);i>=0?S.faecher[i]=obj:S.faecher.push(obj);save("faecher");close();route()};
  if(f.id)$("#fDel").onclick=()=>{askDelete(`${f.name} löschen? Stunden, Prüfungen, Noten, Hausaufgaben und Material dieses Fachs werden mit gelöscht.`,()=>{
   S.faecher=S.faecher.filter(x=>x.id!==f.id);S.stunden=S.stunden.filter(x=>x.fachId!==f.id);S.pruefungen=S.pruefungen.filter(x=>x.fachId!==f.id);S.noten=S.noten.filter(x=>x.fachId!==f.id);S.aufgaben=S.aufgaben.filter(x=>x.fachId!==f.id);S.karten.filter(k=>k.fachId===f.id).forEach(k=>delMat(k.id));S.karten=S.karten.filter(k=>k.fachId!==f.id);
   const weg=S.material.filter(m=>m.fachId===f.id);S.material=S.material.filter(m=>m.fachId!==f.id);weg.forEach(m=>{delMat(m.id);if(m.assetId&&assets)assets.delete(m.assetId).catch(()=>{})});
   ["faecher","stunden","pruefungen","noten","aufgaben"].forEach(save);close();route()})};
 }
+/* Gewichtung im Fach: einfach (jede Note mit Faktor) oder Bereiche in Prozent */
+function gwForm(f){const g=f.gw&&f.gw.modus==="bereiche"?f.gw:null,rw=richtwert(),v=g?+g.s:50;
+ return`<label class="f">Wie zählen die Noten in diesem Fach?</label><div class="chips" id="gwM" style="margin-top:8px"><button class="chip${g?"":" on"}" data-gwm="einfach" type="button">Jede Note mit ihrem Faktor</button><button class="chip${g?" on":""}" data-gwm="bereiche" type="button">Schriftlich und sonstige in Prozent</button></div>
+ <div id="gwB"${g?"":" hidden"}><label class="f" for="gwS">Anteil große schriftliche Leistungen in % (Klassenarbeiten, Klausuren, Schulaufgaben)</label><input id="gwS" type="number" min="0" max="100" step="1" inputmode="numeric" value="${v}"><p class="sub" id="gwO" style="margin:8px 0 0">Sonstige Leistungen (mündlich, Tests, Referate, Praxis): ${100-v} %</p>
+ <div class="chips" style="margin-top:8px" id="gwP">${[[50,"50 : 50"],[60,"60 : 40"],[40,"40 : 60"],[67,"2 : 1"],[33,"1 : 2"]].map(([w,t])=>`<button class="chip" type="button" data-gwp="${w}">${t}</button>`).join("")}</div>
+ ${rw.length?rw.map(r=>`<div class="note" style="margin-top:12px"><b>Richtwert für ${esc(r.land)}:</b> ${esc(r.txt)} Quelle: <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.q)}</a>. ${r.w.map(w=>`<button class="chip" type="button" data-gwp="${w}" style="margin:6px 6px 0 0">${w} % übernehmen</button>`).join("")}<div class="sub" style="margin-top:6px">Richtwert, bitte mit deiner Schule abgleichen. Lehrkräfte dürfen pädagogisch abweichen.</div></div>`).join(""):`<p class="sub" style="margin-top:10px">Für dein Bundesland und deine Klasse kennt Takt keine feste Vorgabe. Frag deine Lehrkraft, wie sie gewichtet, oft steht es im Leistungskonzept der Schule.</p>`}</div>`}
+function gwWire(){const m=$("#gwM");if(!m)return;
+ m.onclick=e=>{const b=e.target.closest("[data-gwm]");if(!b)return;m.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));$("#gwB").hidden=b.dataset.gwm!=="bereiche"};
+ const upd=()=>{const v=Math.max(0,Math.min(100,Math.round(+$("#gwS").value||0)));$("#gwO").textContent="Sonstige Leistungen (mündlich, Tests, Referate, Praxis): "+(100-v)+" %"};
+ $("#gwS").oninput=upd;$("#gwB").onclick=e=>{const b=e.target.closest("[data-gwp]");if(!b)return;$("#gwS").value=b.dataset.gwp;upd()}}
+function gwRead(){const b=$("#gwM .chip.on");if(!b||b.dataset.gwm!=="bereiche")return null;return{modus:"bereiche",s:Math.max(0,Math.min(100,Math.round(+$("#gwS").value||0)))}}
 function askDelete(msg,fn){const a=$("#sheet .actions");a.innerHTML=`<p style="width:100%;margin:0">${esc(msg)}</p><button class="danger" id="yesDel">Ja, löschen</button><button id="noDel">Abbrechen</button>`;$("#yesDel").onclick=fn;$("#noDel").onclick=close;$("#noDel").focus()}
 
 function stundeSheet(s){s=s||{tag:planTag,beginn:"08:00",ende:"08:45",woche:"alle",fachId:S.faecher[0]?.id};
@@ -1851,7 +1918,7 @@ function stundeSheet(s){s=s||{tag:planTag,beginn:"08:00",ende:"08:45",woche:"all
 
 function pruefungSheet(p){p=p||{};const d=new Date();d.setDate(d.getDate()+7);
  sheet(p.id?"Prüfung bearbeiten":"Neue Prüfung",`<label class="f" for="pf">Fach</label><select id="pf">${fachOpts(p.fachId)}</select>
- <div class="two"><div><label class="f" for="pd">Datum</label><input id="pd" type="date" value="${esc(p.datum||ymd(d))}"></div><div><label class="f" for="pa">Art</label><select id="pa">${ARTEN.map(a=>`<option${a===p.art?" selected":""}>${a}</option>`).join("")}</select></div></div>
+ <div class="two"><div><label class="f" for="pd">Datum</label><input id="pd" type="date" value="${esc(p.datum||ymd(d))}"></div><div><label class="f" for="pa">Art</label><select id="pa">${artOpts(ARTEN,p.art)}</select></div></div>
  <label class="f" for="pt">Themen</label><textarea id="pt" placeholder="z. B. Lineare Funktionen, Steigung, Schnittpunkte" maxlength="2000">${esc(p.themen||"")}</textarea>
  <div class="actions"><button class="pri" id="pSave">Speichern</button>${p.id?`<button class="danger" id="pDel">Löschen</button>`:""}</div>`);
  $("#pSave").onclick=()=>{if(!$("#pd").value){$("#pd").focus();return}const obj={id:p.id||uid(),fachId:$("#pf").value,datum:$("#pd").value,art:$("#pa").value,themen:$("#pt").value.trim()};
@@ -1871,17 +1938,19 @@ function pruefungDetail(id){const p=S.pruefungen.find(x=>x.id===id);if(!p)return
  ${fotos.length?`<p class="sub">${fotos.length} Foto${fotos.length>1?"s":""} gehören dazu. Die kannst du in Claude zusätzlich anhängen.</p>`:""}`);
 }
 
-function noteSheet(n,fid){n=n||{fachId:fid,art:"Klausur",datum:ymd(new Date())};
+function noteSheet(n,fid){n=n||{fachId:fid,art:"Klassenarbeit",datum:ymd(new Date())};
  const pr=S.pruefungen.filter(p=>daysUntil(p.datum)<=0).sort((a,b)=>b.datum.localeCompare(a.datum));
  sheet(n.id?"Note bearbeiten":"Note eintragen",`<label class="f" for="nf">Fach</label><select id="nf">${fachOpts(n.fachId)}</select>
  <div class="two"><div><label class="f" for="nw">${punkte()?"Punkte (0 bis 15)":"Note (1 bis 6, auch 2+ oder 3-)"}</label><input id="nw" type="text" inputmode="${punkte()?"numeric":"decimal"}" autocomplete="off" value="${esc(n.wert!=null?fmtNote(n):"")}"></div>
- <div><label class="f" for="na">Art</label><select id="na">${["Klausur","Test","mündlich","Referat","Hausaufgabe"].map(a=>`<option${a===n.art?" selected":""}>${a}</option>`).join("")}</select></div></div>
- <div class="two"><div><label class="f" for="nd">Datum</label><input id="nd" type="date" value="${esc(n.datum)}"></div><div><label class="f" for="ng">Zählt</label><select id="ng">${[1,2,3].map(g=>`<option value="${g}"${+(n.gewicht||(n.art==="Klausur"?2:1))===g?" selected":""}>${g}-fach</option>`).join("")}</select></div></div>
+ <div><label class="f" for="na">Art</label><select id="na">${artOpts(LEISTUNG.map(x=>x[0]),n.art)}</select></div></div>
+ <div class="two"><div><label class="f" for="nd">Datum</label><input id="nd" type="date" value="${esc(n.datum)}"></div><div><label class="f" for="ng">Zählt</label><select id="ng">${(FAKTOREN.includes(+(n.gewicht||lart(n.art).f))?FAKTOREN:FAKTOREN.concat(+n.gewicht).sort((a,b)=>a-b)).map(g=>`<option value="${g}"${+(n.gewicht||lart(n.art).f)===g?" selected":""}>${String(g).replace(".",",")}-fach</option>`).join("")}</select></div></div>
+ <p class="sub" id="nInfo" style="margin:8px 0 0"></p>
  <label class="f" for="np">Zu Prüfung (optional)</label><select id="np"><option value="">Keine</option>${pr.map(p=>`<option value="${esc(p.id)}"${p.id===n.pruefungId?" selected":""}>${esc(fach(p.fachId).name)} · ${esc(p.art)} · ${fmtDate(p.datum)}</option>`).join("")}</select>
  <div class="note warn" id="nErr" hidden></div>
  <div class="actions"><button class="pri" id="nSave">Speichern</button>${n.id?`<button class="danger" id="nDel">Löschen</button>`:""}</div>`);
- $("#na").onchange=()=>{$("#ng").value=$("#na").value==="Klausur"?"2":"1"};
- $("#np").onchange=()=>{const p=S.pruefungen.find(x=>x.id===$("#np").value);if(p){$("#nf").value=p.fachId;$("#nd").value=p.datum}};
+ const nHint=()=>{const a=lart($("#na").value),g=fachGw($("#nf").value);$("#nInfo").textContent=g.modus==="bereiche"?(a.b==="s"?"Zählt im Bereich große schriftliche Leistungen ("+g.s+" %).":"Zählt im Bereich sonstige Leistungen ("+(100-g.s)+" %)."):(a.b==="s"?"Große schriftliche Leistung.":"Sonstige Leistung.")+" Den Faktor kannst du frei ändern."};
+ $("#na").onchange=()=>{$("#ng").value=String(lart($("#na").value).f);nHint()};$("#nf").addEventListener("change",nHint);nHint();
+ $("#np").onchange=()=>{const p=S.pruefungen.find(x=>x.id===$("#np").value);if(p){$("#nf").value=p.fachId;$("#nd").value=p.datum;if(LART[p.art]){$("#na").value=p.art;$("#ng").value=String(LART[p.art].f)}nHint()}};
  $("#nSave").onclick=()=>{const raw=$("#nw").value.trim(),w=parseNote(raw);const lo=punkte()?0:1,hi=punkte()?15:6;
   if(isNaN(w)||w<lo||w>hi||(punkte()&&!Number.isInteger(w))){const e=$("#nErr");e.hidden=false;e.textContent=punkte()?"Bitte ganze Punkte von 0 bis 15 eingeben.":"Bitte eine Note von 1 bis 6 eingeben, z. B. 2, 2,5 oder 2+.";return}
   const obj={id:n.id||uid(),fachId:$("#nf").value,wert:w,txt:!punkte()&&/^[1-6]\s*[+-]$/.test(raw)?raw.replace(/\s/g,""):null,art:$("#na").value,gewicht:+$("#ng").value,datum:$("#nd").value||ymd(new Date()),pruefungId:$("#np").value||null};
@@ -1889,11 +1958,13 @@ function noteSheet(n,fid){n=n||{fachId:fid,art:"Klausur",datum:ymd(new Date())};
  if(n.id)$("#nDel").onclick=()=>{S.noten=S.noten.filter(x=>x.id!==n.id);save("noten");close();route()};
 }
 function fachNoten(fid){const f=fach(fid),n=S.noten.filter(x=>x.fachId===fid).sort((a,b)=>b.datum.localeCompare(a.datum));
- sheet(f.name,`<p class="lead" style="margin-top:0">Schnitt ${fmtN(schnitt(fid))}</p><section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
- <div class="box" style="margin-top:6px"><h3>Welche Note brauche ich?</h3><div class="two" style="margin-top:4px"><div><label class="f" for="zz">Ziel-Schnitt</label><input id="zz" inputmode="decimal" placeholder="${punkte()?"z. B. 10":"z. B. 2,5"}"></div><div><label class="f" for="zg">Nächste Arbeit zählt</label><select id="zg"><option value="2">2-fach (Klausur)</option><option value="1">1-fach</option><option value="3">3-fach</option></select></div></div><p id="zOut" style="margin:14px 0 0;font-weight:600" aria-live="polite">${S.noten.some(x=>x.fachId===fid)?"Gib dein Ziel ein.":"Trag zuerst Noten ein."}</p></div>
+ const t=teile(fid),gw=fachGw(fid);
+ sheet(f.name,`<p class="lead" style="margin-top:0">Schnitt ${fmtN(schnitt(fid))}</p>
+ ${t.n.length?`<p class="sub" style="margin-top:-6px">${gw.modus==="bereiche"?`Große schriftliche Leistungen ${fmtN(t.s)} (${gw.s} %) · Sonstige ${fmtN(t.o)} (${100-gw.s} %)${t.s==null||t.o==null?" · solange ein Bereich leer ist, zählt nur der andere":""}`:`Jede Note zählt mit ihrem Faktor. <button class="ghost" data-edit-fach="${esc(fid)}" style="padding:0;min-height:0">Gewichtung einstellen</button>`}</p>`:""}<section class="sec">${n.length?n.map(x=>`<div class="row" data-edit-note="${esc(x.id)}"><div class="grow"><b>${esc(x.art)}</b><div class="sub">${fmtDate(x.datum)} · zählt ${esc(x.gewicht||1)}-fach</div></div><div class="big">${esc(fmtNote(x))}</div></div>`).join(""):`<p class="empty">Noch keine Noten.</p>`}</section>
+ <div class="box" style="margin-top:6px"><h3>Welche Note brauche ich?</h3><div class="two" style="margin-top:4px"><div><label class="f" for="zz">Ziel-Schnitt</label><input id="zz" inputmode="decimal" placeholder="${punkte()?"z. B. 10":"z. B. 2,5"}"></div><div><label class="f" for="za">Nächste Note</label><select id="za">${artOpts(LEISTUNG.map(x=>x[0]),"Klassenarbeit")}</select></div></div><label class="f" for="zg">Zählt</label><select id="zg">${FAKTOREN.map(g=>`<option value="${g}"${g===2?" selected":""}>${String(g).replace(".",",")}-fach</option>`).join("")}</select><p id="zOut" style="margin:14px 0 0;font-weight:600" aria-live="polite">${S.noten.some(x=>x.fachId===fid)?"Gib dein Ziel ein.":"Trag zuerst Noten ein."}</p></div>
  <div class="actions"><button class="pri" data-neue-note="${esc(fid)}">Note eintragen</button></div>`);
- const calc=()=>{const z=parseFloat(String($("#zz").value).replace(",","."));const o=$("#zOut");if(isNaN(z)||!S.noten.some(x=>x.fachId===fid))return;const r=notenziel(fid,z,+$("#zg").value);o.textContent=r.t;o.className=r.k};
- $("#zz").oninput=calc;$("#zg").onchange=calc}
+ const calc=()=>{const z=parseFloat(String($("#zz").value).replace(",","."));const o=$("#zOut");if(isNaN(z)||!S.noten.some(x=>x.fachId===fid))return;const r=notenziel(fid,z,+$("#zg").value,$("#za").value);o.textContent=r.t;o.className=r.k};
+ $("#zz").oninput=calc;$("#zg").onchange=calc;$("#za").onchange=()=>{$("#zg").value=String(lart($("#za").value).f);calc()}}
 
 /* ---------- Material ---------- */
 let matDraft=null;
@@ -2008,13 +2079,18 @@ function bindSetup(){
  const ageBox=()=>{$("#elternBox").innerHTML=setupAge===false?`<div class="note">Du bist unter 16. Ein Elternteil muss zustimmen, dass du Takt nutzt.<label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="eltern" style="width:24px;min-height:24px"${S.profil.elternOk?" checked":""}> Ein Elternteil hat zugestimmt</label></div>`:""};
  ageBox();
  $("#age").onclick=e=>{const b=e.target.closest("[data-age]");if(!b)return;setupAge=b.dataset.age==="1";document.querySelectorAll("#age .chip").forEach(c=>c.classList.toggle("on",c===b));ageBox()};
- const search=()=>{const q=$("#sq").value.trim().toLowerCase();const l=q?SCHULEN.filter(s=>(s[0]+" "+s[1]).toLowerCase().includes(q)).slice(0,8):[];
-  $("#sres").innerHTML=l.map(s=>`<button data-s="${SCHULEN.indexOf(s)}">${esc(s[0])}<div class="sub">${esc(s[1])} · ${esc(s[2])}</div></button>`).join("")||(q?`<p class="sub">Keine Schule gefunden. Tipp auf „Meine Schule ist nicht dabei“.</p>`:"")};
- $("#sq").oninput=search;
- $("#sres").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=SCHULEN[+b.dataset.s];setupSchule={name:s[0],ort:s[1],land:s[2]};$("#sq").value="";showSchule()};
- $("#manuell").onclick=()=>{$("#manBox").innerHTML=`<label class="f" for="mn">Name der Schule</label><input id="mn" maxlength="80"><label class="f" for="mo">Ort</label><input id="mo" maxlength="60"><label class="f" for="ml">Bundesland</label><select id="ml">${LAENDER.map(l=>`<option>${l}</option>`).join("")}</select><div class="actions"><button id="mOk">Übernehmen</button></div>`;$("#mn").focus();
+ let treffer=[],sNr=0,sT=null;
+ const search=async()=>{const q=$("#sq").value.trim(),land=$("#sl").value,nr=++sNr,box=$("#sres");if(schulNorm(q).length<2){box.innerHTML="";treffer=[];return}
+  let listen;try{const ls=land?[land]:LAENDER;if(ls.some(l=>!schulCache[LAND_KZ[l]]||!schulCache[LAND_KZ[l]].fertig))box.innerHTML=`<p class="sub">Schulliste wird geladen …</p>`;
+   listen=await Promise.all(ls.map(l=>schulLaden(l).then(x=>{schulCache[LAND_KZ[l]].fertig=true;return x})))}catch(e){if(nr===sNr)box.innerHTML=`<p class="sub">Die Schulliste konnte nicht geladen werden. Prüf deine Verbindung oder trag deine Schule unten selbst ein.</p>`;return}
+  if(nr!==sNr)return;treffer=schulSuche(listen.flat(),q,$("#sf").value);
+  box.innerHTML=treffer.map((s,i)=>`<button data-s="${i}" style="--i:${i}">${esc(s.name)}<div class="sub">${esc([s.plz,s.ort].filter(Boolean).join(" "))} · ${esc(s.land)} · ${esc(SCHULFORM_KURZ[s.form]||"")}</div></button>`).join("")||`<p class="sub">Keine Schule gefunden. Versuch einen Teil des Namens oder den Ort, oder tipp auf „Meine Schule ist nicht dabei“.</p>`};
+ const later=()=>{clearTimeout(sT);sT=setTimeout(search,160)};
+ $("#sq").oninput=later;$("#sl").onchange=search;$("#sf").onchange=search;
+ $("#sres").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=treffer[+b.dataset.s];if(!s)return;setupSchule={name:s.name,ort:s.ort,plz:s.plz,land:s.land,schulform:SCHULFORM_KURZ[s.form]||""};$("#sq").value="";showSchule()};
+ $("#manuell").onclick=()=>{$("#manBox").innerHTML=`<label class="f" for="mn">Name der Schule</label><input id="mn" maxlength="80"><label class="f" for="mo">Ort</label><input id="mo" maxlength="60"><label class="f" for="ml">Bundesland</label><select id="ml">${LAENDER.map(l=>`<option${l===$("#sl").value?" selected":""}>${l}</option>`).join("")}</select><div class="actions"><button id="mOk">Übernehmen</button></div>`;$("#mn").focus();
   $("#mOk").onclick=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return}setupSchule={name:n,ort:$("#mo").value.trim(),land:$("#ml").value,eigene:true};$("#manBox").innerHTML="";showSchule()}};
- const showSchule=()=>{const w=$("#schulWahl");w.hidden=false;w.textContent="Gewählt: "+setupSchule.name+(setupSchule.ort?", "+setupSchule.ort:"")+" ("+setupSchule.land+")";$("#sres").innerHTML=""};
+ const showSchule=()=>{const w=$("#schulWahl");w.hidden=false;w.textContent="Gewählt: "+setupSchule.name+(setupSchule.ort?", "+setupSchule.ort:"")+" ("+setupSchule.land+")"+(setupSchule.schulform?" · "+setupSchule.schulform:"");$("#sres").innerHTML=""};
  const setNS=v=>{setupNS=v;document.querySelectorAll("#ns .chip").forEach(c=>c.classList.toggle("on",c.dataset.ns===v))};
  $("#kl").onchange=()=>{if(!S.noten.length)setNS(+$("#kl").value>=11?"punkte_0_15":"noten_1_6")};
  $("#ns").onclick=e=>{const b=e.target.closest("[data-ns]");if(b)setNS(b.dataset.ns)};

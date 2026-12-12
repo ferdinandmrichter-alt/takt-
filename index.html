@@ -1685,13 +1685,14 @@ function timeline(list,opts={}){
 }
 
 /* ---------- Stundenplan als Wochenraster: Mo bis Fr nebeneinander, Zeitachse links ---------- */
+/* Angezeigte Woche: Mo bis Fr, am Samstag und Sonntag schon die kommende Woche (wie die Morgen-Seite) */
+function planWoche(){const mo=today0(),wd=mo.getDay(),we=wd===0||wd===6;mo.setDate(mo.getDate()-((wd+6)%7)+(we?7:0));return{mo,we}}
 function wochenplan(){
- const now=new Date(),heute=now.getDay(),nm=now.getHours()*60+now.getMinutes(),ab=!!S.profil.abAktiv,wj=wocheJetzt(now);
+ const now=new Date(),{mo,we}=planWoche(),heute=we?-1:now.getDay(),nm=now.getHours()*60+now.getMinutes(),ab=!!S.profil.abAktiv,wj=wocheJetzt(mo);
  let a=Math.min(...S.stunden.map(s=>mins(s.beginn))),b=Math.max(...S.stunden.map(s=>mins(s.ende)));
  a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;if(b<=a)b=a+60;
  const P=m=>((m-a)/(b-a)*100).toFixed(3);
  let ax="",ln="";for(let m=a;m<=b;m+=60){ax+=`<span style="top:${P(m)}%">${pad(m/60)}:00</span>`;if(m>a&&m<b)ln+=`<i style="top:${P(m)}%"></i>`}
- const mo=today0();mo.setDate(mo.getDate()-((mo.getDay()+6)%7));
  let i=0;
  const cols=[1,2,3,4,5].map(t=>{const d=new Date(mo);d.setDate(mo.getDate()+t-1);const td=t===heute;
   const list=S.stunden.filter(s=>s.tag===t).sort((x,y)=>x.beginn.localeCompare(y.beginn));
@@ -1795,7 +1796,7 @@ function vielleichtIntro(){
 
 /* ---------- Ansichten ---------- */
 const titles={start:"Takt",lernen:"Lernen",morgen:"Morgen",aufgaben:"Hausaufgaben",plan:"Stundenplan",pruefungen:"Prüfungen",noten:"Noten",faecher:"Fächer",einstellungen:"Einstellungen",setup:"Einrichtung",datenschutz:"Datenschutz",impressum:"Impressum",konto:"Konto",fehler:"Keine Verbindung"};
-let planTag=Math.min(Math.max(new Date().getDay(),1),5),setupEdit=false;
+let planTag=new Date().getDay()%6||1,setupEdit=false;
 function route(){
  let v=(location.hash||"#start").slice(1);
  if(!titles[v])v="start";
@@ -1917,9 +1918,9 @@ morgen(){
 },
 plan(){
  if(!S.faecher.length)return `<h1>Stundenplan.</h1><p class="lead">Einmal eintragen, dann weiß Takt jeden Tag, was dran ist.</p>${keinFach}`;
- const n=S.stunden.length,wj=wocheJetzt(new Date());
- return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?"Diese Woche ist "+wj+"-Woche. Stunden nur für A oder B stehen nebeneinander, die der anderen Woche sind blasser.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
- <section class="sec wsec"><h2>Woche <span class="sub">${n?n+(n===1?" Stunde":" Stunden")+" · Stunde antippen zum Bearbeiten":""}</span></h2>${n?wochenplan():`<p class="empty">Noch keine Stunden eingetragen. Fang mit Montag an.</p>`}</section>
+ const n=S.stunden.length,{mo,we}=planWoche(),wj=wocheJetzt(mo);
+ return `<h1>Stundenplan.</h1><p class="lead">${S.profil.abAktiv?(we?"Nächste":"Diese")+" Woche ist "+wj+"-Woche. Stunden nur für A oder B stehen nebeneinander, die der anderen Woche sind blasser.":"Tipp: A/B-Wochen kannst du in den Einstellungen einschalten."}</p>
+ <section class="sec wsec"><h2>${we?"Nächste Woche":"Woche"} <span class="sub">${n?n+(n===1?" Stunde":" Stunden")+" · Stunde antippen zum Bearbeiten":""}</span></h2>${n?wochenplan():`<p class="empty">Noch keine Stunden eingetragen. Fang mit Montag an.</p>`}</section>
  <button class="pri wide" id="neueStunde">Stunde hinzufügen</button>`;
 },
 lernen(){

@@ -24,23 +24,23 @@
 VOICE: ruhig, präzise, wie ein gutes Messwerkzeug; Ansprache per du, kurz
 IDEA: das Lineal aus dem Mäppchen: Zeit wird gemessen, Prüfungen sind Markierungen darauf
 PICTURE: das 14-Tage-Lineal mit Prüfungsmarken oben auf "Morgen"; der Schultag als senkrechte Zeitleiste mit Stundenblöcken
-COLOUR and TYPE (Glas + Farbkonzept "Abendglut", 2026-12, Tokens in :root): Nacht #07060b, durchscheinende Glas-Karten mit feinen hellen Kanten, warmes Glühen Orange/Pink/Violett im Hintergrund; Farbe in Inhalten tragen weiter allein die Fächer. Große schlanke Ziffern (Instrument Sans 400), Überschriften Instrument Sans 500, kleine ruhige Beschriftungen in Versalien
+COLOUR and TYPE (Glas + Farbkonzept "Dämmerung", 2026-12 (ohne Orange), Tokens in :root): Nacht #07060b, durchscheinende Glas-Karten mit feinen hellen Kanten, kühles Glühen Rosa/Flieder/Blau im Hintergrund; Farbe in Inhalten tragen weiter allein die Fächer. Große schlanke Ziffern (Instrument Sans 400), Überschriften Instrument Sans 500, kleine ruhige Beschriftungen in Versalien
 LAYOUT: Desktop mit Glas-Seitenleiste und Inhalt bis 760px, Handy mit schwebender Glas-Kapsel als Tab-Leiste; runde Pillen-Buttons. Echter Blur nur bei Kopfzeile, Tab-Kapsel, Blättern und Toast (Leistung am iPhone)
 */
 :root{color-scheme:dark;
-/* ===== Farbkonzept "Abendglut" (2026-12) =====
-   Nacht: der Grund. Kreide und Nebel: Schrift. Glut (Bernstein > Koralle > Flieder): die Signatur von Takt.
+/* ===== Farbkonzept "Dämmerung" (2026-12, ersetzt "Abendglut": kein Orange mehr) =====
+   Nacht: der Grund. Kreide und Nebel: Schrift. Glut (Orchidee > Flieder > Blau): die Signatur von Takt. Variablennamen --bernstein/--koralle/--flieder bleiben als Positionen 1/2/3 des Verlaufs.
    Regeln: Glut nur für 1) die eine Hauptaktion pro Ansicht, 2) Heute/Jetzt-Markierungen, 3) Fortschritt (Ringe, Balken, Serie), 4) Logo und Hintergrund-Glühen.
    Alles andere ist neutrales Glas. Farbe in Inhalten tragen allein die Fächer (gleich hell abgestimmt, dunkle Schrift darauf).
    Weiß (.hib) = Aktionen mit Claude. Glut (.pri) = Hauptaktion. Glas = alles andere.
    Status nie als Deko: Minze = erledigt/verbunden, Honig = bald/Achtung, Signalrot = Fehler/löschen (nie als Button-Fläche). */
---nacht:#07060b;--nacht2:#15131a;--kreide:#f6f1eb;--nebel:#aba4a6;
---bernstein:#ffb27a;--koralle:#ff6f91;--flieder:#a07bff;--pfirsich:#ffc09a;
---bernstein-rgb:255,178,122;--koralle-rgb:255,111,145;--flieder-rgb:160,123,255;--glut-rgb:255,122,72;
+--nacht:#07060b;--nacht2:#15131a;--kreide:#f4f2f8;--nebel:#aba4a6;
+--bernstein:#ff8fd0;--koralle:#a07bff;--flieder:#6ea8ff;--pfirsich:#d6c4ff;
+--bernstein-rgb:255,143,208;--koralle-rgb:160,123,255;--flieder-rgb:110,168,255;--glut-rgb:168,110,255;
 --glut:linear-gradient(135deg,var(--bernstein),var(--koralle));
 --glut-voll:linear-gradient(140deg,var(--bernstein),var(--koralle) 58%,var(--flieder));
---minze:#5fdda0;--honig:#ffcf5c;--signalrot:#ff6b5e;--signalrot-rgb:255,107,94;
---onglut:#1a0a0c;--onfach:#15101a;
+--minze:#5fdda0;--honig:#f4dc5a;--signalrot:#ff5a6e;--signalrot-rgb:255,90,110;
+--onglut:#120a1f;--onfach:#15101a;
 /* Rollen (bestehende Namen, auf die Palette gelegt) */
 --bg:var(--nacht);--ink:var(--kreide);--grey:var(--nebel);--line:rgba(255,255,255,.09);
 --card:rgba(255,255,255,.055);--cobalt:var(--pfirsich);--band:transparent;--onband:var(--kreide);
@@ -369,7 +369,7 @@ a{color:var(--cobalt);text-decoration-color:rgba(var(--bernstein-rgb),.4);text-u
 .tabs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));margin:0 auto;max-width:640px;
  background:rgba(24,24,28,.74);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
  border:1px solid var(--edge);border-radius:30px;padding:6px;box-shadow:var(--sheen),0 18px 40px -12px rgba(0,0,0,.8)}
-.tabs a{color:rgba(246,241,235,.62);border-radius:24px;font-weight:500;min-height:52px;margin:0 1px}
+.tabs a{color:rgba(244,242,248,.62);border-radius:24px;font-weight:500;min-height:52px;margin:0 1px}
 .tabs a.on{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,255,255,.08),0 8px 24px -8px rgba(var(--koralle-rgb),.55)}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(min-width:900px){
@@ -412,7 +412,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
 /* Eingaben */
 input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--edge);border-radius:16px;color:var(--ink)}
-input::placeholder,textarea::placeholder{color:rgba(246,241,235,.38)}
+input::placeholder,textarea::placeholder{color:rgba(244,242,248,.38)}
 input:focus,select:focus,textarea:focus{border-color:rgba(var(--bernstein-rgb),.7);background:rgba(255,255,255,.07)}
 select option{background:var(--nacht2);color:var(--ink)}
 input[type=checkbox]{accent-color:var(--warm2)}
@@ -451,8 +451,8 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 /* Startseite */
 .band{background:transparent}
 .band h1{font-size:clamp(46px,8.5vw,84px);font-weight:500;letter-spacing:-.055em}
-.band .lead{color:rgba(246,241,235,.72)}
-.band .kicker{color:rgba(246,241,235,.6)}
+.band .lead{color:rgba(244,242,248,.72)}
+.band .kicker{color:rgba(244,242,248,.6)}
 .band .hib{background:rgba(255,255,255,.92);color:#0b0b0d;border-color:transparent}
 .demo{color:var(--ink);border-radius:32px;box-shadow:var(--sheen),var(--lift),0 40px 90px -40px rgba(var(--koralle-rgb),.45)}
 .feat div{border-top:1px solid var(--edge)}
@@ -497,7 +497,7 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 @keyframes glow{from{opacity:.8;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 
-/* ===== Abendglut: Fächer, Status, Fokus ===== */
+/* ===== Dämmerung: Fächer, Status, Fokus ===== */
 .les,.mark b{color:var(--onfach)}
 .les span{opacity:.75}
 .les::before{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.06))}
@@ -548,20 +548,20 @@ label.f{font-weight:500;color:var(--grey);font-size:13px}
 {
 /* ---------- Akzentfarbe (Einstellungen): färbt Hauptknöpfe, Heute-Marke, Fortschritt und Glühen um. Fächerfarben bleiben. ---------- */
 const AKZENTE={
- abendglut:{name:"Abendglut",a:"#ffb27a",b:"#ff6f91",c:"#a07bff",glow:"255,122,72",link:"#ffc09a",on:"#1a0a0c"},
- koralle:{name:"Koralle",a:"#ffa48a",b:"#ff6b6b",c:"#ff5fa8",glow:"255,107,107",link:"#ffb4a3",on:"#1a0808"},
+ daemmerung:{name:"Dämmerung",a:"#ff8fd0",b:"#a07bff",c:"#6ea8ff",glow:"168,110,255",link:"#d6c4ff",on:"#120a1f"},
+ koralle:{name:"Rosé",a:"#ffb8dc",b:"#ff6fae",c:"#d77bff",glow:"255,111,174",link:"#ffc2e0",on:"#1a0812"},
  flieder:{name:"Flieder",a:"#d2b8ff",b:"#a68aff",c:"#7f8cff",glow:"150,120,255",link:"#cdb8ff",on:"#0f0a1f"},
  mint:{name:"Mint",a:"#b6f7d2",b:"#5fdda0",c:"#3fc1c9",glow:"70,210,160",link:"#9ff0c6",on:"#04140d"},
  himmel:{name:"Himmelblau",a:"#a8e0ff",b:"#62b3ff",c:"#8a8cff",glow:"90,170,255",link:"#a8d8ff",on:"#06101c"},
- kreide:{name:"Kreide",a:"#ffffff",b:"#e8e2da",c:"#b8b0c8",glow:"235,228,220",link:"#f1ebe4",on:"#0b0a0f"}};
+ kreide:{name:"Kreide",a:"#ffffff",b:"#e6e4ec",c:"#b8b0c8",glow:"228,226,236",link:"#efedf5",on:"#0b0a0f"}};
 const AKZ_LS="takt-akzent";
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",");
 function akzentSetzen(key){
- const k=AKZENTE[key]?key:"abendglut",p=AKZENTE[k],st=document.documentElement.style;
- if(k==="abendglut")["--bernstein","--koralle","--flieder","--pfirsich","--bernstein-rgb","--koralle-rgb","--flieder-rgb","--glut-rgb","--onglut"].forEach(v=>st.removeProperty(v));
+ const k=AKZENTE[key]?key:"daemmerung",p=AKZENTE[k],st=document.documentElement.style;
+ if(k==="daemmerung")["--bernstein","--koralle","--flieder","--pfirsich","--bernstein-rgb","--koralle-rgb","--flieder-rgb","--glut-rgb","--onglut"].forEach(v=>st.removeProperty(v));
  else Object.entries({"--bernstein":p.a,"--koralle":p.b,"--flieder":p.c,"--pfirsich":p.link,"--bernstein-rgb":rgb(p.a),"--koralle-rgb":rgb(p.b),"--flieder-rgb":rgb(p.c),"--glut-rgb":p.glow,"--onglut":p.on}).forEach(([n,v])=>st.setProperty(n,v));
  document.documentElement.dataset.akzent=k;
- try{k==="abendglut"?localStorage.removeItem(AKZ_LS):localStorage.setItem(AKZ_LS,k)}catch(e){}
+ try{k==="daemmerung"?localStorage.removeItem(AKZ_LS):localStorage.setItem(AKZ_LS,k)}catch(e){}
  return k;
 }
 try{akzentSetzen(localStorage.getItem(AKZ_LS))}catch(e){}
@@ -576,8 +576,8 @@ const SCHULEN=[
 ["Einstein-Gymnasium","Potsdam","Brandenburg"],["Gymnasium am Wall","Kiel","Schleswig-Holstein"],["Gemeinschaftsschule an der Förde","Flensburg","Schleswig-Holstein"],
 ["Gymnasium am Schloss","Saarbrücken","Saarland"],["Gutenberg-Gymnasium","Mainz","Rheinland-Pfalz"],["Realschule plus Trier","Trier","Rheinland-Pfalz"]];
 const LAENDER=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
-const FARBEN=["#5db2f7","#f99549","#f66c6d","#61cb7c","#c188ea","#f379ad","#31c8c9","#e9c944","#bf9572","#858eed"];
-// Abendglut: alte Fächerfarben (vor 2026-12) auf die abgestimmten Töne legen, damit gespeicherte Fächer mitziehen
+const FARBEN=["#5db2f7","#61cb7c","#c188ea","#f66c6d","#f379ad","#31c8c9","#858eed","#e9c944","#f99549","#bf9572"];
+// Farbkonzept: alte Fächerfarben (vor 2026-12) auf die abgestimmten Töne legen, damit gespeicherte Fächer mitziehen
 const FARB_ALT={"#1f3bff":"#5db2f7","#ff6a00":"#f99549","#e5372b":"#f66c6d","#1c9a4a":"#61cb7c","#8e44dd":"#c188ea","#e0286a":"#f379ad","#178ea3":"#31c8c9","#c99400":"#e9c944","#8a6a45":"#bf9572","#4b4fd6":"#858eed","#8e8e93":"#9c96a0"};
 const VORLAGEN=["Mathe","Deutsch","Englisch","Französisch","Latein","Spanisch","Biologie","Chemie","Physik","Geschichte","Erdkunde","Politik","Kunst","Musik","Sport","Religion","Ethik","Informatik"];
 const ARTEN=["Klausur","Test","Referat","mündlich"];
@@ -1019,8 +1019,8 @@ function route(){
 function banner(){return mode==="db"?"":`<div class="banner"><div class="grow"><b>Gerade nur auf diesem Gerät gespeichert.</b>Mit einem kostenlosen Konto sind deine Daten auf allen Geräten da und gehen nicht verloren, wenn du den Browser leerst.</div>${sb?`<a class="btn pri" href="#konto">Konto erstellen</a>`:""}</div>`}
 const fachOpts=sel=>S.faecher.map(f=>`<option value="${esc(f.id)}"${f.id===sel?" selected":""}>${esc(f.name)}</option>`).join("");
 const keinFach=`<div class="box"><h3>Leg zuerst deine Fächer an.</h3><p class="sub">Alles in Takt hängt an deinen Fächern.</p><div class="actions"><a class="btn pri" href="#faecher">Zu den Fächern</a></div></div>`;
-const DEMO_P=[{t:2,name:"Bio",farbe:"#61cb7c",art:"Test"},{t:6,name:"Mathe",farbe:"#5db2f7",art:"Klausur"},{t:9,name:"Englisch",farbe:"#f99549",art:"Referat"},{t:12,name:"Chemie",farbe:"#c188ea",art:"Test"}];
-const DEMO_S=[{name:"Mathe",farbe:"#5db2f7",beginn:"08:00",ende:"09:30",lehrer:""},{name:"Biologie",farbe:"#61cb7c",beginn:"09:50",ende:"10:35",lehrer:""},{name:"Englisch",farbe:"#f99549",beginn:"10:40",ende:"12:10",lehrer:""},{name:"Sport",farbe:"#31c8c9",beginn:"12:30",ende:"13:15",lehrer:""}];
+const DEMO_P=[{t:2,name:"Bio",farbe:"#61cb7c",art:"Test"},{t:6,name:"Mathe",farbe:"#5db2f7",art:"Klausur"},{t:9,name:"Englisch",farbe:"#f379ad",art:"Referat"},{t:12,name:"Chemie",farbe:"#c188ea",art:"Test"}];
+const DEMO_S=[{name:"Mathe",farbe:"#5db2f7",beginn:"08:00",ende:"09:30",lehrer:""},{name:"Biologie",farbe:"#61cb7c",beginn:"09:50",ende:"10:35",lehrer:""},{name:"Englisch",farbe:"#f379ad",beginn:"10:40",ende:"12:10",lehrer:""},{name:"Sport",farbe:"#31c8c9",beginn:"12:30",ende:"13:15",lehrer:""}];
 
 const wsplit=t=>String(t).split(" ").filter(Boolean).map((w,i)=>`<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(" ");
 const aura=cs=>{cs=[...new Set(cs)].slice(0,3);if(!cs.length)return"";while(cs.length<3)cs.push(cs[cs.length-1]);return`<div class="aura" aria-hidden="true">${cs.map(c=>`<i style="--c:${c}"></i>`).join("")}</div>`};
@@ -1162,7 +1162,7 @@ einstellungen(){
  return `<h1>Einstellungen.</h1><p class="lead">${p.schule?esc(p.schule.name)+", "+esc(p.schule.ort)+" · ":""}Klasse ${esc(p.klasse||"?")}</p>
  <div class="box"><h3>Konto</h3><p>${mode==="db"?"Angemeldet als <b>"+esc(authEmail)+"</b>. Deine Daten sind auf allen Geräten gleich.":"Gerade wird nur auf diesem Gerät gespeichert."+(sb?" Mit einem Konto wird alles von hier übernommen.":"")}</p><div class="actions" style="margin-top:12px">${mode==="db"?`<button id="kOut2">Abmelden</button>`:sb?`<a class="btn pri" href="#konto">Konto erstellen oder anmelden</a>`:""}</div></div>
  <div class="box"><h3>Begrüßung beim Öffnen</h3><p class="sub">Eine kurze, animierte Zusammenfassung, was ansteht. Einmal pro Besuch.</p><div class="chips" style="margin-top:10px"><button class="chip${!p.introAus?" on":""}" data-intro="an">An</button><button class="chip${p.introAus?" on":""}" data-intro="aus">Aus</button></div><div class="actions" style="margin-top:10px"><button data-introjetzt>Jetzt ansehen</button></div></div>
- <div class="box"><h3>Akzentfarbe</h3><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent||"abendglut")===k?" on":""}" role="radio" aria-checked="${(p.akzent||"abendglut")===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
+ <div class="box"><h3>Akzentfarbe</h3><p class="sub">Die Farbe der Hauptknöpfe, der Heute-Marke, von Fortschritt und Glühen. Fächerfarben bleiben, wie sie sind.</p><div class="akz" role="radiogroup" aria-label="Akzentfarbe">${Object.entries(AKZENTE).map(([k,a])=>`<button class="akzw${(p.akzent&&AKZENTE[p.akzent]?p.akzent:"daemmerung")===k?" on":""}" role="radio" aria-checked="${(p.akzent&&AKZENTE[p.akzent]?p.akzent:"daemmerung")===k}" data-akzent="${k}"><i style="background:linear-gradient(135deg,${a.a},${a.b} 60%,${a.c})"></i><span>${a.name}</span></button>`).join("")}</div><div class="actions" style="margin-top:12px"><button class="pri" type="button" tabindex="-1" aria-hidden="true" data-akzprobe>So sehen Knöpfe aus</button></div></div>
  <div class="box"><h3>Fächer</h3><p class="sub">Fächer, Farben, Lehrkräfte und Gewichtung.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#faecher">Fächer verwalten</a></div></div>
  <div class="box"><h3>Schule und Klasse</h3><div class="actions" style="margin-top:10px"><button id="setupNeu">Schule, Klasse und Notensystem ändern</button></div></div>
  <div class="box"><h3>A/B-Wochen</h3><div class="chips" style="margin-top:10px"><button class="chip${!p.abAktiv?" on":""}" data-ab="aus">Aus</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="A"?" on":""}" data-ab="A">Diese Woche ist A</button><button class="chip${p.abAktiv&&wocheJetzt(new Date())==="B"?" on":""}" data-ab="B">Diese Woche ist B</button></div></div>
@@ -1451,7 +1451,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
  if(d.ck){const a=S.aufgaben.find(x=>x.id===d.ck);if(a){a.erledigt=!a.erledigt;save("aufgaben");const sc=window.scrollY;route();window.scrollTo(0,sc);if(a.erledigt)toast("Erledigt")}return}
  if(d.editAufgabe){const a=S.aufgaben.find(x=>x.id===d.editAufgabe);return a&&aufgabeSheet({...a})}
  if("close" in d)return close();
- if(d.akzent){const k=akzentSetzen(d.akzent);S.profil.akzent=k==="abendglut"?undefined:k;if(!S.profil.akzent)delete S.profil.akzent;save("profil");document.querySelectorAll("[data-akzent]").forEach(x=>{const on=x.dataset.akzent===k;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});return}
+ if(d.akzent){const k=akzentSetzen(d.akzent);S.profil.akzent=k==="daemmerung"?undefined:k;if(!S.profil.akzent)delete S.profil.akzent;save("profil");document.querySelectorAll("[data-akzent]").forEach(x=>{const on=x.dataset.akzent===k;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});return}
  if("akzprobe" in d)return;
  if(d.intro){S.profil.introAus=d.intro==="aus";save("profil");return route()}
  if("introjetzt" in d)return zeigeIntro();

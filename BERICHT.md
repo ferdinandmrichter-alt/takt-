@@ -29,6 +29,26 @@ Branch: `auto-verbesserungen` (nicht `main`, nichts ist live). Grenzen: keine Pr
 - „Nochmal“ ist ein neutraler Knopf statt Rot, damit keine Warnfarbe beim normalen Lernen erscheint.
 - Bereitschaft wird nicht schöngerechnet: fehlende Teile zählen 0.
 
+### Runde 2 (12.12.2026) – Tests: 429 von 429 grün
+
+- **Üben**: Quiz mit vier Antworten (Ablenker aus demselben Fach, Tasten 1–4, richtig/falsch mit Farbe und Text), **Fehlerheft** (Karten mit 2× „Nochmal“, raus nach 3× „Gewusst“ in Folge), **Lernzettel → Karten** ohne KI (fette Begriffe, Tabellen, Überschrift + Absatz; Vorschau zum Abwählen/Bearbeiten, Duplikat-Schutz).
+- **Erscheinungsbild als Wahl**: Dunkel (Standard, unverändert), Hell („Gletscher bei Tag“) und Wie System. Kein Aufblitzen beim Laden, Akzentfarben werden fürs helle Thema automatisch auf AA-Kontrast abgedunkelt, axe-Kontrastprüfung aller Ansichten im hellen Thema.
+- **Einstieg**: Schule bei der Einrichtung freiwillig, Fokus bei Fehlern, Enter in der Schulsuche, Fächer antippen ohne Springen, „Speichern und nächste“ beim Stundenplan, Karte „Erste Schritte“ auf Morgen, jede leere Ansicht mit Knopf für den nächsten Schritt. Texte passen zur Einladungspflicht („Konto gibt es nur mit Einladung“).
+- **Wochenrückblick „Deine Woche“** am Sonntag/Montag auf Morgen: Lernzeit vs. Vorwoche, Karten, Aufgaben, neue Abzeichen, Prüfungen der nächsten Woche; ruhiger Ton auch in schwachen Wochen.
+- **Texte**: „Prompt“ heißt sichtbar jetzt „Auftrag“.
+- Beim Zusammenführen: Stile von Quiz/Fehlerheft ans helle Thema angepasst, `sw.js` auf v3.
+
+### Entscheidungen Runde 2
+- Thema-Wahl liegt nur auf dem Gerät (wie die Akzentfarbe), nicht im Konto.
+- Die Begrüßung bleibt auch im hellen Thema dunkel (bewusster Vollbild-Moment).
+- Quiz geht erst nach „Weiter“ zur nächsten Frage, damit man die richtige Antwort lesen kann.
+- Alter bleibt Pflicht bei der Einrichtung (Einwilligung unter 16, Art. 8 DSGVO), alles andere freiwillig.
+
 ## Als Nächstes
 
-Siehe IDEEN.md, offene Punkte.
+Siehe IDEEN.md. Kandidaten für Runde 3:
+- Notenprognose sichtbarer („Was brauche ich in der nächsten Arbeit?“).
+- Quiz auch in umgekehrter Richtung; Zuordnen-Spiel gegen die Uhr.
+- Ferien kennen (Serie pausiert in Ferien, Wochenplan blendet sie aus).
+- Fotos/PDFs, die offline angelegt wurden, später nachsenden.
+- Vor dem Live-Gang: auf echtem iPhone (Safari) Hell/Dunkel, Service Worker und Tastatur prüfen; Supabase braucht keine Änderung (neue Felder liegen in vorhandenen JSON-Spalten).
